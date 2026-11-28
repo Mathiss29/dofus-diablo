@@ -22,7 +22,7 @@ export const CLASSEMENT = {
   hebdo: ['Labyrinthe du Dragon Cochon'],
   /** 0.7 (16A) : une semaine sur deux, la Caverne du Koulosse remplace le Labyrinthe, quand la 0.7 est publique (v07 à true à sa sortie). */
   alterne: ['Labyrinthe du Dragon Cochon', 'Caverne du Koulosse'],
-  v07: false,
+  v07: true,
 };
 /** Donjons au chrono de la semaine sem (« 2026-11-09 ») : le Labyrinthe, puis avec la 0.7 le Labyrinthe et le Koulosse à tour de rôle. */
 export function hebdoDe(sem) {

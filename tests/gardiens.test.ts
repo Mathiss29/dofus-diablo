@@ -45,8 +45,9 @@ describe('gardiens des donjons (maquette Gardiens)', () => {
   it('se souvient de ta victoire et de ta mort (8A), et salue quand on passe devant (9A)', () => {
     const w = monde(), Q = w.quetes!, p = w.player, g = Q.pnj('rotabla')!;
     p.x = g.x + 200; p.y = g.y;
+    w.drainEvents();
     w.step(1 / 60, NO_INPUT);
-    expect(Q.bulle?.pnj).toBe('rotabla');
+    expect(w.drainEvents().some(e => e.k === 'bulle' && e.pnj === 'rotabla')).toBe(true);   // (la campagne, publique, peut aussi parler)
     // victoire sur le Bouftou Royal dans la Cour
     p.resources['1568'] = 1; w.entrerDonjon('Cour du Bouftou Royal');
     for (let i = 0; i < 90; i++) w.step(1 / 60, NO_INPUT);
