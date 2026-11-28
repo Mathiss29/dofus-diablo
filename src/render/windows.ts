@@ -1,4 +1,5 @@
 import { QUALITES, REGLAGES_DEFAUT, sauverReglages, type Reglages } from './ambiance';
+import { RACES } from '../sim/montures';
 import { ALLEGEMENTS } from './allege';
 import { reculPetitEcran } from './pixel';
 import { modeConsole, reglerModeConsole } from './console';
@@ -1067,14 +1068,16 @@ export class Windows {
     const jour = W.opts.aujourdhui ?? '', vit = vitrine(jour), fete = feteDuJour(jour), e = escB, bq = this.bq, solde = enLigne ? B!.solde : 0;
     const og = (n: number, cls = '') => `<span class="bk-og ${cls}">${n.toLocaleString('fr-FR')}<img src="assets/ui/ogrine.png" alt="Ogrines"></span>`;
     const styleDe = (a: ArticleOgrines) => { const [so, sid] = (a.style ?? ':').split(':'); return { so: so as SorteStyle, sid, d: STYLE[so as SorteStyle]?.find(x => x.id === sid) }; };
-    const aMoi = (id: string) => { const a = A[id]; if (!a || a.cat === 'service') return false; if (a.meubles != null) return !!B?.achats.includes(id) || raresDuTheme(a.meubles).every(x => W.coffre.meubles?.includes(x)); if (a.style) { const s = styleDe(a); return W.aLeStyle(s.so, s.sid); } return !!B?.achats.includes(id) || (a.apparats ?? []).every(x => p.apparats.includes(x)); };
+    const aMoi = (id: string) => { const a = A[id]; if (!a || a.cat === 'service') return false; if (a.meubles != null) return !!B?.achats.includes(id) || raresDuTheme(a.meubles).every(x => W.coffre.meubles?.includes(x)); if (a.style) { const s = styleDe(a); return W.aLeStyle(s.so, s.sid); } if (a.monture) return !!B?.achats.includes(id) || p.ecurie.apparences.includes(a.monture); return !!B?.achats.includes(id) || (a.apparats ?? []).every(x => p.apparats.includes(x)); };
     const nomArt = (id: string) => { const a = A[id]; if (a.nom) return a.nom; if (a.service) return BOUTIQUE_OGRINES.services[a.service].nom; if (a.style) return styleDe(a).d?.nom ?? id; return APPARATS.objets[a.apparats![0]]?.name ?? id; };
-    const SOUS: Record<string, string> = { meuble: 'Meubles du Havre-Sac', chapeau: 'Coiffe d\'apparat', cape: 'Cape d\'apparat', familier: 'Familier d\'apparat', costume: 'Costume complet', service: 'Potion', style: 'Style' };
+    const SOUS: Record<string, string> = { meuble: 'Meubles du Havre-Sac', chapeau: 'Coiffe d\'apparat', cape: 'Cape d\'apparat', familier: 'Familier d\'apparat', costume: 'Costume complet', service: 'Potion', style: 'Style', monture: 'Apparence de monture' };
     const sousTitre = (id: string) => { const a = A[id]; if (a.style) return { aureoles: 'Auréole', zaaps: 'Effet de Zaap', ornements: 'Ornement de nom' }[styleDe(a).so] ?? 'Style'; return SOUS[a.cat] ?? ''; };
     const RANG: Record<string, number> = { rare: 0, epique: 1, legendaire: 2 };
     const rarete = (id: string) => { const a = A[id]; return a.apparats?.length === 1 ? rareteApparat(a.apparats[0]) as string : a.cat === 'costume' ? 'legendaire' : a.prix >= 500 ? 'epique' : 'rare'; };
     const icone = (a: ArticleOgrines, grand = false) => {
       if (a.meubles != null) { const r = raresDuTheme(a.meubles)[0]; return `<img class="bk-pot" style="object-fit:contain" src="${r ? v(`assets/sprites/meubles/${MEUBLES[r].gfx}.webp`) : ''}" alt="">`; }
+      if (a.monture) { const t = RACES[a.monture]?.teinte ?? [0], h = (x: number) => `#${(x & 0xffffff).toString(16).padStart(6, '0')}`;
+        return `<span class="bk-halo ${grand ? 'g' : ''}" style="background:conic-gradient(${h(t[0])} 0 50%,${h(t[1] || t[0])} 0 75%,${h(t[3] || t[2] || t[0])} 0)"></span>`; }
       if (a.apparats) return `<span class="bk-ics ${a.apparats.length > 1 ? 'n' : ''}">${a.apparats.map(apparatHtml).join('')}</span>`;
       if (a.style) { const { so, sid, d } = styleDe(a);
         return so === 'ornements' ? `<b class="bk-orn" style="color:${d?.couleur}">${e(nomOrne('', sid).trim())}</b>` : `<span class="bk-halo ${grand ? 'g' : ''}" style="background:radial-gradient(${d?.c2}, ${d?.c} 55%, transparent 72%);box-shadow:0 0 14px ${d?.c}"></span>`; }
@@ -1085,7 +1088,7 @@ export class Windows {
       const bas = moi ? '<span class="bk-a">Sur ton compte</span>' : pr == null ? '<small>Pendant sa fête</small>' : `${promo ? `<s>${a.prix}</s>` : ''}${og(pr, enLigne && solde >= pr ? '' : 'off')}`;
       return `<div class="bk-v r-${rarete(id)} ${bq.choisi === id ? 'sel' : ''} ${moi ? 'moi' : ''}" data-bkv="${id}" tabindex="0">${icone(a)}<b>${e(nomArt(id))}</b><span class="bk-p">${bas}</span></div>`; };
     const comment = `<div class="bk-gagner"><b>Comment gagner des Ogrines ?</b><span>Les Ogrines ne s'achètent pas. Elles viennent des <b>codes cadeaux</b> (Options › Compte) et des <b>événements du Discord</b> : lives, concours, fêtes.${enLigne ? '' : ' Connecte-toi avec Discord à l\'accueil et passe en mode « En ligne » pour les recevoir.'}</span></div>`;
-    const ONGLETS: [string, string][] = [['accueil', 'Accueil'], ['chapeau', 'Coiffes'], ['cape', 'Capes'], ['familier', 'Familiers'], ['costume', 'Costumes'], ['style', 'Style'], ...(p.v06 ? [['meuble', 'Meubles']] as [string, string][] : []), ['service', 'Services'], ['abonnements', 'Abonnements']];
+    const ONGLETS: [string, string][] = [['accueil', 'Accueil'], ['chapeau', 'Coiffes'], ['cape', 'Capes'], ['familier', 'Familiers'], ['costume', 'Costumes'], ['style', 'Style'], ...(p.v06 ? [['meuble', 'Meubles']] as [string, string][] : []), ...(p.v07 ? [['monture', 'Montures']] as [string, string][] : []), ['service', 'Services'], ['abonnements', 'Abonnements']];
     const abo = B?.abonnement && B.abonnement.fin > Date.now() ? B.abonnement : null, P = BOUTIQUE_OGRINES.abonnement;
     const finAbo = abo ? new Date(abo.fin).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
     let centre = '';
@@ -1129,7 +1132,7 @@ export class Windows {
     if (c) {
       const a = A[c], pr = prixDe(c), moi = aMoi(c), r = rarete(c);
       const contenu = a.cat === 'costume' ? `<div class="bk-cont">${a.apparats!.map(id => `<span>${apparatHtml(id)}${e(APPARATS.objets[id]?.name ?? id)}</span>`).join('')}</div><small>Prix des pièces : ${a.apparats!.reduce((n, id) => n + (A[`a${id}`]?.prix ?? 0), 0)}</small>` : '';
-      const texte = a.meubles != null ? `Les ${raresDuTheme(a.meubles).length} meubles rares de ce thème, à poser dans ton Havre-Sac (touche ${Touches.nomAction('deco')} chez toi), pour tout le compte. Ils tombent aussi, un par un, des coffres de donjon et des succès.` : a.service ? BOUTIQUE_OGRINES.services[a.service].texte : a.style ? (styleDe(a).d?.texte ?? `Autour de ton nom : ${nomOrne(p.nom || 'Ton nom', styleDe(a).sid)}`) : 'Pour tout le compte : chaque perso le porte par-dessus son équipement, sans changer ses caractéristiques.';
+      const texte = a.meubles != null ? `Les ${raresDuTheme(a.meubles).length} meubles rares de ce thème, à poser dans ton Havre-Sac (touche ${Touches.nomAction('deco')} chez toi), pour tout le compte. Ils tombent aussi, un par un, des coffres de donjon et des succès.` : a.monture ? `Les couleurs de la race « ${RACES[a.monture]?.nom ?? '?'} » pour toutes tes montures, sans changer leurs bonus. Pour tout le compte : à poser dans la fenêtre des montures.` : a.service ? BOUTIQUE_OGRINES.services[a.service].texte : a.style ? (styleDe(a).d?.texte ?? `Autour de ton nom : ${nomOrne(p.nom || 'Ton nom', styleDe(a).sid)}`) : 'Pour tout le compte : chaque perso le porte par-dessus son équipement, sans changer ses caractéristiques.';
       const bouton = moi ? '<span class="bk-a">Déjà sur ton compte</span>' : pr == null ? `<small>En vente pendant sa fête</small>` : !enLigne ? '<span class="bk-btn off">En ligne seulement</span>'
         : solde < pr ? `<span class="bk-btn off">Il manque ${(pr - solde).toLocaleString('fr-FR')} Ogrines</span>` : '<span class="bk-btn v" data-bkacheter>Acheter</span>';
       fiche = `<div class="bk-big r-${r}">${icone(a, true)}</div><b class="bk-nom">${e(nomArt(c))}</b><span class="bk-rar r-${r}">${a.apparats ? `${RARITY_NAMES[r as Rarity] ?? ''} · ` : ''}${sousTitre(c)}</span>

@@ -2477,6 +2477,8 @@
      "name": "Cirque de Cania",
      "level": 120,
      "monsters": [
+      "bandit_des_plaines",
+      "lieutenant_des_bandits",
       "truchmuche",
       "truchideur",
       "truchtine",

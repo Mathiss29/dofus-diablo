@@ -54,6 +54,18 @@ GFX = {
     689: 7925,   # Kaliptus (77/99)
     681: 2358,   # Bombu (24/43)
     657: 449,    # Ébène (10/14)
+    # Régions de la 0.7 (Otomaï, Pandala… : relevés des 321 cartes qui en ont, 2026-11-28 ; dessins vérifiés à l'œil sur les planches)
+    685: 7013,   # Bambou (26/60, tige jaune feuillue)
+    1029: 7014,  # Bambou Sacré (28/37, longue tige fine)
+    684: 7059,   # Pandouille (23/60, fleur noire et blanche)
+    5864: 7018, 5865: 7018, 5866: 7018,   # Riz (10/12, touffes dans l'eau)
+    3227: 16454, 3228: 16454, 3229: 16454,   # Maïs (7/12, épis jaunes ; l'If est dessiné à côté)
+    2209: 7032,  # Silicate (12/17, cailloux bruns)
+    1080: 7032,  # Silicate (veine brune)
+    2202: 7033,  # Dolomite (3/5, cailloux verts)
+    3223: 16387, # Belladone (22/43, fleur violette)
+    1245: 11109, # Frostiz (34/54, céréale dorée)
+    1288: 11102, # Perce-Neige (8/14, clochette blanche)
 }
 # Pas des ressources : 5249 (un effet bleu, pas de dessin « prête ») ; 1953 (coquillage sans relevé officiel).
 POISSON = 1018   # remous de pêche : le poisson vient du relevé de la carte (sinon de la liste de la sous-zone)

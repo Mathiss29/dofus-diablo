@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { GAME_DATA, ITEMS } from '../src/sim/data';
 import { GridMap, type MapData } from '../src/sim/gridmap';
 import { NO_INPUT } from '../src/sim/input';
-import { MONTURE, RACES, SAUVAGES, enfantsPossibles, horloge, lireEcurie, monture, vitesseMonture } from '../src/sim/montures';
+import { MONTURE, RACES, basculerMonture, descendre, statsMonture, SAUVAGES, enfantsPossibles, horloge, lireEcurie, monture, vitesseMonture } from '../src/sim/montures';
 import { World } from '../src/sim/world';
 import { donnerHdv, refusHdv, relireObjetHdv, retirerHdv, typeVente } from '../src/sim/hdv';
 import { QUETES } from '../src/sim/data';
+import { BOUTIQUE_OGRINES } from '../src/sim/boutiqueOgrines';
 
 const carte = JSON.parse(readFileSync(new URL('../public/assets/cartes/5_-27/carte.json', import.meta.url), 'utf8')) as MapData;
 let heure = 1_000_000;
@@ -149,5 +150,31 @@ describe('0.7 : montures (17A, 17C) et élevage', () => {
     (w as { quetes: unknown }).quetes = new Proxy(q, { get: (t, k) => k in t ? t[k as 'compteurs'] : () => undefined });
     capturer(w, 'dragodinde_rousse_sauvage');
     expect(q.compteurs.genDragodinde).toBe(1);
+  });
+
+  it('17E : les apparences de monture de la boutique Ogrines changent l\'allure, jamais les bonus', () => {
+    const A = BOUTIQUE_OGRINES.articles, l = Object.keys(A).filter(k => A[k].cat === 'monture');
+    expect(l.length).toBeGreaterThanOrEqual(10);
+    for (const k of l) expect(RACES[A[k].monture!]).toBeTruthy();
+    expect(l.map(k => A[k].monture)).not.toContain(nom('Dragodinde Prune et Ivoire'));   // récompense du succès de génération 10
+    const w = arena(), p = w.player;
+    capturer(w, 'dragodinde_rousse_sauvage');
+    expect(w.elevage({ k: 'apparence', id: A[l[0]].monture! })).toMatch(/achetée/);
+    expect(w.recevoirAchats([l[0]])).toBe(1);
+    const avant = JSON.stringify(statsMonture(monture(p)!));
+    expect(w.elevage({ k: 'apparence', id: A[l[0]].monture! })).toBeNull();
+    if (p.monte) descendre(p, w);
+    p.coupA = -1e9;
+    expect(basculerMonture(p, w)).toBe(true);
+    expect(p.montee).toBe(A[l[0]].monture);
+    expect(lireEcurie(JSON.parse(JSON.stringify(p.ecurie))).apparence).toBe(A[l[0]].monture);
+    expect(JSON.stringify(statsMonture(monture(p)!))).toBe(avant);
+  });
+
+  it('Éleveur de dragodindes (PNJ officiel 5950) près du Zaap du Village d\'Amakna : ouvre la fenêtre des montures', () => {
+    const d = QUETES.pnj.eleveur;
+    expect(d).toMatchObject({ dofusId: 5950, zone: 'astrub', v07: true });
+    expect(d.services?.map(x => x.service)).toEqual(['elevage']);
+    expect(readFileSync(new URL('../src/render/zoneScene.ts', import.meta.url), 'utf8')).toMatch(/e\.service === 'elevage'/);
   });
 });

@@ -681,6 +681,35 @@
     }
    ]
   },
+  "eleveur": {
+   "nom": "Éleveur de dragodindes",
+   "dofusId": 5950,
+   "zone": "astrub",
+   "carte": "-1_0",
+   "v07": true,
+   "titre": "Éleveur",
+   "phrase": "Une Dragodinde, ça se mérite. Une bonne Dragodinde, ça se croise. Une Prune et Ivoire, ça se raconte au coin du feu.",
+   "services": [
+    {
+     "texte": "Voir mes montures et l'enclos d'Amakna.",
+     "service": "elevage"
+    }
+   ],
+   "discussion": [
+    {
+     "reponse": "Pourquoi louer ton enclos ?",
+     "texte": "Le Havre-Sac, c'est petit. Ici les bêtes ont de la place, et des voisins : chacune prend le caractère de celles qui l'entourent, heure après heure."
+    },
+    {
+     "reponse": "Comment avoir de meilleures montures ?",
+     "texte": "Croise deux couleurs différentes, garde les petits les plus rares, recommence. Dix générations plus tard, tu me remercieras."
+    },
+    {
+     "reponse": "Où trouver des bêtes sauvages ?",
+     "texte": "Les Dragodindes courent chez les Koalaks. Les Muldos barbotent au Bassin des Muldos, dans la Baie de Sufokia."
+    }
+   ]
+  },
   "tiwa_cawoteuw": {
    "nom": "Tiwa Cawoteuw",
    "sprite": "gawdien",
@@ -12517,7 +12546,8 @@
     "titre": "Chef de meute"
    },
    "test": true
-  },  "elevage_dragodinde_2": {
+  },
+  "elevage_dragodinde_2": {
    "nom": "Dragodindes : génération 2",
    "dofusId": 0,
    "description": "Faire naître ou capturer une Dragodinde de la génération 2.",
@@ -12883,7 +12913,6 @@
    },
    "test": true
   },
-
   "arene_25": {
    "nom": "Vingt-cinq âmes relâchées",
    "dofusId": 0,

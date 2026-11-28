@@ -68,6 +68,12 @@ for m in MEUBLES['meubles']:
 for t in sorted(rares):
     if t in TH: articles[f'm{t}'] = {'cat': 'meuble', 'prix': 400, 'meubles': t, 'nom': f'Meubles rares : {TH[t]}'}
 
+# 0.7 (« 0.7 : » 17E) : apparences de monture = looks officiels de races rares (src/data/montures.json), sans bonus.
+# La Dragodinde Prune et Ivoire (83) reste la récompense du succès de génération 10.
+RACES = lire('montures.json')['races']
+for i in ['21', '23', '16', '15', '66', '60', '86', '85', '99', '100', '153', '164', '150', '163']:
+    articles[f'r{i}'] = {'cat': 'monture', 'prix': 600 if RACES[i]['gen'] >= 9 else 400, 'monture': i, 'nom': 'Apparence : ' + RACES[i]['nom']}
+
 SERVICES = {
     'nom': {'nom': 'Potion de changement de nom', 'texte': 'Renomme un de tes persos en ligne (à l\'accueil, Mes personnages).', 'prix': 500},
     'apparence': {'nom': 'Potion de changement d\'apparence', 'texte': 'Change la tête et les couleurs d\'un perso (à l\'accueil, Mes personnages).', 'prix': 300},

@@ -851,6 +851,9 @@ export const LOOKS: Record<string, Look> = {
   royalmouth: { atlas: 'royalmouth', scale: 0.64, map: MONSTER_MAP(8/17, 'AnimAttaque0', { 0: 8/17, 1: 7/20 }), height: 300, multi: true },
   bouflouth: { atlas: 'bouflouth', scale: 0.64, map: MONSTER_MAP(9/25, 'AnimAttaque0', { 0: 9/25, 1: 5/18 }), height: 217, multi: true },
   ali_grothor: { atlas: 'ali_grothor', scale: 0.85, map: MONSTER_MAP(26/48, 'AnimAttaque0', { 0: 26/48, 1: 17/41 }), height: 267, multi: true },
+  // Bandits du Cirque de Cania (looks de personnage, PNJ-monstres 1119 et 1121) : habitant_planche.py BONES=1-static,1-movement,1-combat,1-6-combat
+  bandit_des_plaines: { atlas: 'bandit_des_plaines', scale: 0.82, map: MONSTER_MAP(11/46, 'AnimAttaque0', { 0: 11/46, 6: 9/37, 603: 3/29, 605: 13/26 }), height: 129, multi: true },
+  lieutenant_des_bandits: { atlas: 'lieutenant_des_bandits', scale: 0.82, map: MONSTER_MAP(11/46, 'AnimAttaque0', { 0: 11/46, 4: 21/52, 603: 3/29, 613: 8/27 }), height: 129, multi: true },
   truchmuche: { atlas: 'truchmuche', scale: 0.64, map: MONSTER_MAP(15/23, 'AnimAttaque0', { 0: 15/23, 1: 34/54 }), height: 250, multi: true },
   truchideur: { atlas: 'truchideur', scale: 0.64, map: MONSTER_MAP(3/17, 'AnimAttaque0', { 0: 3/17, 1: 14/38 }), height: 291, multi: true },
   truchtine: { atlas: 'truchtine', scale: 0.64, map: MONSTER_MAP(3/17, 'AnimAttaque0', { 0: 3/17, 1: 17/34 }), height: 344, multi: true },
@@ -955,5 +958,7 @@ export const PNJ_LOOKS: Record<string, PnjLook> = {
   garde_amakna: { scale: 0.82, anim: 'AnimStatique_1' },
   // Bailli du Roi Allister (PNJ 2330, look de personnage) : planche de habitant_planche.py à SCALE=0,7, repos explo en boucle
   bailli: { scale: 0.82, anim: 'AnimStatiqueExplo0_1', boucle: 32 },
+  // Éleveur de dragodindes (PNJ 5950, look de personnage) : planche de habitant_planche.py à SCALE=0,7 HD=2, comme le Bailli
+  eleveur: { scale: 0.82, anim: 'AnimStatiqueExplo0_1', boucle: 32 },
   heraut_ecaflip: { scale: 0.82, anim: 'AnimStatique_1', fun: [['AnimAttaque0_1', 9], ['AnimAttaque1_1', 7], ['AnimAttaque2_1', 6]] },
 };

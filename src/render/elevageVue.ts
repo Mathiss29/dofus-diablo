@@ -113,6 +113,10 @@ export function elevageHtml(w: World, titre: string, s: EtatElevage): string {
     return `<div class="ligne"><b>${esc(o.nom)}</b><span>${esc(o.effet)}</span>${a ? '<span class="tag">Posé</span>' : `${o.recette.map(([x, q]) => `<span class="tag">${iconeObjet(x)} ${q}</span>`).join('')}
       ${bt(J({ k: 'fabriquer', id }), 'Fabriquer', ok && atelier && niv >= o.niveau, !atelier ? 'À un atelier de Bricoleur' : niv < o.niveau ? `Bricoleur niveau ${o.niveau}` : ok ? '' : 'Ingrédients manquants')}`}</div>`;
   }).join('');
+  // 17E : apparences achetées à la boutique Ogrines (couleurs d'une race, sans bonus)
+  const app = e.apparences.length ? `<div class="bloc"><h4>Apparence</h4><div class="ligne">${[bt(J({ k: 'apparence', id: '' }), e.apparence ? 'Aucune' : '✓ Aucune', !!e.apparence),
+    ...e.apparences.filter(id => RACES[id]).map(id => `<span class="bt ${e.apparence === id ? 'off' : ''}" data-cmd='${J({ k: 'apparence', id })}'>${pastille({ race: id } as Monture)} ${esc(RACES[id].nom)}</span>`)].join('')}</div>
+    <small>Toutes tes montures prennent ces couleurs, sans changer leurs bonus. D'autres apparences à la boutique (Montures).</small></div>` : '';
   const gens = `Dragodindes : génération ${e.generations.dragodinde}/10 · Muldos : génération ${e.generations.muldo}/10`;
   return `${titre}<div class="elv">
     <div class="col">${liste}<div class="bloc"><small>${gens}</small></div></div>
@@ -122,6 +126,7 @@ export function elevageHtml(w: World, titre: string, s: EtatElevage): string {
         ${esc(r.nom)} · génération ${r.gen} · ${TEMPERAMENTS[sel.temp].nom} · ${maturite}<br>
         Niveau ${sel.niveau}${sel.niveau < MONTURE.niveauMax ? ` · ${sel.xp}/${xpNiveau(sel.niveau)} XP` : ''}</div></div>
         ${jauges}<div class="tags">${bonus}</div><div class="tags">Capacités : ${capa}</div><div class="ligne">${actions}</div></div>
+      ${app}
       <div class="bloc"><h4>Enclos du Havre-Sac</h4>${rang(e.enclos, MONTURE.enclos)}<h4>Enclos d'Amakna</h4>${loue ? rang(e.enclosLoue, MONTURE.enclosLoue) : ''}${loyer}${dep}
         <small>Chaque heure, même jeu fermé, une monture gagne le trait du tempérament de ses deux voisins.</small></div>
       <div class="bloc"><h4>Croisements</h4>${crois}<small>Gestation ${duree(MONTURE.gestation)}, 1 à 3 petits, stérile après ${MONTURE.sterile} portées.</small></div>
