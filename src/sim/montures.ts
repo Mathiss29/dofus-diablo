@@ -160,7 +160,16 @@ function nouvelle(p: Player, w: World, raceId: string, opts: Partial<Monture> = 
   e.montures.push(m);
   const fam = RACES[raceId].famille, g = RACES[raceId].gen;
   if (g > (e.generations[fam] ?? 0)) e.generations[fam] = g;
+  const q = w.quetes, k = fam === 'dragodinde' ? 'genDragodinde' : 'genMuldo';   // 10A : succès par génération (perso de cet écran)
+  if (q && p === w.players[0] && e.generations[fam] > (q.compteurs[k] ?? 0)) q.compteurs[k] = e.generations[fam];
   if (!e.active) e.active = m.uid;
+  return m;
+}
+/** 10B : monture donnée en récompense (Dragodinde Ivoire et Prune de la 10e génération). */
+export function donnerMonture(p: Player, w: World, raceId: string): Monture | null {
+  if (!RACES[raceId]) return null;
+  const m = nouvelle(p, w, raceId, { niveau: 1 });
+  if (m) { (enclosLibre(p, horloge(w)) ?? null)?.push(m.uid); w.emit({ k: 'montureNee', joueur: p.id, race: raceId, nom: m.nom, gen: RACES[raceId].gen }); }
   return m;
 }
 
