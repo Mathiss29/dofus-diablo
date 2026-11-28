@@ -12517,7 +12517,330 @@
     "titre": "Chef de meute"
    },
    "test": true
-  },  "personne_vu": {
+  },  "elevage_dragodinde_2": {
+   "nom": "Dragodindes : génération 2",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer une Dragodinde de la génération 2.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 2 obtenue",
+     "compteur": "genDragodinde",
+     "n": 2
+    }
+   ],
+   "recompense": {
+    "xp": 1000
+   },
+   "v07": true
+  },
+  "elevage_dragodinde_3": {
+   "nom": "Dragodindes : génération 3",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer une Dragodinde de la génération 3.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 3 obtenue",
+     "compteur": "genDragodinde",
+     "n": 3
+    }
+   ],
+   "recompense": {
+    "xp": 1500
+   },
+   "v07": true
+  },
+  "elevage_dragodinde_4": {
+   "nom": "Dragodindes : génération 4",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer une Dragodinde de la génération 4.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 4 obtenue",
+     "compteur": "genDragodinde",
+     "n": 4
+    }
+   ],
+   "recompense": {
+    "xp": 2000
+   },
+   "v07": true
+  },
+  "elevage_dragodinde_5": {
+   "nom": "Dragodindes : génération 5",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer une Dragodinde de la génération 5.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 5 obtenue",
+     "compteur": "genDragodinde",
+     "n": 5
+    }
+   ],
+   "recompense": {
+    "xp": 2500
+   },
+   "v07": true
+  },
+  "elevage_dragodinde_6": {
+   "nom": "Dragodindes : génération 6",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer une Dragodinde de la génération 6.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 6 obtenue",
+     "compteur": "genDragodinde",
+     "n": 6
+    }
+   ],
+   "recompense": {
+    "xp": 3000
+   },
+   "v07": true
+  },
+  "elevage_dragodinde_7": {
+   "nom": "Dragodindes : génération 7",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer une Dragodinde de la génération 7.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 7 obtenue",
+     "compteur": "genDragodinde",
+     "n": 7
+    }
+   ],
+   "recompense": {
+    "xp": 3500
+   },
+   "v07": true
+  },
+  "elevage_dragodinde_8": {
+   "nom": "Dragodindes : génération 8",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer une Dragodinde de la génération 8.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 8 obtenue",
+     "compteur": "genDragodinde",
+     "n": 8
+    }
+   ],
+   "recompense": {
+    "xp": 4000
+   },
+   "v07": true
+  },
+  "elevage_dragodinde_9": {
+   "nom": "Dragodindes : génération 9",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer une Dragodinde de la génération 9.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 9 obtenue",
+     "compteur": "genDragodinde",
+     "n": 9
+    }
+   ],
+   "recompense": {
+    "xp": 4500
+   },
+   "v07": true
+  },
+  "elevage_dragodinde_10": {
+   "nom": "Dragodindes : génération 10",
+   "dofusId": 0,
+   "description": "Faire naître une Dragodinde de la génération 10. Récompense : une Dragodinde Prune et Ivoire.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 30,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 10 obtenue",
+     "compteur": "genDragodinde",
+     "n": 10
+    }
+   ],
+   "recompense": {
+    "xp": 5000,
+    "monture": "83",
+    "titre": "Grand éleveur"
+   },
+   "v07": true
+  },
+  "elevage_muldo_2": {
+   "nom": "Muldos : génération 2",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer un Muldo de la génération 2.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 2 obtenue",
+     "compteur": "genMuldo",
+     "n": 2
+    }
+   ],
+   "recompense": {
+    "xp": 1000
+   },
+   "v07": true
+  },
+  "elevage_muldo_3": {
+   "nom": "Muldos : génération 3",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer un Muldo de la génération 3.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 3 obtenue",
+     "compteur": "genMuldo",
+     "n": 3
+    }
+   ],
+   "recompense": {
+    "xp": 1500
+   },
+   "v07": true
+  },
+  "elevage_muldo_4": {
+   "nom": "Muldos : génération 4",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer un Muldo de la génération 4.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 4 obtenue",
+     "compteur": "genMuldo",
+     "n": 4
+    }
+   ],
+   "recompense": {
+    "xp": 2000
+   },
+   "v07": true
+  },
+  "elevage_muldo_5": {
+   "nom": "Muldos : génération 5",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer un Muldo de la génération 5.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 5 obtenue",
+     "compteur": "genMuldo",
+     "n": 5
+    }
+   ],
+   "recompense": {
+    "xp": 2500
+   },
+   "v07": true
+  },
+  "elevage_muldo_6": {
+   "nom": "Muldos : génération 6",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer un Muldo de la génération 6.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 6 obtenue",
+     "compteur": "genMuldo",
+     "n": 6
+    }
+   ],
+   "recompense": {
+    "xp": 3000
+   },
+   "v07": true
+  },
+  "elevage_muldo_7": {
+   "nom": "Muldos : génération 7",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer un Muldo de la génération 7.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 7 obtenue",
+     "compteur": "genMuldo",
+     "n": 7
+    }
+   ],
+   "recompense": {
+    "xp": 3500
+   },
+   "v07": true
+  },
+  "elevage_muldo_8": {
+   "nom": "Muldos : génération 8",
+   "dofusId": 0,
+   "description": "Faire naître ou capturer un Muldo de la génération 8.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "Génération 8 obtenue",
+     "compteur": "genMuldo",
+     "n": 8
+    }
+   ],
+   "recompense": {
+    "xp": 4000,
+    "titre": "Maître des Muldos"
+   },
+   "v07": true
+  },
+  "personne_vu": {
    "nom": "Personne ne m'a vu",
    "dofusId": 0,
    "description": "Avec un Sram, vider une arène de donjon sans prendre un seul coup.",

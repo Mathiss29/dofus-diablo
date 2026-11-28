@@ -9,6 +9,7 @@ import { avantage } from './boutiqueOgrines';
 import { liensAPied, plusCourt, type GenreLien, type Lien, type Pt } from './trajet';
 import { nouvellesDuMonde } from './mondeVivant';
 import type { ActeDef } from './campagne';
+import { donnerMonture } from './montures';
 
 /** Trajet de la flèche des quêtes : `x, y` = le point à viser maintenant, `pts` = le trajet jusqu'à la première porte
  *  (ou au but), `cartes` = nombre de cartes à traverser, `autreZone` = nom de la zone du but quand il n'est pas ici. */
@@ -235,7 +236,8 @@ export type SuccesObjectif = { nom: string } & (
   /** Sadida 17B : « Forêt Hantée » (6 Feuillus et 10 Infectés en même temps). */
   /** Ouginak 8A : « Nouvelle Lune » (meilleure série de Proies achevées d'affilée en Forme Bestiale). */
   /** Sram 8A + 8B : arène de donjon vidée sans être touché ; meilleur nombre de monstres tués par une seule détonation (X). */
-  | { compteur: 'fabriques' | 'runes' | 'foretHantee' | 'nouvelleLune' | 'personneVu' | 'grandPiege'; n: number }
+  /** Élevage 10A : plus haute génération obtenue (Dragodindes, Muldos). */
+  | { compteur: 'fabriques' | 'runes' | 'foretHantee' | 'nouvelleLune' | 'personneVu' | 'grandPiege' | 'genDragodinde' | 'genMuldo'; n: number }
   /** Carte du monde 6D (succès Cartographe) : part des cartes du dehors de ce monde vues sous le brouillard. */
   | { exploration: string; part: number; cartes: string[] }
   /** Guerre des Cawottes (12A-12D) : attaques gagnées, coffres en or, Kiafin rattrapés, ou un champ défendu sans perte. */
@@ -267,7 +269,8 @@ export interface SuccesDef {
   nom: string; dofusId: number; description: string; categorie: string; sousCategorie: string; points: number; icone: number;
   objectifs: SuccesObjectif[];
   /** XP officielle (ratio des données × XP du niveau), objet officiel. */
-  recompense?: { xp?: number; objet?: string; /** « Apparats : » 1C : apparat donné (id Dofus). */ apparat?: string; /** Titre affiché sous le nom du perso (Tour 7A). */ titre?: string; ornement?: OrnementDef };
+  recompense?: { xp?: number; objet?: string; /** « Apparats : » 1C : apparat donné (id Dofus). */ apparat?: string; /** Titre affiché sous le nom du perso (Tour 7A). */ titre?: string; ornement?: OrnementDef;
+    /** Élevage 10B : monture donnée (race de montures.json). */ monture?: string };
   /** Contenu de la partie de test (0.4) : caché et jamais obtenu ailleurs. */
   test?: boolean;
   /** 0.7 : caché tant que la 0.7 ne se voit pas. */
@@ -1325,6 +1328,7 @@ export class Quetes {
     if (r.xp) w.player.gainXp(r.xp, w);
     if (r.objet) w.donnerObjet(r.objet);
     if (r.apparat) w.ajouterApparat(r.apparat);
+    if (r.monture) donnerMonture(w.player, w, r.monture);
     w.donnerObjet(PEPITE, pep);
     // 0.6 (11C) : un succès sur quatre (toujours les mêmes) donne aussi un meuble rare du Havre-Sac, au compte
     if (w.player.v06 && w.player === w.players[0] && hache(`meuble:${id}`) % DECO.unSuccesSur === 0) w.gagnerMeubleRare(`succes:${id}`);

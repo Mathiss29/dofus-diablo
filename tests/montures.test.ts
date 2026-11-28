@@ -5,6 +5,8 @@ import { GridMap, type MapData } from '../src/sim/gridmap';
 import { NO_INPUT } from '../src/sim/input';
 import { MONTURE, RACES, SAUVAGES, enfantsPossibles, horloge, lireEcurie, monture, vitesseMonture } from '../src/sim/montures';
 import { World } from '../src/sim/world';
+import { donnerHdv, refusHdv, relireObjetHdv, retirerHdv, typeVente } from '../src/sim/hdv';
+import { QUETES } from '../src/sim/data';
 
 const carte = JSON.parse(readFileSync(new URL('../public/assets/cartes/5_-27/carte.json', import.meta.url), 'utf8')) as MapData;
 let heure = 1_000_000;
@@ -119,5 +121,33 @@ describe('0.7 : montures (17A, 17C) et élevage', () => {
     capturer(w, 'dragodinde_rousse_sauvage');
     expect(p.ecurie.montures).toHaveLength(0);
     expect(w.elevage({ k: 'louer' })).toMatch(/0\.7/);
+  });
+  it('9A : une monture se vend à l\'HDV des créatures (jamais en gestation ni en expédition) et rejoint l\'écurie de l\'acheteur', () => {
+    const w = arena(), p = w.player;
+    capturer(w, 'dragodinde_rousse_sauvage');
+    const m = monture(p)!; m.niveau = 12; m.fougue = 30;
+    const o = { k: 'creature' as const, monture: m };
+    expect(typeVente(o, ITEMS)).toBe('creature');
+    expect(refusHdv(o, ITEMS)).toBeNull();
+    expect(refusHdv({ k: 'creature', monture: { ...m, gestation: { fin: 1, pere: m.race, pereCapa: [], pereTraits: [0, 0, 0] } } }, ITEMS)).toBe('occupee');
+    expect(relireObjetHdv({ k: 'creature', monture: { ...m, fougue: 900 } })).toBeNull();
+    const r = retirerHdv(p, o)!;
+    expect(p.ecurie.montures).toHaveLength(0);
+    const lu = relireObjetHdv(JSON.parse(JSON.stringify(r)))!;
+    const w2 = arena(), q = w2.player;
+    expect(donnerHdv(w2, q, lu)).toBe('sac');
+    expect(monture(q)).toMatchObject({ race: m.race, niveau: 12, fougue: 30 });
+  });
+
+  it('10A + 10B : un succès par génération ; la 10e génération de Dragodinde donne une Dragodinde Prune et Ivoire', () => {
+    const l = Object.entries(QUETES.succes).filter(([k]) => k.startsWith('elevage_'));
+    expect(l).toHaveLength(16);
+    const s = QUETES.succes.elevage_dragodinde_10;
+    expect(s.recompense?.monture).toBe(nom('Dragodinde Prune et Ivoire'));
+    const w = arena();
+    const q = { compteurs: {} as Record<string, number> };
+    (w as { quetes: unknown }).quetes = new Proxy(q, { get: (t, k) => k in t ? t[k as 'compteurs'] : () => undefined });
+    capturer(w, 'dragodinde_rousse_sauvage');
+    expect(q.compteurs.genDragodinde).toBe(1);
   });
 });

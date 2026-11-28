@@ -7,6 +7,7 @@ import { APPARATS, ITEMS } from '../sim/data';
 import { RARITY_COLORS, RARITY_NAMES, STAT_NAMES, type Item, type Rarity, type Stat } from '../sim/items';
 import { CATEGORIES_RESSOURCES, HDV, TYPES_VENTE, alertePrix, categorieHdv, cleHdv, donnerHdv, nomHdv, quantiteHdv, refusHdv, relireObjetHdv, retirerHdv, taxeHdv, typeVente, type ObjetHdv, type TypeVente } from '../sim/hdv';
 import { sourceApparat } from '../sim/apparats';
+import { RACES } from '../sim/montures';
 import { COFFRE } from '../sim/coffre';
 import { Compte } from './compte';
 import { EnLigne } from './presence';
@@ -33,7 +34,7 @@ const ERREURS: Record<string, string> = {
   quota: 'Limite du jour atteinte pour les ressources gagnées en solo.', kamas: 'Pas assez de kamas.', place: 'Ton sac est plein.',
   vendu: 'Déjà vendu.', soi: 'C\'est ton annonce.', prixChange: 'Le prix a changé : regarde-le à nouveau.', lot: 'Lot de 1, 10 ou 100.',
   pepite: 'Les Pépites ne se vendent pas.', ogrines: 'Les apparats payés en Ogrines ne se vendent pas.', jets: 'Jets impossibles : objet refusé.',
-  inconnu: 'Objet inconnu.', annonce: 'Annonce introuvable.', serveur: 'Le serveur ne répond pas.', connexion: 'Reconnecte-toi.',
+  inconnu: 'Objet inconnu.', occupee: 'Cette monture est en gestation ou en expédition.', annonce: 'Annonce introuvable.', serveur: 'Le serveur ne répond pas.', connexion: 'Reconnecte-toi.',
 };
 const K = (n: number) => `${(n < 100 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('fr-FR')} K`;
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -48,6 +49,10 @@ const nomCat = (o: ObjetHdv) => { const n = categories(typeVente(o, ITEMS)).find
 function icone(o: ObjetHdv): string {
   if (o.k === 'objet') { const d = ITEMS.equipment[o.item.id]; return iconHtml(d?.familier?.icon ?? d?.icon ?? 0); }
   if (o.k === 'ressource' || o.k === 'ame') return iconHtml(ITEMS.resources[o.id]?.icon ?? 0);
+  if (o.k === 'creature') {   // Élevage 9A : pastille aux couleurs officielles de la race
+    const t = RACES[o.monture.race]?.teinte ?? [0x999999], c = (n: number) => `#${(n ?? 0x999999).toString(16).padStart(6, '0')}`;
+    return `<span class="creature" style="display:inline-block;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,${c(t[0])} 50%,${c(t[1] ?? t[0])} 50%);border:2px solid #000a"></span>`;
+  }
   const a = APPARATS.objets[o.id]; return a && a.case < 0 ? iconHtml(a.icon) : `<img src="assets/ui/hdv/apparat.png" alt="">`;
 }
 /** Monstre → id de sa ressource « Âme capturée ». */
@@ -173,6 +178,11 @@ export class VueHdv {
       if (!id) continue;
       const o: ObjetHdv = { k: 'ame', id };
       L.push({ cle: `m:${id}`, o, nom: nomDe(o), n: 1, refus: null, signe: true });
+    }
+    // Élevage 9A : les Dragodindes et Muldos de l'écurie (pas ceux en gestation ni en expédition)
+    for (const m of p.ecurie.montures) {
+      const o: ObjetHdv = { k: 'creature', monture: m };
+      L.push({ cle: `c:${m.uid}`, o, nom: `${nomDe(o)} niv. ${m.niveau}${m.male ? ' ♂' : ' ♀'}`, n: 1, refus: refusHdv(o, ITEMS), signe: true });
     }
     for (const id of p.apparats) {
       const o: ObjetHdv = { k: 'apparat', id };

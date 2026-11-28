@@ -14,6 +14,7 @@ import { BOUTIQUE_OGRINES } from './boutiqueOgrines';
 import { sourceApparat } from './apparats';
 import { COFFRE } from './coffre';
 import { RUNES } from './forgemagie';
+import { RACES, TEMPERAMENTS, horloge, monture as montureDe, type Monture } from './montures';
 import { extraBase, PEPITE, RARITIES, type Item, type ItemDef, type ItemsData, type Rarity, type Stat } from './items';
 import type { Player } from './player';
 import type { World } from './world';
@@ -35,14 +36,17 @@ export const HDV = {
   courbe: 7,
 };
 
-export type TypeVente = 'equipement' | 'familier' | 'ressource' | 'consommable' | 'rune' | 'apparat' | 'ame';
+export type TypeVente = 'equipement' | 'familier' | 'ressource' | 'consommable' | 'rune' | 'apparat' | 'ame' | 'creature';
 export const TYPES_VENTE: { k: TypeVente; nom: string }[] = [
   { k: 'equipement', nom: 'Équipement' }, { k: 'ressource', nom: 'Ressources' }, { k: 'consommable', nom: 'Consommables' },
   { k: 'rune', nom: 'Runes' }, { k: 'familier', nom: 'Familiers' }, { k: 'apparat', nom: 'Apparats' }, { k: 'ame', nom: 'Âmes' },
+  { k: 'creature', nom: 'Créatures' },
 ];
 /** Ce qui part en vente : un objet du sac (équipement, familier), n unités d'une ressource, un apparat gagné, ou une âme capturée
  *  (id de sa ressource officielle « Âme capturée » ; elle quitte le carnet du vendeur et rejoint celui de l'acheteur). */
-export type ObjetHdv = { k: 'objet'; item: Item } | { k: 'ressource'; id: string; n: number } | { k: 'apparat'; id: string } | { k: 'ame'; id: string };
+export type ObjetHdv = { k: 'objet'; item: Item } | { k: 'ressource'; id: string; n: number } | { k: 'apparat'; id: string } | { k: 'ame'; id: string }
+  /** Élevage 9A : une Dragodinde ou un Muldo de l'écurie (traits, capacités et portées compris ; jamais en gestation ni en expédition). */
+  | { k: 'creature'; monture: Monture };
 /** 4C : une âme du solo compte pour autant d'unités dans la limite du jour. */
 export const QUOTA_AME = 25;
 
@@ -66,6 +70,7 @@ const OGRINES = new Set<string>([...Object.values(BOUTIQUE_OGRINES.articles).fla
 export function typeVente(o: ObjetHdv, items: ItemsData): TypeVente {
   if (o.k === 'apparat') return 'apparat';
   if (o.k === 'ame') return 'ame';
+  if (o.k === 'creature') return 'creature';
   if (o.k === 'objet') return items.equipment[o.item.id]?.familier ? 'familier' : 'equipement';
   if (RUNES[o.id]) return 'rune';
   if (CONSOS.has(o.id)) return 'consommable';
@@ -75,6 +80,7 @@ export function typeVente(o: ObjetHdv, items: ItemsData): TypeVente {
 export function categorieHdv(o: ObjetHdv, items: ItemsData): string {
   if (o.k === 'apparat') return sourceApparat(o.id)?.k ?? 'autre';
   if (o.k === 'ame') return 'ame';
+  if (o.k === 'creature') return RACES[o.monture.race]?.famille ?? 'autre';
   if (o.k === 'objet') return items.equipment[o.item.id]?.slot ?? 'autre';
   const t = typeVente(o, items);
   if (t === 'rune') return String(RUNES[o.id]?.stat ?? 'autre');
@@ -85,18 +91,20 @@ export function categorieHdv(o: ObjetHdv, items: ItemsData): string {
 }
 /** Clé d'un objet pour les prix (courbe, moyenne, favoris) : un équipement par rareté, une ressource, un apparat. */
 export function cleHdv(o: ObjetHdv): string {
-  return o.k === 'objet' ? `o:${o.item.id}:${o.item.rarity}` : o.k === 'ressource' ? `r:${o.id}` : o.k === 'ame' ? `m:${o.id}` : `a:${o.id}`;
+  return o.k === 'objet' ? `o:${o.item.id}:${o.item.rarity}` : o.k === 'ressource' ? `r:${o.id}` : o.k === 'ame' ? `m:${o.id}` : o.k === 'creature' ? `c:${o.monture.race}` : `a:${o.id}`;
 }
 /** Quantité vendue (les prix se comparent à l'unité). */
 export const quantiteHdv = (o: ObjetHdv) => (o.k === 'ressource' ? o.n : 1);
 export function niveauHdv(o: ObjetHdv, items: ItemsData): number {
   if (o.k === 'objet') { const d = items.equipment[o.item.id]; return d?.familier ? o.item.niv ?? 1 : d?.level ?? 1; }
   if (o.k === 'ressource' || o.k === 'ame') return items.resources[o.id]?.level ?? 1;
+  if (o.k === 'creature') return o.monture.niveau;
   return 1;
 }
 export function nomHdv(o: ObjetHdv, items: ItemsData, apparats?: Record<string, { nom?: string; name?: string }>): string {
   if (o.k === 'objet') { const d = items.equipment[o.item.id]; return d?.familier?.nom ?? d?.name ?? o.item.id; }
   if (o.k === 'ressource' || o.k === 'ame') return items.resources[o.id]?.name ?? o.id;
+  if (o.k === 'creature') return RACES[o.monture.race]?.nom ?? 'Créature';
   const a = apparats?.[o.id]; return a?.nom ?? a?.name ?? items.equipment[o.id]?.name ?? `Apparat ${o.id}`;
 }
 export const rareteHdv = (o: ObjetHdv): Rarity | '' => (o.k === 'objet' ? o.item.rarity : '');
@@ -122,6 +130,7 @@ export function refusHdv(o: ObjetHdv, items: ItemsData): string | null {
     return null;
   }
   if (o.k === 'ame') return items.resources[o.id]?.ame ? null : 'inconnu';
+  if (o.k === 'creature') return creatureValide(o.monture) ? (o.monture.gestation || o.monture.expedition ? 'occupee' : null) : 'inconnu';
   if (o.k === 'apparat') {
     const s = sourceApparat(o.id);
     if (!s || s.k === 'boutique' || OGRINES.has(o.id)) return 'ogrines';
@@ -131,6 +140,15 @@ export function refusHdv(o: ObjetHdv, items: ItemsData): string | null {
   if (!d || d.horsJeu) return 'inconnu';
   if (!jetsPlausibles(o.item, d)) return 'jets';
   return null;
+}
+
+/** Une monture reçue tient-elle debout (race connue, niveau et traits dans les bornes) ? */
+export function creatureValide(m: Partial<Monture> | null | undefined): m is Monture {
+  if (!m || typeof m !== 'object' || typeof m.race !== 'string' || !RACES[m.race]) return false;
+  const n = (v: unknown, a: number, b: number) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
+  return n(m.niveau, 1, 100) && n(m.xp, 0, 1e9) && n(m.fougue, 0, 100) && n(m.robustesse, 0, 100) && n(m.flair, 0, 100) && n(m.portees, 0, 20)
+    && typeof m.male === 'boolean' && typeof m.temp === 'string' && m.temp in TEMPERAMENTS && Array.isArray(m.capa) && m.capa.length <= 9
+    && m.capa.every(c => n(c, 1, 9)) && typeof m.nom === 'string' && m.nom.length <= 40;
 }
 
 export const taxeHdv = (prix: number) => Math.max(1, Math.ceil(prix * HDV.taxe));
@@ -156,6 +174,13 @@ export function retirerHdv(p: Player, o: ObjetHdv): ObjetHdv | null {
     p.ames.splice(i, 1);
     return { ...o };
   }
+  if (o.k === 'creature') {   // elle quitte l'écurie (et les enclos) du vendeur
+    const e = p.ecurie, m = montureDe(p, o.monture.uid);
+    if (!m || m.gestation || m.expedition) return null;
+    if (e.active === m.uid) { p.monte = false; p.montee = ''; e.active = 0; }
+    e.montures = e.montures.filter(x => x !== m); e.enclos = e.enclos.filter(u => u !== m.uid); e.enclosLoue = e.enclosLoue.filter(u => u !== m.uid);
+    return { k: 'creature', monture: { ...m, uid: 0, enclosA: undefined } };
+  }
   if (o.k === 'apparat') {
     const i = p.apparats.indexOf(o.id);
     if (i < 0) return null;
@@ -176,6 +201,15 @@ export function donnerHdv(w: World, p: Player, o: ObjetHdv, coffreDabord = false
   if (o.k === 'ressource') { p.resources[o.id] = (p.resources[o.id] ?? 0) + o.n; return 'sac'; }
   if (o.k === 'apparat') { if (!p.apparats.includes(o.id)) p.apparats.push(o.id); return 'sac'; }
   if (o.k === 'ame') { const t = w.opts.items?.resources[o.id]?.ame; if (t && !p.ames.includes(t)) p.ames.push(t); return 'sac'; }
+  if (o.k === 'creature') {   // l'écurie de l'acheteur (60 places), dans un enclos libre s'il y en a
+    const e = p.ecurie;
+    if (e.montures.length >= 60) return null;
+    const m: Monture = { ...o.monture, uid: e.prochainUid++, gestation: null, expedition: null, enclosA: horloge(w) };
+    e.montures.push(m);
+    if (e.enclos.length < 10) e.enclos.push(m.uid);
+    if (!e.active) e.active = m.uid;
+    return 'sac';
+  }
   const it: Item = { ...o.item, uid: w.newUid() };
   delete it.cadenas;
   const onglet = p === w.players[0] && !sansCoffre ? w.coffre.onglets.find(l => l.length < COFFRE.places) : undefined;
@@ -192,6 +226,12 @@ export function relireObjetHdv(x: unknown): ObjetHdv | null {
   if (!o || typeof o !== 'object') return null;
   if (o.k === 'ressource' && typeof o.id === 'string' && /^\d{1,7}$/.test(o.id) && Number.isInteger(o.n) && (o.n as number) > 0 && (o.n as number) <= 100) return { k: 'ressource', id: o.id, n: o.n as number };
   if ((o.k === 'apparat' || o.k === 'ame') && typeof o.id === 'string' && /^\d{1,7}$/.test(o.id)) return { k: o.k, id: o.id };
+  if (o.k === 'creature' && creatureValide(o.monture) && JSON.stringify(o.monture).length < 2000) {
+    const m = o.monture as Monture;
+    return { k: 'creature', monture: { uid: Number(m.uid) || 0, race: m.race, nom: m.nom, male: m.male, niveau: m.niveau, xp: m.xp, fougue: m.fougue, robustesse: m.robustesse,
+      flair: m.flair, temp: m.temp, capa: [...new Set(m.capa)], portees: m.portees, nee: Number(m.nee) || 0, gestation: null, expedition: null,
+      ...(Array.isArray(m.parents) && m.parents.every(x => typeof x === 'string' && RACES[x]) ? { parents: [m.parents[0], m.parents[1]] as [string, string] } : {}) } };
+  }
   const it = o.item as Item | undefined;
   if (o.k === 'objet' && it && typeof it === 'object' && typeof it.id === 'string' && /^\d{1,7}$/.test(it.id) && RARITIES.includes(it.rarity)
     && it.stats && typeof it.stats === 'object' && Array.isArray(it.extra) && JSON.stringify(it).length < 4000) return { k: 'objet', item: it };
@@ -217,7 +257,8 @@ export function opHdv(w: World, j: Player, o: OpHdv): unknown {
     }
     case 'acheter':
       if (j.kamas < o.prix) return 'kamas';
-      if (o.objet.k === 'objet' && j.bag.length >= j.tailleSac) return 'place';   // le coffre du compte n'est pas dans la partie
+      if (o.objet.k === 'objet' && j.bag.length >= j.tailleSac) return 'place';
+      if (o.objet.k === 'creature' && j.ecurie.montures.length >= 60) return 'place';   // le coffre du compte n'est pas dans la partie
       j.kamas -= o.prix; donnerHdv(w, j, o.objet, false, true); return null;
     case 'donner': return donnerHdv(w, j, o.objet, false, true) !== 'sac' ? 'place' : null;
     case 'colis':
