@@ -2804,6 +2804,8 @@ export class World {
     for (const a of articles) { const s = A[a]?.style; if (s && !c.styles?.includes(s)) { (c.styles ??= []).push(s); n++; } }
     // 11B : lot de meubles rares d'un thème
     for (const a of articles) { const t = A[a]?.meubles; if (t != null) for (const id of raresDuTheme(t)) if (!c.meubles?.includes(id)) { (c.meubles ??= []).push(id); n++; } }
+    // 17E (0.7) : apparences de monture, posées dans la fenêtre des montures
+    for (const a of articles) { const r = A[a]?.monture; if (r && !p.ecurie.apparences.includes(r)) { p.ecurie.apparences.push(r); n++; } }
     return n;
   }
   /** Vétéran d'Idlus (code d'Idlus, serveur/idlus.mjs ; Mathis 2026-11-25, 3A) : Bronze = titre, Argent = ornement de nom,

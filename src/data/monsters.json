@@ -63429,5 +63429,257 @@
    "retraitPA": 0
   },
   "mega": "momie_koalak"
+ },
+ "bandit_des_plaines": {
+  "dofusId": 1119,
+  "name": "Bandit des plaines",
+  "hp": 5500,
+  "speed": 95,
+  "radius": 20,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "bandit_des_plaines",
+  "color": "#d8d0b8",
+  "xp": 94,
+  "spells": [
+   {
+    "id": 8188,
+    "name": "Prédestiné",
+    "pa": 4,
+    "po": [
+     1,
+     5
+    ],
+    "relance": 0,
+    "anim": 603,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 41,
+      "max": 44,
+      "steal": false
+     },
+     {
+      "k": "pm",
+      "n": -4,
+      "dur": 2
+     },
+     {
+      "k": "attire",
+      "n": 4
+     },
+     {
+      "k": "repousse",
+      "n": 4
+     }
+    ]
+   },
+   {
+    "id": 8247,
+    "name": "Discernement",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 1,
+    "anim": 6,
+    "zone": "C5",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dommages",
+      "n": 19,
+      "dur": 3
+     }
+    ],
+    "gfx": 20604
+   },
+   {
+    "id": 8300,
+    "name": "Pensée Féline",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 605,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 51,
+      "max": 54,
+      "steal": false
+     },
+     {
+      "k": "desenvoute",
+      "n": 1
+     }
+    ],
+    "gfx": 7559
+   }
+  ],
+  "level": 115,
+  "res": {
+   "terre": -5,
+   "feu": 0,
+   "eau": 10,
+   "air": 0,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 600,
+   "intelligence": 0,
+   "chance": 0,
+   "agilite": 150,
+   "sagesse": 230,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "lieutenant_des_bandits": {
+  "dofusId": 1121,
+  "name": "Lieutenant des bandits",
+  "hp": 6250,
+  "speed": 95,
+  "radius": 20,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "lieutenant_des_bandits",
+  "color": "#d8d0b8",
+  "xp": 94,
+  "spells": [
+   {
+    "id": 8173,
+    "name": "Bleuph",
+    "pa": 3,
+    "po": [
+     1,
+     4
+    ],
+    "relance": 0,
+    "anim": 613,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 31,
+      "max": 36,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 31,
+      "max": 36,
+      "steal": false
+     }
+    ],
+    "gfx": 7933
+   },
+   {
+    "id": 8350,
+    "name": "Réactif",
+    "pa": 4,
+    "po": [
+     1,
+     3
+    ],
+    "relance": 0,
+    "anim": 4,
+    "zone": "T1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 29,
+      "max": 34,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 25,
+      "max": 30,
+      "steal": true
+     }
+    ],
+    "gfx": 20612
+   },
+   {
+    "id": 10227,
+    "name": "Flair Exacerbé",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 4,
+    "anim": 603,
+    "zone": "C5",
+    "allies": true,
+    "effects": [
+     {
+      "k": "pa",
+      "n": -1,
+      "dur": 3
+     },
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 3
+     },
+     {
+      "k": "pm",
+      "n": 2,
+      "dur": 3
+     }
+    ],
+    "gfx": 7948
+   }
+  ],
+  "level": 115,
+  "res": {
+   "terre": 5,
+   "feu": 5,
+   "eau": 0,
+   "air": 20,
+   "neutre": 0
+  },
+  "caracs": {
+   "force": 0,
+   "intelligence": 0,
+   "chance": 600,
+   "agilite": 600,
+   "sagesse": 230,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
  }
 }

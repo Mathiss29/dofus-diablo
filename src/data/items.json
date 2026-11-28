@@ -71854,6 +71854,238 @@
    "name": "Substrat de Fascine",
    "icon": 26018,
    "level": 80
+  },
+  "7013": {
+   "name": "Bois de Bambou",
+   "icon": 38673,
+   "level": 110
+  },
+  "7014": {
+   "name": "Bois de Bambou Sacré",
+   "icon": 38671,
+   "level": 190
+  },
+  "7018": {
+   "name": "Riz",
+   "icon": 34010,
+   "level": 100
+  },
+  "7032": {
+   "name": "Silicate",
+   "icon": 39111,
+   "level": 100
+  },
+  "7033": {
+   "name": "Dolomite",
+   "icon": 39110,
+   "level": 180
+  },
+  "7059": {
+   "name": "Graine de Pandouille",
+   "icon": 58067,
+   "level": 120
+  },
+  "11102": {
+   "name": "Perce-Neige",
+   "icon": 35635,
+   "level": 200
+  },
+  "11109": {
+   "name": "Frostiz",
+   "icon": 34552,
+   "level": 200
+  },
+  "16387": {
+   "name": "Belladone",
+   "icon": 35638,
+   "level": 160
+  },
+  "16454": {
+   "name": "Maïs",
+   "icon": 34554,
+   "level": 160
+  },
+  "1713": {
+   "name": "Potion Raide Boule",
+   "icon": 12141,
+   "level": 90
+  },
+  "1738": {
+   "name": "Pain des Villes",
+   "icon": 33069,
+   "level": 110
+  },
+  "1825": {
+   "name": "Sardine à l'Étouffée",
+   "icon": 49096,
+   "level": 70
+  },
+  "1835": {
+   "name": "Brochet Farci",
+   "icon": 49132,
+   "level": 80,
+   "soin": 90
+  },
+  "10669": {
+   "name": "Potion de crapaud-mufle",
+   "icon": 12018,
+   "level": 65
+  },
+  "10673": {
+   "name": "Potion de HmmMmm",
+   "icon": 12191,
+   "level": 75,
+   "soin": 101
+  },
+  "11497": {
+   "name": "Huile de Frostiz",
+   "icon": 60073,
+   "level": 200
+  },
+  "11503": {
+   "name": "Pain de Frostiz",
+   "icon": 33072,
+   "level": 200,
+   "soin": 210
+  },
+  "11510": {
+   "name": "Poisskaille en Fricassée",
+   "icon": 49136,
+   "level": 200,
+   "soin": 210
+  },
+  "14656": {
+   "name": "Essence de Damadrya",
+   "icon": 167001,
+   "level": 110
+  },
+  "14662": {
+   "name": "Essence du Craqueleur Légendaire",
+   "icon": 167001,
+   "level": 70
+  },
+  "14664": {
+   "name": "Essence du Wa Wobot",
+   "icon": 167001,
+   "level": 80
+  },
+  "14665": {
+   "name": "Essence de l'Abraknyde Ancestral",
+   "icon": 167001,
+   "level": 90
+  },
+  "14666": {
+   "name": "Essence du Dragon Cochon",
+   "icon": 167001,
+   "level": 100
+  },
+  "14667": {
+   "name": "Essence du Koulosse",
+   "icon": 167001,
+   "level": 100
+  },
+  "14668": {
+   "name": "Essence du Meulou",
+   "icon": 167001,
+   "level": 100
+  },
+  "14671": {
+   "name": "Essence du Rasboul Majeur",
+   "icon": 167001,
+   "level": 110
+  },
+  "14672": {
+   "name": "Essence du Maître Corbac",
+   "icon": 167001,
+   "level": 110
+  },
+  "14675": {
+   "name": "Essence du Blop Multicolore Royal",
+   "icon": 167001,
+   "level": 120
+  },
+  "14677": {
+   "name": "Essence du Royalmouth",
+   "icon": 167001,
+   "level": 120
+  },
+  "14681": {
+   "name": "Essence de Skeunk",
+   "icon": 167001,
+   "level": 120
+  },
+  "16286": {
+   "name": "Essence de la Reine Nyée",
+   "icon": 167001,
+   "level": 90
+  },
+  "16412": {
+   "name": "Potion Raide Emption",
+   "icon": 12752,
+   "level": 130
+  },
+  "16433": {
+   "name": "Gaufre",
+   "icon": 33078,
+   "level": 100,
+   "soin": 110
+  },
+  "16497": {
+   "name": "Planche à Pain",
+   "icon": 95022,
+   "level": 160
+  },
+  "17189": {
+   "name": "Grillade Brâkmarienne",
+   "icon": 69785,
+   "level": 120,
+   "soin": 130
+  },
+  "17190": {
+   "name": "Grillade Brâkmarienne Fortifiante",
+   "icon": 69786,
+   "level": 120,
+   "soin": 130
+  },
+  "21513": {
+   "name": "Essence de Draegnerys",
+   "icon": 167001,
+   "level": 70
+  },
+  "23480": {
+   "name": "Huile de Riz",
+   "icon": 60069,
+   "level": 1
+  },
+  "32136": {
+   "name": "Brandade Énergisante",
+   "icon": 49157,
+   "level": 80
+  },
+  "32137": {
+   "name": "Brandade Exaltante",
+   "icon": 49158,
+   "level": 120
+  },
+  "32139": {
+   "name": "Brandade Éreintante",
+   "icon": 49160,
+   "level": 80
+  },
+  "32140": {
+   "name": "Brandade Épuisante",
+   "icon": 49161,
+   "level": 120
+  },
+  "9073": {
+   "name": "Insigne de Bandit Ecaflip",
+   "icon": 24049,
+   "level": 1
+  },
+  "10086": {
+   "name": "Canine de bandit des plaines",
+   "icon": 24013,
+   "level": 1
   }
  },
  "drops": {
@@ -94495,7 +94727,20 @@
     "item": "16826",
     "chance": 1.0
    }
-  ]
+  ],
+  "bandit_des_plaines": [
+   {
+    "item": "9073",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "10086",
+    "chance": 100.0,
+    "cond": "quete"
+   }
+  ],
+  "lieutenant_des_bandits": []
  },
  "recipes": [
   {
@@ -95115,6 +95360,17 @@
     [
      "2466",
      1
+    ]
+   ]
+  },
+  {
+   "result": "23480",
+   "metier": "paysan",
+   "level": 1,
+   "ingredients": [
+    [
+     "7018",
+     10
     ]
    ]
   },
@@ -111704,6 +111960,25 @@
    ]
   },
   {
+   "result": "10669",
+   "metier": "alchimiste",
+   "level": 65,
+   "ingredients": [
+    [
+     "362",
+     1
+    ],
+    [
+     "2455",
+     1
+    ],
+    [
+     "367",
+     1
+    ]
+   ]
+  },
+  {
    "result": "2600",
    "metier": "forgeron",
    "level": 66,
@@ -111839,6 +112114,28 @@
    ]
   },
   {
+   "result": "14662",
+   "metier": "alchimiste",
+   "level": 70,
+   "ingredients": [
+    [
+     "8102",
+     4
+    ]
+   ]
+  },
+  {
+   "result": "21513",
+   "metier": "alchimiste",
+   "level": 70,
+   "ingredients": [
+    [
+     "21264",
+     4
+    ]
+   ]
+  },
+  {
    "result": "cr11798",
    "metier": "bricoleur",
    "level": 70,
@@ -111877,6 +112174,25 @@
    ]
   },
   {
+   "result": "1825",
+   "metier": "pecheur",
+   "level": 70,
+   "ingredients": [
+    [
+     "1805",
+     5
+    ],
+    [
+     "311",
+     1
+    ],
+    [
+     "395",
+     1
+    ]
+   ]
+  },
+  {
    "result": "8149",
    "metier": "bijoutier",
    "level": 72,
@@ -111899,6 +112215,29 @@
     ],
     [
      "2543",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "10673",
+   "metier": "alchimiste",
+   "level": 75,
+   "ingredients": [
+    [
+     "363",
+     1
+    ],
+    [
+     "2455",
+     1
+    ],
+    [
+     "365",
+     1
+    ],
+    [
+     "385",
      1
     ]
    ]
@@ -112057,6 +112396,17 @@
     [
      "14635",
      300
+    ]
+   ]
+  },
+  {
+   "result": "14664",
+   "metier": "alchimiste",
+   "level": 80,
+   "ingredients": [
+    [
+     "14468",
+     4
     ]
    ]
   },
@@ -112334,6 +112684,63 @@
    ]
   },
   {
+   "result": "1835",
+   "metier": "pecheur",
+   "level": 80,
+   "ingredients": [
+    [
+     "1847",
+     5
+    ],
+    [
+     "519",
+     1
+    ],
+    [
+     "380",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "32136",
+   "metier": "pecheur",
+   "level": 80,
+   "ingredients": [
+    [
+     "593",
+     1
+    ],
+    [
+     "1847",
+     1
+    ],
+    [
+     "1805",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "32139",
+   "metier": "pecheur",
+   "level": 80,
+   "ingredients": [
+    [
+     "593",
+     1
+    ],
+    [
+     "1847",
+     1
+    ],
+    [
+     "1794",
+     1
+    ]
+   ]
+  },
+  {
    "result": "8147",
    "metier": "tailleur",
    "level": 80,
@@ -112485,6 +112892,47 @@
    ]
   },
   {
+   "result": "1713",
+   "metier": "alchimiste",
+   "level": 90,
+   "ingredients": [
+    [
+     "593",
+     5
+    ],
+    [
+     "1984",
+     1
+    ],
+    [
+     "401",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "14665",
+   "metier": "alchimiste",
+   "level": 90,
+   "ingredients": [
+    [
+     "8496",
+     4
+    ]
+   ]
+  },
+  {
+   "result": "16286",
+   "metier": "alchimiste",
+   "level": 90,
+   "ingredients": [
+    [
+     "16180",
+     4
+    ]
+   ]
+  },
+  {
    "result": "cr14465",
    "metier": "bricoleur",
    "level": 90,
@@ -112500,6 +112948,39 @@
     [
      "443",
      5
+    ]
+   ]
+  },
+  {
+   "result": "14666",
+   "metier": "alchimiste",
+   "level": 100,
+   "ingredients": [
+    [
+     "2645",
+     4
+    ]
+   ]
+  },
+  {
+   "result": "14667",
+   "metier": "alchimiste",
+   "level": 100,
+   "ingredients": [
+    [
+     "8403",
+     4
+    ]
+   ]
+  },
+  {
+   "result": "14668",
+   "metier": "alchimiste",
+   "level": 100,
+   "ingredients": [
+    [
+     "2577",
+     4
     ]
    ]
   },
@@ -112714,6 +113195,167 @@
    ]
   },
   {
+   "result": "539",
+   "metier": "paysan",
+   "level": 100,
+   "ingredients": [
+    [
+     "532",
+     6
+    ],
+    [
+     "311",
+     1
+    ],
+    [
+     "593",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "16433",
+   "metier": "paysan",
+   "level": 100,
+   "ingredients": [
+    [
+     "7018",
+     6
+    ],
+    [
+     "311",
+     1
+    ],
+    [
+     "593",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "14656",
+   "metier": "alchimiste",
+   "level": 110,
+   "ingredients": [
+    [
+     "16211",
+     4
+    ]
+   ]
+  },
+  {
+   "result": "14671",
+   "metier": "alchimiste",
+   "level": 110,
+   "ingredients": [
+    [
+     "13167",
+     4
+    ]
+   ]
+  },
+  {
+   "result": "14672",
+   "metier": "alchimiste",
+   "level": 110,
+   "ingredients": [
+    [
+     "13165",
+     4
+    ]
+   ]
+  },
+  {
+   "result": "1738",
+   "metier": "paysan",
+   "level": 110,
+   "ingredients": [
+    [
+     "532",
+     6
+    ],
+    [
+     "519",
+     1
+    ],
+    [
+     "593",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "14675",
+   "metier": "alchimiste",
+   "level": 120,
+   "ingredients": [
+    [
+     "9389",
+     4
+    ]
+   ]
+  },
+  {
+   "result": "14677",
+   "metier": "alchimiste",
+   "level": 120,
+   "ingredients": [
+    [
+     "11221",
+     4
+    ]
+   ]
+  },
+  {
+   "result": "14681",
+   "metier": "alchimiste",
+   "level": 120,
+   "ingredients": [
+    [
+     "8405",
+     4
+    ]
+   ]
+  },
+  {
+   "result": "17189",
+   "metier": "chasseur",
+   "level": 120,
+   "ingredients": [
+    [
+     "17144",
+     1
+    ],
+    [
+     "532",
+     1
+    ],
+    [
+     "1984",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "17190",
+   "metier": "chasseur",
+   "level": 120,
+   "ingredients": [
+    [
+     "17145",
+     1
+    ],
+    [
+     "532",
+     1
+    ],
+    [
+     "1984",
+     1
+    ]
+   ]
+  },
+  {
    "result": "17273",
    "metier": "mineur",
    "level": 120,
@@ -112721,6 +113363,98 @@
     [
      "14635",
      30
+    ]
+   ]
+  },
+  {
+   "result": "32137",
+   "metier": "pecheur",
+   "level": 120,
+   "ingredients": [
+    [
+     "7059",
+     1
+    ],
+    [
+     "1801",
+     1
+    ],
+    [
+     "16463",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "32140",
+   "metier": "pecheur",
+   "level": 120,
+   "ingredients": [
+    [
+     "7059",
+     1
+    ],
+    [
+     "1801",
+     1
+    ],
+    [
+     "16461",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "16412",
+   "metier": "alchimiste",
+   "level": 130,
+   "ingredients": [
+    [
+     "7059",
+     6
+    ],
+    [
+     "311",
+     1
+    ],
+    [
+     "532",
+     1
+    ]
+   ]
+  },
+  {
+   "result": "16497",
+   "metier": "bucheron",
+   "level": 160,
+   "ingredients": [
+    [
+     "7925",
+     10
+    ],
+    [
+     "472",
+     10
+    ],
+    [
+     "449",
+     10
+    ],
+    [
+     "16488",
+     10
+    ],
+    [
+     "474",
+     10
+    ],
+    [
+     "7013",
+     10
+    ],
+    [
+     "461",
+     10
     ]
    ]
   },
@@ -112743,6 +113477,55 @@
     [
      "14635",
      300
+    ]
+   ]
+  },
+  {
+   "result": "11497",
+   "metier": "paysan",
+   "level": 200,
+   "ingredients": [
+    [
+     "11109",
+     3
+    ]
+   ]
+  },
+  {
+   "result": "11503",
+   "metier": "paysan",
+   "level": 200,
+   "ingredients": [
+    [
+     "11109",
+     1
+    ],
+    [
+     "11475",
+     1
+    ],
+    [
+     "16389",
+     2
+    ]
+   ]
+  },
+  {
+   "result": "11510",
+   "metier": "pecheur",
+   "level": 200,
+   "ingredients": [
+    [
+     "11106",
+     1
+    ],
+    [
+     "16389",
+     2
+    ],
+    [
+     "11475",
+     1
     ]
    ]
   }

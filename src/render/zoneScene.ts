@@ -2130,7 +2130,8 @@ export class ZoneScene extends Phaser.Scene {
           else if (this.windows && e.service === 'forgemagie') this.windows.ouvrirForge();
           else if (this.windows && e.service === 'garde-robe') this.windows.show('garde');
           else if (this.windows && e.service === 'almanax') this.windows.show('almanax');
-          else if (this.windows && e.service === 'arene') this.windows.show('arene');   // « Arène : » 1A-3D
+          else if (this.windows && e.service === 'arene') this.windows.show('arene');
+          else if (this.windows && e.service === 'elevage') this.windows.show('elevage');   // « Élevage : » Éleveur de dragodindes (PNJ 5950) d'Amakna   // « Arène : » 1A-3D
           break;
         case 'incantation': this.hud.toast('Havre-Sac : incantation…'); break;
         case 'arche': this.windows?.show('zaap'); break;

@@ -6,6 +6,7 @@ python habitant_planche.py <persos> '<look>' <sortie> [nb_images_max]
 Écrit <sortie>/<nom>.json + <nom>.avif (atlas « trimmed », même cellule et même pied que perso_planche.py).
 Sert aux habitants qui se promènent au Bastion des Douze (maquette Ville 5F) : src/data/passants.json, src/sim/passants.ts.
 Variable BREEDS = breeds.json (data_dump.py) : couleurs de la classe quand le look n'en donne pas. Variable SCALE (défaut 0.5 : les habitants sont plus nombreux que le joueur, planches plus légères).
+Variables BONES et ANIMS (28 nov. 2026) : autres squelettes et animations, pour un monstre à look de personnage (Bandits de Cania).
 Variable HD=2 (15 nov. 2026, toutes les planches d'habitants) : dessinée 2 fois plus grand et `meta.hd` écrit, le jeu la réduit d'autant (EntityView.hd)."""
 import json, os, re, subprocess, sys
 
@@ -36,14 +37,14 @@ bones = os.path.join(persos, 'Characters', 'Bones'); sk_dir = os.path.join(perso
 work = os.path.join(out, 'travail'); os.makedirs(work, exist_ok=True)
 dump = lambda f, d: os.path.isdir(d) or subprocess.run([sys.executable, os.path.join(HERE, 'b_dump.py'), f, d], check=True, capture_output=True)
 dirs = []
-for b in ('1-static', '1-movement'):
+for b in os.environ.get('BONES', '1-static,1-movement').split(','):   # BONES=1-static,1-movement,1-combat : monstre à look de personnage
     d = os.path.join(work, 'bone_' + b); dump(os.path.join(bones, f'bones_assets_bone_{b}.bundle'), d); dirs.append(d)
 sk = []
 for s in skins:
     d = os.path.join(work, 'skin_' + s); dump(os.path.join(sk_dir, f'skins_assets_skin_{s}.bundle'), d); sk.append(d)
 
 # marche : 5 orientations (+ miroirs : 8 directions) ; repos : les deux diagonales (_1 et _5, le jeu prend la plus proche), en entier
-names = ','.join([f'AnimMarche_{o}' for o in (0, 1, 2, 5, 6)] + ['AnimStatiqueExplo0_1', 'AnimStatiqueExplo0_5'])
+names = os.environ.get('ANIMS') or ','.join([f'AnimMarche_{o}' for o in (0, 1, 2, 5, 6)] + ['AnimStatiqueExplo0_1', 'AnimStatiqueExplo0_5'])   # ANIMS : autre liste (monstre)
 scene = os.path.join(work, 'scene.json')
 subprocess.run([sys.executable, os.path.join(HERE, 'build_char.py'), scene, ','.join(dirs), ','.join(sk), colors, names], check=True, capture_output=True)
 subprocess.run([sys.executable, os.path.join(HERE, 'drop_shadow.py'), scene], check=True, capture_output=True)
