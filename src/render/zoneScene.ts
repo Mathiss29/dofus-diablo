@@ -1925,7 +1925,7 @@ export class ZoneScene extends Phaser.Scene {
   private journalDe(e: SimEvent): [string, SorteInfo?, Pick<MessageChat, 'aller' | 'recap'>?] | null {
     const pl = (n: number, m: string) => `${n} ${m}${n > 1 ? 's' : ''}`;
     switch (e.k) {
-      case 'loot': return e.item.rarity === 'commun' ? null : [`Tu as obtenu ${lienObjet(e.item)} (${RARITY_NAMES[e.item.rarity]})`, 'butin'];
+      case 'loot': return e.item.rarity === 'commun' ? null : [`Tu as obtenu ${lienObjet(e.item)} (${RARITY_NAMES[e.item.rarity]})${e.item.cadenas ? ' · cadenas posé tout seul' : ''}`, 'butin'];
       case 'dofusGagne': return [`${PORTABLE(e.id)?.nom ?? 'Dofus'} obtenu !`, 'butin'];
       case 'sacQuete': { const it = ITEMS.equipment[e.id]; return it ? [`Sac de quête : ${it.name} (${RARITY_NAMES[e.rarity]})`, 'butin'] : null; }
       case 'capture': return [`${GAME_DATA.monsters[e.monster]?.name ?? 'Archimonstre'} capturé : ${e.ame ? ITEMS.resources[e.ame]?.name ?? 'âme' : 'pierre pleine'}${e.neuf ? ' (nouveau dans le carnet)' : ''}`, 'butin'];

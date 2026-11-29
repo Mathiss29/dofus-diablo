@@ -2543,7 +2543,7 @@ export class World {
         if (p.pickupId === d.uid) p.pickupId = null;
         const def = this.opts.items?.equipment[d.item.id];
         // Magasin 10D : cadenas posé tout seul sur les objets de panoplie et les Légendaires (ou mieux)
-        if (def && (def.set != null || RARITIES.indexOf(d.item.rarity) >= RARITIES.indexOf('legendaire'))) d.item.cadenas = true;
+        if (p.cadenasAuto && def && (def.set != null || RARITIES.indexOf(d.item.rarity) >= RARITIES.indexOf('legendaire'))) d.item.cadenas = true;
         // Magasin 10A + 10C : défait dès le ramassage jusqu'à la rareté choisie, sauf s'il vaut mieux que l'objet porté
         if (p.autoDefaire && def && !def.familier && !d.item.cadenas && RARITIES.indexOf(d.item.rarity) <= RARITIES.indexOf(p.autoDefaire) && !this.meilleurQuePorte(d.item)) {
           const tout: Record<string, number> = {};
