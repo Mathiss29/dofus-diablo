@@ -1,3 +1,4 @@
+import type { EtatPilote } from './pilote';
 import { ALMANAX } from './almanax';
 import { ELITES } from './elites';
 import { AUTELS, type AutelActif } from './autels';
@@ -62,6 +63,8 @@ export class Player extends Entity {
   nom = '';
   /** Quêtes et succès de ce perso (monde ouvert) : en multi, chaque joueur a les siens ; world.quetes = ceux de world.player. */
   quetes: Quetes | null = null;
+  /** « Diablofus en ordres » : le pilote qui joue ce perso tout seul (null : c'est le joueur qui joue). */
+  pilote: EtatPilote | null = null;
   /** Son état dans le monde ouvert (porte, récolte, point de retour, Havre-Sac…), voir etatMonde.ts. */
   monde: EtatMonde = etatMondeNeuf();
   /** Multi : ses événements propres (fenêtres, butin, porte…) en attendant que l'hôte ou le serveur les lui envoie. */

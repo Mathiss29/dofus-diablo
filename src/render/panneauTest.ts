@@ -645,6 +645,7 @@ export class PanneauTest {
     tous('[data-calculer]', () => { this.butinCalcule = true; this.lignesDev = null; this.dessiner(); });
     tous('[data-annuler]', () => this.posee());
     tous('[data-retirer]', () => this.actions.envoyer({ k: 'retirer' }));
+    tous('[data-pilote]', () => this.actions.envoyer({ k: 'pilote' }));
     tous('[data-allies-retirer]', () => this.actions.envoyer({ k: 'alliesRetirer' }));
     tous('[data-allie]', b => this.actions.envoyer({ k: 'allie', classe: b.dataset.allie! }));
     // Coop (maquette « Multi : » 11A) : salon à code sur le serveur
@@ -1049,6 +1050,9 @@ export class PanneauTest {
       <div class="l" style="justify-content:flex-start;flex-wrap:wrap;gap:4px">${Object.entries(GAME_DATA.classes).map(([k, d]) => `<button type="button" class="b g" data-allie="${k}">+ ${esc(d.name)}</button>`).join('')}</div>
       <p class="note">Un 2e joueur à ton niveau, conduit par le jeu : il te suit et frappe les monstres réveillés. 3 alliés au plus.</p>
       <button type="button" class="b g" data-allies-retirer>Retirer les alliés</button>
+      <h4>Pilote (Diablofus en ordres)</h4>
+      <p class="note">Le jeu joue ton perso : il chasse sur cette carte et ses voisines, boit ses potions, se relève. Tes touches ne comptent plus tant qu'il joue.</p>
+      <button type="button" class="b g" data-pilote>Chasser ici / rendre la main</button>
       <h4>Jouer à plusieurs (essai)</h4>
       <div class="coop">${this.coop()}</div>`;
   }
