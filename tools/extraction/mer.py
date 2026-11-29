@@ -46,11 +46,12 @@ for m in M['maps']:
             if 0 <= jj < ny and 0 <= ii < nx and not terre[jj, ii] and not mer_c[jj, ii]: mer_c[jj, ii] = True; q.append((jj, ii))
     m['rivage'] = {'k': KR, 'w': nx, 'h': ny, 'd': ''.join('0' if v_ else '1' for v_ in mer_c.ravel())}
     print(m['tag'], '#%06x' % m['mer'], int(eau.sum()))
-# une seule couleur pour toute la côte : des bords de couleurs voisines mais différentes faisaient des rectangles sur la mer
-mer = [m for m in M['maps'] if 'mer' in m]
-if mer:
+# une seule couleur par région : des bords de couleurs voisines mais différentes faisaient des rectangles sur la mer
+# (par région depuis Sufokia, 29 nov. 2026 : son eau turquoise n'est pas la mer verte d'Astrub et d'Amakna)
+for reg in {m.get('r') for m in M['maps'] if 'mer' in m}:
+    mer = [m for m in M['maps'] if 'mer' in m and m.get('r') == reg]
     c = np.median([[m['mer'] >> 16, m['mer'] >> 8 & 255, m['mer'] & 255] for m in mer], axis=0).astype(int)
     for m in mer: m['mer'] = int(c[0]) << 16 | int(c[1]) << 8 | int(c[2])
-    print('mer', '#%02x%02x%02x' % tuple(c))
-json.dump(M, open(f'{D}/monde.json', 'w'), separators=(',', ':'))
+    print('mer', reg, '#%02x%02x%02x' % tuple(c))
+json.dump(M, open(f'{D}/monde.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 print(n, 'cartes du rivage')

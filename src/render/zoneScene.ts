@@ -37,6 +37,7 @@ import { GridMap, WorldGrid, type MapData, type WorldData } from '../sim/gridmap
 import { ISO } from '../sim/iso';
 import type { PlayerInput } from '../sim/input';
 import { entreesAllies } from '../sim/allie';
+import { entreesPilote } from '../sim/pilote';
 import type { SkillId } from '../sim/defs';
 import type { Entity } from '../sim/entity';
 import { ARCHI, World } from '../sim/world';
@@ -1898,7 +1899,8 @@ export class ZoneScene extends Phaser.Scene {
       this.acc -= ZoneScene.STEP;
       // alliés de test (F1) conduits par le jeu, invités de la coop par leurs propres entrées
       const autres = this.world.players.length > 1 ? { ...entreesAllies(this.world), ...Coop.entrees() } : undefined;
-      this.world.step(ZoneScene.STEP, input, autres);
+      const moi = this.world.players[0];   // « Diablofus en ordres » : le pilote joue à la place du clavier
+      this.world.step(ZoneScene.STEP, moi.pilote ? { ...entreesPilote(this.world, moi, ZoneScene.STEP), test: input.test } : input, autres);
       input = { ...input, pressed: null, potion: false, boisson: false, reponse: null, test: null, havreSac: false, coffre: false, zaap: null };
       this.consumeEvents();
       Coop.apresPas(this.world, ZoneScene.STEP);

@@ -11,14 +11,14 @@ import { esc } from './butinVue';
 export const CARNET_CSS = `
 .dw .win.campagne{width:min(900px,96vw);height:min(620px,94vh)}
 .dw .cdf{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;color:#f2ead6;font-family:Lexend,Nunito,system-ui,sans-serif}
-.dw .cdf .sx{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #3a3626;background:#17150f}
-.dw .cdf .sx b{font:bold 13px Lexend,sans-serif;color:#e6b85c;white-space:nowrap}
-.dw .cdf .sx .pips{display:flex;gap:4px;flex-wrap:wrap}
-.dw .cdf .sx .pip{width:16px;height:16px;border-radius:50%;border:2px solid #4a4636;background:#12110c}
-.dw .cdf .sx .pip.on{border-color:#e6b85c;background:radial-gradient(circle at 40% 35%,#ffe29a,#b47a1c);box-shadow:0 0 6px #e6b85c99}
-.dw .cdf .sx small{margin-left:auto;color:#a8a28a;font-size:11.5px}
+.dw .cdf .sce{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #3a3626;background:#17150f}
+.dw .cdf .sce b{font:bold 13px Lexend,sans-serif;color:#e6b85c;white-space:nowrap}
+.dw .cdf .sce .pips{display:flex;gap:4px;flex-wrap:wrap}
+.dw .cdf .sce .pip{width:16px;height:16px;border-radius:50%;border:2px solid #4a4636;background:#12110c}
+.dw .cdf .sce .pip.on{border-color:#e6b85c;background:radial-gradient(circle at 40% 35%,#ffe29a,#b47a1c);box-shadow:0 0 6px #e6b85c99}
+.dw .cdf .sce small{margin-left:auto;color:#a8a28a;font-size:11.5px}
 .dw .cdf .co{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:0}
-.dw .cdf .ac{border-right:1px solid #3a3626;padding:8px;display:grid;gap:4px;align-content:start;overflow:auto;background:#14130e}
+.dw .cdf .actes{border-right:1px solid #3a3626;padding:8px;display:grid;gap:4px;align-content:start;overflow:auto;background:#14130e}
 .dw .cdf .a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border-radius:5px;border:1px solid transparent;cursor:pointer}
 .dw .cdf .a:hover{background:#1f1d15}
 .dw .cdf .a.on{border-color:#8a6a3a;background:#2a2214}
@@ -56,7 +56,7 @@ export const CARNET_CSS = `
 .dw .cdf .bt span.g{background:#24231a;border-color:#4a4636;color:#f2ead6}
 .dw .cdf .bt span.off{opacity:.4;pointer-events:none}
 .dw .cdf .bt span.ko{border-color:#a8483e;color:#ff9a8a}
-@media (max-width:700px){.dw .cdf .co{grid-template-columns:1fr}.dw .cdf .ac{border-right:0;border-bottom:1px solid #3a3626;max-height:160px}}
+@media (max-width:700px){.dw .cdf .co{grid-template-columns:1fr}.dw .cdf .actes{border-right:0;border-bottom:1px solid #3a3626;max-height:160px}}
 `;
 
 export interface EtatCarnet { acte: string | null; confirmer: string | null }
@@ -108,8 +108,8 @@ export function carnetHtml(w: World, titre: string, vue: EtatCarnet): string {
       <div class="bt">${cur ? `<span data-suivre class="${Q.suivie === cur.id ? 'off' : ''}">${Q.suivie === cur.id ? 'Chapitre suivi' : 'Suivre (flèche)'}</span>
         <span class="g" data-carte>Voir sur la carte${zaap ? ` · Zaap conseillé : ${esc(zaap.name)}` : ''}</span>` : ''}${passer}</div>`;
   }
-  return `${titre}<div class="cdf"><div class="sx"><b>Sceaux des Douze</b><span class="pips">${pips}</span><small>${n} / ${SCEAUX} · chaque boss de région garde un éclat des Enfers</small></div>
-    <div class="co"><div class="ac">${liste}</div><div class="de">${det}</div></div></div>`;
+  return `${titre}<div class="cdf"><div class="sce"><b>Sceaux des Douze</b><span class="pips">${pips}</span><small>${n} / ${SCEAUX} · chaque boss de région garde un éclat des Enfers</small></div>
+    <div class="co"><div class="actes">${liste}</div><div class="de">${det}</div></div></div>`;
 }
 
 /** Clics de la fenêtre : choisir un acte, suivre le chapitre, voir sur la carte, passer l'acte (deux clics). */
