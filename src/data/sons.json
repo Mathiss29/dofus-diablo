@@ -3701,6 +3701,33 @@
     "froid"
    ],
    "combat": "frigost"
+  },
+  "943": {
+   "musique": "pandala",
+   "fond": [
+    "foret"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ],
+   "combat": "pandala"
+  },
+  "945": {
+   "musique": "pandala",
+   "fond": [
+    "montagne_vent"
+   ],
+   "combat": "pandala"
+  },
+  "960": {
+   "musique": "pandala",
+   "fond": [
+    "foret"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ],
+   "combat": "pandala"
   }
  }
 }

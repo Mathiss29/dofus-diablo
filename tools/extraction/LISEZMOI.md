@@ -848,3 +848,15 @@ Toutes sont refaites avec `HD=2` : planche dessinée 2 fois plus grand, `meta.hd
   capacités) et les planches grises `mont_639`, `mont_3588` + leurs cartes de zones de couleur (teintes par race en jeu,
   render/montureView.ts). Relancer ensuite SANS dossier Bones pour noter les cartes dans le JSON, puis `envoi.mjs`.
   Le squelette 639 n'a pas d'animation de cavalier : le perso est posé sur la selle, jambes rognées (EntityView).
+
+## Reste de Pandala (partie de test, 29 nov. 2026)
+- `pandala07/liste.json` : les 66 cartes du dehors de Pandala oubliées par `regions07/liste.py` : Feudala 943, Aerdala 945, Taverne interdite 960,
+  (l'îlot [20,-40] sans voisine retiré ; la seule carte du Jardin secret 965, [21,-33], est celle de la Taverne interdite). L'Île de Grobe (aire 79 : Cimetière de Grobe 952, Mont des Tombeaux 955)
+  n'est pas reliée à pied : pas exportée. Entre Astrub [13,-28] et le village [17,-28], Dofus 3 n'a AUCUNE carte (pas de pont).
+- Même chaîne que la 0.7 : `map_dump.py` (bundles world_786, 798, 805), textures `kz/tex.py`, `FOND_COULEUR=1 PARTAGE=1 world_export.py`, `bords_fondu.py`,
+  `COURANTE=1 batiments.py`, `decor_par_carte.py`, puis `regions_monde.py joindre`, `monde_continent.py fusion`, `v07: 1`, `reperes.py`, `particules.py` +
+  `particules_amakna.py`, `raccord_doubles.py`, `regions07/doubles07.py`, `regions_monde.py scinder`, `mer.py` sur les cartes du bord de l'île,
+  `pandala07/recoltes.py`, `pandala07/carte.py` puis `plan_carte.py`, `envoi.mjs`.
+- Monstres (squelettes 5722 5727 5728 5730 5740 5742 5744 5745 pris sur le PC de Mathis) : planches SCALE 2.5, `amakna04/ajout.py`, `monster_spells.py`,
+  `monster_stats.py` (en ne gardant que les nouveaux), `archimonstres.py` (les seuls 8 nouveaux), `drops_ajout.py`, `archis_ames.py`, `quete_ocre.py`, `icones_ajout.py`.
+  Sous-zones par `regions07/sous_zones.py` (Zatoïshwan et le Reflet d'Imagirorukam, monstres de quête, restent hors des groupes).

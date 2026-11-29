@@ -1046,7 +1046,9 @@
    "contrats": [
     942,
     941,
-    944
+    944,
+    943,
+    945
    ],
    "discussion": [
     {
@@ -5078,7 +5080,7 @@
    "serie": "L'éternelle moisson",
    "pnj": "otomai",
    "rendre": "assistante_otomai",
-   "nom": "L'éternelle moisson (1/10) : La liste d'Otomaï",
+   "nom": "L'éternelle moisson (1/11) : La liste d'Otomaï",
    "niveau": 10,
    "texte": "Otomaï veut le Dofus Ocre, et pour ça il lui faut les âmes de tous les archimonstres du monde. Capture-les avec une Petite pierre d'âme, puis montre-les à son Assistante, au Marché couvert. Cette page du registre : 20 archimonstres et 1 boss de donjon.",
    "etapes": [
@@ -5135,7 +5137,7 @@
    "serie": "L'éternelle moisson",
    "pnj": "assistante_otomai",
    "rendre": "assistante_otomai",
-   "nom": "L'éternelle moisson (2/10) : Les petites âmes",
+   "nom": "L'éternelle moisson (2/11) : Les petites âmes",
    "niveau": 20,
    "requiert": [
     "moisson_1"
@@ -5196,7 +5198,7 @@
    "serie": "L'éternelle moisson",
    "pnj": "assistante_otomai",
    "rendre": "assistante_otomai",
-   "nom": "L'éternelle moisson (3/10) : Le registre s'épaissit",
+   "nom": "L'éternelle moisson (3/11) : Le registre s'épaissit",
    "niveau": 30,
    "requiert": [
     "moisson_2"
@@ -5256,7 +5258,7 @@
    "serie": "L'éternelle moisson",
    "pnj": "assistante_otomai",
    "rendre": "assistante_otomai",
-   "nom": "L'éternelle moisson (4/10) : Âmes de caractère",
+   "nom": "L'éternelle moisson (4/11) : Âmes de caractère",
    "niveau": 40,
    "requiert": [
     "moisson_3"
@@ -5317,7 +5319,7 @@
    "serie": "L'éternelle moisson",
    "pnj": "assistante_otomai",
    "rendre": "assistante_otomai",
-   "nom": "L'éternelle moisson (5/10) : Les chasses lointaines",
+   "nom": "L'éternelle moisson (5/11) : Les chasses lointaines",
    "niveau": 40,
    "requiert": [
     "moisson_4"
@@ -5378,7 +5380,7 @@
    "serie": "L'éternelle moisson",
    "pnj": "assistante_otomai",
    "rendre": "assistante_otomai",
-   "nom": "L'éternelle moisson (6/10) : Les âmes rebelles",
+   "nom": "L'éternelle moisson (6/11) : Les âmes rebelles",
    "niveau": 50,
    "requiert": [
     "moisson_5"
@@ -5438,7 +5440,7 @@
    "serie": "L'éternelle moisson",
    "pnj": "assistante_otomai",
    "rendre": "assistante_otomai",
-   "nom": "L'éternelle moisson (7/10) : La grande moisson",
+   "nom": "L'éternelle moisson (7/11) : La grande moisson",
    "niveau": 60,
    "requiert": [
     "moisson_6"
@@ -5498,7 +5500,7 @@
    "serie": "L'éternelle moisson",
    "pnj": "assistante_otomai",
    "rendre": "assistante_otomai",
-   "nom": "L'éternelle moisson (8/10) : La grande moisson",
+   "nom": "L'éternelle moisson (8/11) : La grande moisson",
    "niveau": 80,
    "requiert": [
     "moisson_7"
@@ -5565,12 +5567,12 @@
    "pnj": "assistante_otomai",
    "rendre": "assistante_otomai",
    "v07": true,
-   "nom": "L'éternelle moisson (9/10) : La grande moisson",
+   "nom": "L'éternelle moisson (9/11) : La grande moisson",
    "niveau": 100,
    "requiert": [
     "moisson_8"
    ],
-   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 21 archimonstres et 1 boss de donjon, de niveau 100 à 110. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
+   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 16 archimonstres et 1 boss de donjon, de niveau 100 à 110. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
    "etapes": [
     {
      "nom": "Page 9 du registre",
@@ -5578,7 +5580,7 @@
      "objectifs": [
       {
        "t": "ames",
-       "texte": "Capturer et montrer 22 âmes (21 archimonstres et 1 boss de donjon)",
+       "texte": "Capturer et montrer 17 âmes (16 archimonstres et 1 boss de donjon)",
        "monstres": [
         "archi_bambouto",
         "archi_bitouf_des_plaines",
@@ -5596,12 +5598,7 @@
         "archi_tourbassingue",
         "koulosse",
         "archi_chevaucheur_koalak",
-        "archi_fauchalak",
-        "archi_fossoyeur_koalak",
-        "archi_guerrier_koalak",
-        "archi_koalak_farouche",
-        "archi_koalak_sanguin",
-        "archi_maitre_koalak"
+        "archi_fauchalak"
        ]
       }
      ]
@@ -5627,12 +5624,12 @@
    "pnj": "assistante_otomai",
    "rendre": "assistante_otomai",
    "v07": true,
-   "nom": "L'éternelle moisson (10/10) : La grande moisson",
+   "nom": "L'éternelle moisson (10/11) : La grande moisson",
    "niveau": 110,
    "requiert": [
     "moisson_9"
    ],
-   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 16 archimonstres et 6 boss de donjon, de niveau 110 à 120. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
+   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 15 archimonstres et 3 boss de donjon, de niveau 110 à 120. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
    "etapes": [
     {
      "nom": "Page 10 du registre",
@@ -5640,8 +5637,13 @@
      "objectifs": [
       {
        "t": "ames",
-       "texte": "Capturer et montrer 22 âmes (16 archimonstres et 6 boss de donjon)",
+       "texte": "Capturer et montrer 18 âmes (15 archimonstres et 3 boss de donjon)",
        "monstres": [
+        "archi_fossoyeur_koalak",
+        "archi_guerrier_koalak",
+        "archi_koalak_farouche",
+        "archi_koalak_sanguin",
+        "archi_maitre_koalak",
         "archi_momie_koalak",
         "archi_troollaraj",
         "archi_warko_violet",
@@ -5654,16 +5656,7 @@
         "archi_gamine_zoth",
         "archi_guerrier_zoth",
         "archi_ishigro_pake",
-        "archi_kokom",
-        "archi_lolojiki",
-        "archi_maitre_zoth",
-        "archi_parashukoui",
-        "archi_sarkapwane",
-        "archi_sergent_zoth",
-        "archi_tetonuki",
-        "blop_multicolore_royal",
-        "royalmouth",
-        "skeunk"
+        "archi_kokom"
        ]
       }
      ]
@@ -5681,6 +5674,63 @@
     ],
     "sac": "epique"
    },
+   "merci": "Belle page. Je la recopie au propre, Otomaï ne sait pas lire mon écriture."
+  },
+  "moisson_11": {
+   "type": "secondaire",
+   "serie": "L'éternelle moisson",
+   "pnj": "assistante_otomai",
+   "rendre": "assistante_otomai",
+   "v07": true,
+   "nom": "L'éternelle moisson (11/11) : La grande moisson",
+   "niveau": 120,
+   "requiert": [
+    "moisson_10"
+   ],
+   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 14 archimonstres et 3 boss de donjon, de niveau 120 à 130. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
+   "etapes": [
+    {
+     "nom": "Page 11 du registre",
+     "bulle": "Presque tout le registre. Otomaï n'en dort plus, il prépare déjà le Kralamoure.",
+     "objectifs": [
+      {
+       "t": "ames",
+       "texte": "Capturer et montrer 17 âmes (14 archimonstres et 3 boss de donjon)",
+       "monstres": [
+        "archi_lolojiki",
+        "archi_maitre_zoth",
+        "archi_parashukoui",
+        "archi_sarkapwane",
+        "archi_sergent_zoth",
+        "archi_tetonuki",
+        "blop_multicolore_royal",
+        "royalmouth",
+        "skeunk",
+        "archi_boumbardier",
+        "archi_crachefoux",
+        "archi_fangshu",
+        "archi_ino_naru",
+        "archi_kurookin",
+        "archi_lichangoro",
+        "archi_petartifoux",
+        "archi_rouquette"
+       ]
+      }
+     ]
+    }
+   ],
+   "recompense": {
+    "xp": 19500,
+    "kamas": 3900,
+    "pepites": 75,
+    "objets": [
+     [
+      "9686",
+      3
+     ]
+    ],
+    "sac": "rare"
+   },
    "merci": "Tout le registre ! Il ne manque plus que l'âme du Kralamoure Géant. Quand la route vers son antre sera ouverte, Otomaï t'attendra."
   },
   "moisson_fin": {
@@ -5690,7 +5740,7 @@
    "rendre": "otomai",
    "bientot": true,
    "requiert": [
-    "moisson_10"
+    "moisson_11"
    ],
    "nom": "L'ultime Épreuve",
    "niveau": 160,
@@ -13869,6 +13919,34 @@
     [
      "Boufmouths de guerre",
      "Une harde de Boufmouths de guerre se prépare. Frappe avant qu'elle charge."
+    ]
+   ],
+   "943": [
+    [
+     "Feudala en feu",
+     "Les Pétartifoux allument des mèches partout dans Feudala. Éteins-les avant l'explosion."
+    ],
+    [
+     "Poudre et lanternes",
+     "Les Rouquettes et les Crachefoux volent la poudre des lanternes. Rapporte-la."
+    ],
+    [
+     "Le grand boum",
+     "Les Boumbardiers pilonnent les portiques. Fais taire leurs canons."
+    ]
+   ],
+   "945": [
+    [
+     "Vents contraires",
+     "Les Ino-Narus soufflent les voyageurs hors des passerelles d'Aerdala. Calme-les."
+    ],
+    [
+     "Lances dans les nuages",
+     "Les Fangshus gardent les sommets à la lance. Ouvre le passage."
+    ],
+    [
+     "Gardiens des moulins",
+     "Les Kurookins et les Lichangoros tiennent les moulins à vent. Reprends-les."
     ]
    ]
   }
