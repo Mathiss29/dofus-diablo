@@ -27,6 +27,7 @@ import { modeConsole } from './console';
 import { accueilBas } from './compagnon';
 import { CSS_THOR, nomAuHasard, type AccueilBas } from './accueilThor';
 import { nbEmplacements, NB_SECOURS, dernier, dureeTexte, exporter, importer, lireCimetiere, lireCoffre, lirePersos, sauverCoffre, lireSecours, nomValide, persosEnLigne, prendreSecours, restaurerSecours, sauverPerso, supprimerPerso, type Perso } from './persos';
+import { MODE_ORDRES } from './modeOrdres';
 
 /** Écrans hors du jeu (maquette unique, choix 17A à 23A, 19B, 22D, 30E) : accueil avec Incarnam en direct derrière,
  *  création du perso devant le dieu de sa classe, et « Mes personnages ». Du HTML posé sur le jeu : la partie (ZoneScene)
@@ -59,6 +60,16 @@ const PRESENTATION = {
   cartes: [['9 classes', 'Iop, Crâ, Osamodas, Sacrieur, Forgelance, Eniripsa, Enutrof, Écaflip, Sadida'], ['Butin', '6 raretés, pouvoirs légendaires'],
     ['Donjons', 'Vagues de monstres et boss officiels'], ['Monde ouvert', 'Incarnam, Astrub, Amakna et Frigost, plus de 2 000 cartes']],
 };
+// « Diablofus en ordres » (diablofus.com/ordres) : la même page d'accueil, qui raconte ce jeu-là
+if (MODE_ORDRES) {
+  Object.assign(TEXTE, { zone: 'DIABLOFUS EN ORDRES · ESSAI', slogan: 'Ton héros joue seul. Toi, tu donnes les ordres.', nouveau: 'Premier essai : l\'ordre « Chasser ici » dans Incarnam.' });
+  Object.assign(PRESENTATION, {
+    pitch: 'Ton héros joue <em>tout seul</em> dans le Monde des Douze.',
+    pastilles: ['Gratuit', 'Dans le navigateur', 'Sans téléchargement', 'Premier essai'],
+    lignes: ['Crée ton héros parmi les <b>9 classes</b> de Diablofus.', 'Donne-lui un ordre : il chasse, boit ses potions et se relève seul.',
+      'Bientôt : une file d\'ordres, ses réglages de combat et le jeu hors ligne.', 'Tes persos d\'ici sont à part de ceux de Diablofus.'],
+  });
+}
 /** Diaporama (maquette « Diapo : ») : captures prises par le robot (tools/accueil/diaporama.cjs), légendes écrites à la main. */
 const DIAPO = (DIAPORAMA as { captures: { id: string; legende: string }[] }).captures;
 const diapoImg = (id: string) => img(`diapo/${id}.webp`);
@@ -755,7 +766,7 @@ export class Accueil {
           <div class="ligne"><button type="button" class="dbtn" data-nomhasard>Nom au hasard (X)</button></div>
           <div class="err">${esc(s.err)}</div>
           <label class="check"><input type="checkbox" data-hc ${s.hardcore ? 'checked' : ''}><span>Mode Hardcore <span class="hc">(mort définitive)</span></span></label>
-          <label class="check"><input type="checkbox" data-tuto ${s.tuto ? 'checked' : ''}><span>Faire le tutoriel <span style="opacity:.7">(Temple Céleste)</span></span></label>
+          ${MODE_ORDRES ? '' : `<label class="check"><input type="checkbox" data-tuto ${s.tuto ? 'checked' : ''}><span>Faire le tutoriel <span style="opacity:.7">(Temple Céleste)</span></span></label>`}
           <button type="button" class="lbtn" data-creer ${libre >= 0 ? '' : 'aria-disabled="true"'}>${libre >= 0 ? 'Créer et jouer' : 'Emplacements pleins'}</button>
           <div class="ligne"><button type="button" class="dbtn" data-etape="2">‹ Apparence</button>${this.onEssayer ? '<button type="button" class="dbtn" data-essayer>Essayer 60 s</button>' : ''}</div>
         </div>`;
@@ -1031,7 +1042,7 @@ export class Accueil {
         <input class="field" data-nom maxlength="16" spellcheck="false" autocomplete="off" value="${esc(s.nom)}" placeholder="3 à 16 lettres" ${jouable && rt?.sorte !== 'apparence' ? '' : 'disabled'}>
         <div class="err">${esc(s.err)}</div>
         ${rt ? '' : `<label class="check"><input type="checkbox" data-hc ${s.hardcore ? 'checked' : ''} ${jouable ? '' : 'disabled'}><span>Mode Hardcore <span class="hc">(mort définitive)</span></span></label>
-        <label class="check"><input type="checkbox" data-tuto ${s.tuto ? 'checked' : ''} ${jouable ? '' : 'disabled'}><span>Faire le tutoriel <span style="opacity:.7">(Temple Céleste)</span></span></label>`}
+        ${MODE_ORDRES ? '' : `<label class="check"><input type="checkbox" data-tuto ${s.tuto ? 'checked' : ''} ${jouable ? '' : 'disabled'}><span>Faire le tutoriel <span style="opacity:.7">(Temple Céleste)</span></span></label>`}`}
         <button type="button" class="lbtn" data-creer style="display:block;width:100%;box-sizing:border-box;margin-top:calc(1*var(--u));font-size:calc(1.15*var(--u));padding:calc(.7*var(--u))" ${jouable && (libre >= 0 || rt) ? '' : 'aria-disabled="true"'}>${bouton}</button>
         ${jouable && libre < 0 && !rt ? `<div class="tiny" style="margin-top:calc(.4*var(--u))">Supprime un personnage dans « Mes personnages ».</div>` : ''}
         ${jouable && this.onEssayer && !rt ? `<button type="button" class="dbtn" data-essayer style="display:block;width:100%;box-sizing:border-box;margin-top:calc(.6*var(--u));font-size:calc(.85*var(--u));padding:calc(.5*var(--u))">Essayer 60 secondes</button>` : ''}
@@ -1354,7 +1365,7 @@ export class Accueil {
     if (!nomValide(nom)) { s.err = '3 à 16 lettres (accents, tiret et espace permis).'; this.render(); return; }
     if (lirePersos().some(p => p?.nom.toLowerCase() === nom.toLowerCase())) { s.err = 'Tu as déjà un personnage de ce nom.'; this.render(); return; }
     const now = Date.now();
-    const p: Perso = { nom, classe: c.cle, sexe: s.sexe, hardcore: s.hardcore, tuto: s.tuto, cree: now, maj: now, temps: 0, lieu: 'Incarnam', zones: [] };
+    const p: Perso = { nom, classe: c.cle, sexe: s.sexe, hardcore: s.hardcore, tuto: s.tuto && !MODE_ORDRES, cree: now, maj: now, temps: 0, lieu: 'Incarnam', zones: [] };
     const app = this.appCrea(); if (app) p.apparence = app;
     if (nouveauVenu()) Parcours.noter('perso');
     sauverPerso(libre, p);
