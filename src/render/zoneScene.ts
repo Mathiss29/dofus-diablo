@@ -35,9 +35,11 @@ import type { PointDeRetour, RetourHavreSac, SimEvent } from '../sim/events';
 import { DialogueView } from './dialogueView';
 import { GridMap, WorldGrid, type MapData, type WorldData } from '../sim/gridmap';
 import { ISO } from '../sim/iso';
-import type { PlayerInput } from '../sim/input';
+import { NO_INPUT, type PlayerInput } from '../sim/input';
 import { entreesAllies } from '../sim/allie';
-import { entreesPilote } from '../sim/pilote';
+import { demarrerPilote, entreesPilote } from '../sim/pilote';
+import { MODE_ORDRES } from './modeOrdres';
+import { PanneauOrdres } from './enOrdres';
 import type { SkillId } from '../sim/defs';
 import type { Entity } from '../sim/entity';
 import { ARCHI, World } from '../sim/world';
@@ -161,6 +163,9 @@ export class ZoneScene extends Phaser.Scene {
   private slot = -1;
   /** Vitrine : la partie tourne derrière l'écran d'accueil, sans joueur ni interface ; la caméra se promène. */
   private vitrine = false;
+  /** « Diablofus en ordres » : panneau de l'ordre en cours (page ordres.html seulement). */
+  private ordres: PanneauOrdres | null = null;
+  private ordresT = 0;
   private vitrineT = 0;
   /** Accueil 8B : essai d'une classe, 60 s dans les Champs d'Astrub, sans perso ni sauvegarde (sexe choisi, temps écoulé). */
   private essai: { sexe: 'm' | 'f'; t: number; averti: boolean } | null = null;
@@ -692,6 +697,12 @@ export class ZoneScene extends Phaser.Scene {
       };
       document.addEventListener('visibilitychange', cache);
       this.events.once('shutdown', () => { document.removeEventListener('visibilitychange', cache); this.roue.fermer(); garderEcranAllume(false); });
+      // « Diablofus en ordres » : le pilote joue le perso dès l'arrivée (« Chasser ici »), le clavier ne le conduit plus
+      if (MODE_ORDRES && this.perso && !this.essai) {
+        demarrerPilote(this.world, this.world.player);
+        this.ordres = new PanneauOrdres(this.world);
+        this.events.once('shutdown', () => { this.ordres?.detruire(); this.ordres = null; });
+      }
     }
     if (this.perso || this.test) {
       const quitter = () => this.sauver(), cache = () => { if (document.hidden) this.sauver(); };
@@ -1900,10 +1911,12 @@ export class ZoneScene extends Phaser.Scene {
       // alliés de test (F1) conduits par le jeu, invités de la coop par leurs propres entrées
       const autres = this.world.players.length > 1 ? { ...entreesAllies(this.world), ...Coop.entrees() } : undefined;
       const moi = this.world.players[0];   // « Diablofus en ordres » : le pilote joue à la place du clavier
-      this.world.step(ZoneScene.STEP, moi.pilote ? { ...entreesPilote(this.world, moi, ZoneScene.STEP), test: input.test } : input, autres);
+      const libre = { ...NO_INPUT, aim: { x: moi.x, y: moi.y }, test: input.test };   // en ordres et en pause : le perso attend
+      this.world.step(ZoneScene.STEP, moi.pilote ? { ...entreesPilote(this.world, moi, ZoneScene.STEP), test: input.test } : this.ordres ? libre : input, autres);
       input = { ...input, pressed: null, potion: false, boisson: false, reponse: null, test: null, havreSac: false, coffre: false, zaap: null };
       this.consumeEvents();
       Coop.apresPas(this.world, ZoneScene.STEP);
+      if (this.ordres && (this.ordresT += ZoneScene.STEP) >= 0.5) { this.ordresT = 0; this.ordres.maj(); }
     }
     Mesure.fin('sim');
     if (this.hitstop > 0) this.acc = 0;
