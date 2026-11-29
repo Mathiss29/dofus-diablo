@@ -616,6 +616,8 @@ const CSS = `
 .dw .tip .ou .hd{color:#a9a48b;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .dw .tip .ok{color:#9ad15a}.dw .tip .ko{color:#e0625a}
 .dw .win.art{width:min(980px,calc(96 * var(--vw, 1vw)));height:min(700px,calc(92 * var(--vh, 1vh)))}
+.dw .win.art:has(>.amets),.dw .win.art:has(>.otabs){grid-template-rows:38px auto minmax(0,1fr)}
+.dw .win.art:has(>.amets+.otabs){grid-template-rows:38px auto auto minmax(0,1fr)}
 .dw .ab{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:0}
 .dw .livre{background:#0000002e;border-right:1px solid #0b0a07;padding:10px;display:grid;grid-template-rows:auto auto 1fr;gap:6px;min-height:0}
 .dw .als{overflow:auto;display:grid;gap:2px;align-content:start}
@@ -636,7 +638,7 @@ const CSS = `
 .dw .ac.on{outline:2px solid #6fb2e8;outline-offset:-4px;cursor:pointer}.dw .ac[data-arare]{cursor:pointer}
 .dw .ac.big{width:84px;height:84px}.dw .ac.big .ic{width:64px;height:64px}
 .dw .acs{display:grid;grid-template-columns:repeat(4,52px);gap:8px 14px}
-.dw .amets{display:flex;justify-content:center;gap:6px;padding:6px 0 0}.dw .amets img{width:34px;height:34px;cursor:pointer;opacity:.55;border-radius:4px}.dw .amets img.on{opacity:1;background:#b9e54b33;box-shadow:0 0 0 1px #b9e54b}.dw .amets img:hover{opacity:1}
+.dw .amets{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px 10px 6px;border-bottom:1px solid #0b0a07;background:#0000001f}.dw .amets img{width:34px;height:34px;cursor:pointer;opacity:.55;border-radius:4px}.dw .amets img.on{opacity:1;background:#b9e54b33;box-shadow:0 0 0 1px #b9e54b}.dw .amets img:hover{opacity:1}
 .dw .ajet{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:420px}.dw .ajet .lab{width:100%;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9b9585}.dw .ajet .btn.on{outline:2px solid #b9e54b}
 .dw .axp.regle{max-width:420px;text-align:center;color:#cfc9b6;font-size:12px}.dw .plan .ttr{font:15px Rowdies,Lexend,sans-serif;color:#f4efe0}.dw .plan .note{max-width:440px;text-align:center}
 .dw .acs .lab{grid-column:1/-1;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9b9585}
