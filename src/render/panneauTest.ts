@@ -737,6 +737,9 @@ export class PanneauTest {
       <div class="l"><span>Niveau</span><input type="number" id="pt-eniv" min="1" max="100" value="${this.elevNiv}"><span>Traits</span><input type="number" id="pt-etr" min="0" max="100" value="${this.elevTraits}"></div>
       <div class="l"><span>Tempérament</span><select id="pt-etemp"><option value="">au hasard</option>${Object.entries(TEMPERAMENTS).map(([k, t]) => `<option value="${k}" ${k === this.elevTemp ? 'selected' : ''}>${esc(t.nom)}</option>`).join('')}</select></div>
       <button type="button" class="b" data-edonner>Donner (adulte, prête à s'accoupler)</button>
+      <h4>Capture (« Montures : »)</h4>
+      <div class="chips"><button type="button" class="b" data-efilets>+10 filets de chaque</button><button type="button" class="b g" data-esauv="0">Bête sauvage ici</button><button type="button" class="b g" data-esauv="1">Sauvage rare ici</button></div>
+      <p class="note">Captures réussies : ${e.captures} (la 1re est sûre) · XP donnée : ${e.partXp} % · races du carnet : ${e.races.length}.</p>
       <h4>Temps de l'élevage</h4>
       <div class="chips"><button type="button" class="b" data-efinir>Tout finir maintenant</button><button type="button" class="b g" data-eav="3600">+1 h</button><button type="button" class="b g" data-eav="86400">+1 jour</button><button type="button" class="b g" data-eav="604800">+1 semaine</button></div>
       <p class="note">Maturité, gestation et expéditions finies d'un clic. « +1 h » fait passer le temps de l'enclos (voisins, arène de dressage, location d'Amakna).</p>
@@ -827,6 +830,8 @@ export class PanneauTest {
     const ep = q<HTMLSelectElement>('#pt-etemp'); if (ep) ep.onchange = () => { this.elevTemp = ep.value as Temperament | ''; };
     tous('[data-edonner]', () => env({ k: 'monture', race: this.elevRace, regle: { niveau: this.elevNiv, fougue: this.elevTraits, robustesse: this.elevTraits, flair: this.elevTraits, male: this.elevMale, ...(this.elevTemp ? { temp: this.elevTemp } : {}) } }));
     tous('[data-efinir]', () => env({ k: 'elevageFinir' }));
+    tous('[data-efilets]', () => env({ k: 'filets' }));
+    tous('[data-esauv]', el => env({ k: 'sauvage', rare: el.dataset.esauv === '1' }));
     tous('[data-eav]', b => env({ k: 'elevageAvancer', s: +b.dataset.eav! }));
     tous('[data-mfin]', b => env({ k: 'elevageFinir', uid: +b.dataset.mfin! }));
     tous('[data-mregle]', b => {

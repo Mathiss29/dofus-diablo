@@ -2442,6 +2442,22 @@
       "capture": "assets/journal/2026-11-29.webp",
       "legende": "L'onglet Élevage du panneau de test, 29 novembre 2026.",
       "lignes": {
+        "Nouveautés": [
+          {
+            "titre": "Capture au Filet de capture",
+            "phrase": "Équipe un Filet de capture : la bête sauvage tuée est capturée selon la chance du filet.",
+            "details": "Emplacement Capture dans l'inventaire, quête « Ma première monture » chez l'Éleveur de dragodindes. Une sauvage sur cent est d'une couleur rare.",
+            "icone": "bestiaire",
+            "etiquettes": ["Montures", "Village d'Amakna", "Partie de test"]
+          },
+          {
+            "titre": "Monter sans y penser",
+            "phrase": "Bouton sur la barre, remontée seule hors combat, Charge en descendant, Galop et course vers la quête.",
+            "details": "Tu choisis la part de ton XP qui va à ta monture. Carnet des 132 races et succès officiels de l'élevage.",
+            "icone": "xp",
+            "etiquettes": ["Touche 7", "Touche 9", "Partie de test"]
+          }
+        ],
         "En coulisses": [
           "Panneau de test : onglet Élevage pour donner, régler une monture et finir l'élevage d'un clic.",
           "Panneau de test : Siège, Gobrechaun, invasion d'Otomaï et boss du monde lancés à la demande.",

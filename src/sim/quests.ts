@@ -56,6 +56,8 @@ export type ObjectifDef = { texte: string } & (
   | { t: 'ames'; monstres: string[] }
   /** « Archis : » 3C : capturer l'âme de cet archimonstre (pendant la quête, une nouvelle capture). */
   | { t: 'capturer'; monstre: string }
+  /** « Montures : » 3A : capturer une monture sauvage (n'importe laquelle) ; sousZone : où la flèche mène. */
+  | { t: 'monture'; sousZone?: number }
   /** « Métiers : » 8A + 8B : apporter N objets du sac (ressources, plats, potions…) au PNJ qui rend la quête ; il les prend. */
   | { t: 'livrer'; objet: string; n: number }
 );
@@ -237,7 +239,7 @@ export type SuccesObjectif = { nom: string } & (
   /** Ouginak 8A : « Nouvelle Lune » (meilleure série de Proies achevées d'affilée en Forme Bestiale). */
   /** Sram 8A + 8B : arène de donjon vidée sans être touché ; meilleur nombre de monstres tués par une seule détonation (X). */
   /** Élevage 10A : plus haute génération obtenue (Dragodindes, Muldos). */
-  | { compteur: 'fabriques' | 'runes' | 'foretHantee' | 'nouvelleLune' | 'personneVu' | 'grandPiege' | 'genDragodinde' | 'genMuldo'; n: number }
+  | { compteur: 'fabriques' | 'runes' | 'foretHantee' | 'nouvelleLune' | 'personneVu' | 'grandPiege' | 'genDragodinde' | 'genMuldo' | 'racesMontures' | 'naissancesMontures' | 'prelevementDragodinde' | 'prelevementMuldo'; n: number }
   /** Carte du monde 6D (succès Cartographe) : part des cartes du dehors de ce monde vues sous le brouillard. */
   | { exploration: string; part: number; cartes: string[] }
   /** Guerre des Cawottes (12A-12D) : attaques gagnées, coffres en or, Kiafin rattrapés, ou un champ défendu sans perte. */
@@ -829,6 +831,7 @@ export class Quetes {
   /** Un événement de la simulation fait avancer les objectifs et les succès. */
   observer(e: SimEvent) {
     const w = this.world;
+    if (e.k === 'montureCapturee' && e.joueur === w.player.id) for (const c of this.enCours) this.etapeDe(c)?.objectifs.forEach((o, i) => { if (o.t === 'monture') c.compte[i] = 1; });
     if (e.k === 'capture') for (const c of this.enCours) this.etapeDe(c)?.objectifs.forEach((o, i) => { if (o.t === 'capturer' && o.monstre === e.monster) c.compte[i] = 1; });
     if (e.k === 'kill') {
       this.vaincus.add(e.monster);

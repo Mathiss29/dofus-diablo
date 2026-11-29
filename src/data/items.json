@@ -65288,6 +65288,24 @@
    "level": 20,
    "pierreAme": true
   },
+  "32521": {
+   "name": "Filet de capture universel",
+   "icon": 99004,
+   "level": 1,
+   "filet": true
+  },
+  "32522": {
+   "name": "Filet à Dragodinde renforcé",
+   "icon": 99007,
+   "level": 40,
+   "filet": true
+  },
+  "32524": {
+   "name": "Filet à Muldo renforcé",
+   "icon": 99005,
+   "level": 40,
+   "filet": true
+  },
   "10418": {
    "name": "Pierre d'âme d'Archimonstre",
    "icon": 85003,
@@ -94743,6 +94761,83 @@
   "lieutenant_des_bandits": []
  },
  "recipes": [
+  {
+   "result": "32521",
+   "metier": "bricoleur",
+   "level": 1,
+   "ingredients": [
+    [
+     "303",
+     10
+    ],
+    [
+     "312",
+     10
+    ]
+   ]
+  },
+  {
+   "result": "32522",
+   "metier": "bricoleur",
+   "level": 50,
+   "ingredients": [
+    [
+     "13488",
+     5
+    ],
+    [
+     "10970",
+     1
+    ],
+    [
+     "7925",
+     5
+    ],
+    [
+     "2599",
+     5
+    ],
+    [
+     "2586",
+     5
+    ]
+   ]
+  },
+  {
+   "result": "32524",
+   "metier": "bricoleur",
+   "level": 50,
+   "ingredients": [
+    [
+     "7925",
+     5
+    ],
+    [
+     "33520",
+     5
+    ],
+    [
+     "33521",
+     5
+    ],
+    [
+     "33522",
+     5
+    ],
+    [
+     "33523",
+     5
+    ],
+    [
+     "33524",
+     5
+    ],
+    [
+     "33525",
+     2
+    ]
+   ]
+  },
   {
    "result": "1182",
    "metier": "alchimiste",

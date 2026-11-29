@@ -15,6 +15,9 @@ export interface PlayerInput {
   holdAttack: boolean;
   /** 0.7 (17A) : monter sur sa monture ou en descendre. */
   monture?: boolean;
+  /** « Montures : » 6C : Galop ; 10A : course automatique vers ce point de la carte M ; 10B : 'quete' = vers le but de la quête suivie. */
+  galop?: boolean;
+  course?: { x: number; y: number } | 'quete' | null;
   /** Boire une potion pendant cette frame. */
   potion?: boolean;
   /** « Métiers : » 4A : boire la boisson de résistance mise sur sa touche. */

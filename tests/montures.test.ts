@@ -13,7 +13,8 @@ const carte = JSON.parse(readFileSync(new URL('../public/assets/cartes/5_-27/car
 let heure = 1_000_000;
 const arena = (test = true) => new World({ data: GAME_DATA, zone: 'champs-astrub', map: new GridMap(carte), seed: 7, classId: 'iop', items: ITEMS, horloge: () => heure, ...(test ? { test: {} as never } : {}) });
 const nom = (n: string) => Object.entries(RACES).find(([, r]) => r.nom === n)![0];
-const capturer = (w: World, type: string) => { const p = w.player; w.killMonster(w.spawnMonster(type, p.x + 60, p.y)); };
+/** « Montures : » 1A : il faut un Filet de capture (la première capture est sûre, ensuite selon le filet). */
+const capturer = (w: World, type: string) => { const p = w.player; p.resources['32521'] = (p.resources['32521'] ?? 0) + 1; w.killMonster(w.spawnMonster(type, p.x + 60, p.y)); };
 
 describe('0.7 : montures (17A, 17C) et élevage', () => {
   it('races officielles : 66 Dragodindes et 66 Muldos, générations de l\'arbre officiel, 8 bêtes sauvages à capturer', () => {
@@ -54,6 +55,7 @@ describe('0.7 : montures (17A, 17C) et élevage', () => {
     capturer(w, 'muldo_dore_sauvage');
     const m = monture(p)!;
     expect(m.niveau).toBe(1);
+    p.ecurie.partXp = 50;   // « Montures : » 9A : la part de l'XP du perso choisie dans la fenêtre
     for (let i = 0; i < 30; i++) capturer(w, 'muldo_dore_sauvage');
     expect(monture(p, m.uid)!.niveau).toBeGreaterThan(1);
   });
@@ -174,7 +176,7 @@ describe('0.7 : montures (17A, 17C) et élevage', () => {
   it('Éleveur de dragodindes (PNJ officiel 5950) près du Zaap du Village d\'Amakna : ouvre la fenêtre des montures', () => {
     const d = QUETES.pnj.eleveur;
     expect(d).toMatchObject({ dofusId: 5950, zone: 'astrub', v07: true });
-    expect(d.services?.map(x => x.service)).toEqual(['elevage']);
+    expect(d.services?.map(x => x.service)).toEqual(['elevage', 'boutique']);   // « Montures : » 1A : il vend les Filets de capture
     expect(readFileSync(new URL('../src/render/zoneScene.ts', import.meta.url), 'utf8')).toMatch(/e\.service === 'elevage'/);
   });
 });

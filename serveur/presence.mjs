@@ -140,6 +140,7 @@ export function creerPresence({ comptes, envoyer }) {
       j.lieu = typeof m.l === 'string' && m.l ? m.l.slice(0, 60) : null;
       j.x = fini(m.x); j.y = fini(m.y); j.f = fini(m.f);
       j.a = m.a === 'walk' || m.a === 'run' ? m.a : 'idle';
+      j.mo = typeof m.mo === 'string' && /^\d{1,4}$/.test(m.mo) ? m.mo : '';   // « Montures : » 14A : race de la monture montée
       return true;
     }
     if (m.k === 'groupe') { j.salon = typeof m.code === 'string' ? m.code.slice(0, 8) : null; return true; }
@@ -299,7 +300,7 @@ export function creerPresence({ comptes, envoyer }) {
         .sort((a, b) => Math.hypot(a.x - j.x, a.y - j.y) - Math.hypot(b.x - j.x, b.y - j.y)).slice(0, PRESENCE.voisins);
       const neufs = autres.filter(o => !j.vus.has(o.compte));
       for (const o of neufs) j.vus.add(o.compte);
-      envoyer(s, { k: 'autres', l: autres.map(o => [o.compte, Math.round(o.x), Math.round(o.y), +o.f.toFixed(2), o.a]),
+      envoyer(s, { k: 'autres', l: autres.map(o => [o.compte, Math.round(o.x), Math.round(o.y), +o.f.toFixed(2), o.a, o.mo || '']),
         ...(neufs.length ? { profils: neufs.map(o => ({ id: o.compte, ...o.profil })) } : {}) });
     }
   }

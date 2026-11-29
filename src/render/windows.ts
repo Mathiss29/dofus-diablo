@@ -1,5 +1,5 @@
 import { QUALITES, REGLAGES_DEFAUT, sauverReglages, type Reglages } from './ambiance';
-import { RACES } from '../sim/montures';
+import { FILETS, RACES, objetCapture, statsMonture, monture as montureActive } from '../sim/montures';
 import { ALLEGEMENTS } from './allege';
 import { reculPetitEcran } from './pixel';
 import { modeConsole, reglerModeConsole } from './console';
@@ -231,6 +231,9 @@ const CSS = `
 .dw canvas.vivant{display:block}
 .dw .stage canvas.who{position:relative;bottom:118px;height:min(270px,calc(40 * var(--vh, 1vh)));width:200px;max-width:100%}
 .dw .appa{display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 14px 0;z-index:1;position:relative}
+.carac2 .cmont{margin:6px 10px 0;padding:6px 10px;border-radius:6px;background:rgba(242,196,90,.08);border:1px solid rgba(242,196,90,.25);font-size:12px;color:#e8dfc4;line-height:1.5}
+.dw .capt{display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 14px 0;z-index:1;position:relative;font-size:12px;color:#c9c2b0}
+.dw .capt .slot{width:44px;height:44px;position:relative;background-size:100%}.dw .capt .slot .nb{position:absolute;right:3px;bottom:1px;font-size:12px;color:#fff;text-shadow:0 0 3px #000}.dw .capt .slot.vide .ic{opacity:.35}
 .dw .appa > span{font-weight:bold;color:#f4efe0;text-shadow:0 1px 2px #000;font-size:12px}
 .dw .appa .slot{width:50px;height:50px;background-size:100%}
 .dw .appa .slot.cache::after{content:'';position:absolute;inset:8px;background:linear-gradient(45deg,transparent 46%,#e0625a 46%,#e0625a 54%,transparent 54%)}
@@ -1220,7 +1223,7 @@ export class Windows {
   private renderElevage() {
     const w = this.win!;
     if (!this.world.player.v07) { this.close(false); return; }
-    w.innerHTML = elevageHtml(this.world, this.title('Montures et élevage', 'bestiary'), this.elevageEtat);
+    w.innerHTML = elevageHtml(this.world, this.title('Montures et élevage', 'mount'), this.elevageEtat);
     this.elevageEtat.msg = '';
     brancherElevage(w, this.world, this.elevageEtat, () => this.changed());
   }
@@ -1360,6 +1363,7 @@ export class Windows {
           <div class="appa"><span title="Apparat : change seulement l'apparence. Clic : choisir ; clic droit : retirer, ou cacher l'objet porté">Apparence</span>${VISIBLES.map(([k, n]) => {
             const a = p.apparat[k], ic = a && a !== '0' ? apparatHtml(a) : '';
             return `<div class="slot ${a === '0' ? 'cache' : ''}" data-appa="${k}" title="${n} : ${a === '0' ? 'cachée' : a ? APPARATS.objets[a]?.name ?? '' : 'objet porté'}" style="${ic ? '' : `background-image:url(${D3}/tx_slot_${SLOT_D3[k]}.png)`}">${ic}</div>`; }).join('')}</div>
+          ${p.v07 ? this.captureHtml() : ''}
           ${this.panoFenHtml()}
           <div class="dofus">${p.dofusPortes.map((id, i) => { const d = id && p.v03 ? PORTABLE(id) : null;
             return `<div class="slot ${d ? 'plein' : ''}" data-dofus="${i}" ${d ? '' : `title="${p.v03 ? (p.dofus.some(x => !p.dofusPortes.includes(x)) ? 'Clic : porter un de tes Dofus' : 'Dofus : gagnés par les quêtes du Gawdien du Dofus (Bastion)') : 'Dofus (plus tard)'}"`} style="${d ? '' : `background-image:url(${D3}/tx_slot_dofus.png)`}">${d ? iconHtml(d.icon) : ''}</div>`; }).join('')}</div>
@@ -1408,6 +1412,7 @@ export class Windows {
       e.addEventListener('dblclick', () => { p.unequip(s); this.changed(); });
     });
     this.lierDofus(w);
+    this.lierCapture(w);
     // Case Apparence (5A) : clic = les apparats de cet emplacement ; clic droit = retirer l'apparat, sinon cacher / montrer l'objet porté
     w.querySelectorAll<HTMLElement>('[data-appa]').forEach(e => {
       const k = e.dataset.appa as Visible;
@@ -1425,6 +1430,9 @@ export class Windows {
     w.querySelectorAll<HTMLElement>('[data-res]').forEach(e => {
       const id = e.dataset.res!, r = ITEMS.resources[id];
       const eat = () => { if (r.ame ? this.world.relacherAme(id) : r.rappel ? this.world.rappel(id) : r.deguisement ? this.world.boire(id) : this.world.utiliser(id)) { if (r.rappel || r.ame) this.close(); else this.changed(); } };
+      const cap = p.v07 && objetCapture(id);   // « Montures : » 2A : clic droit = dans l'emplacement Capture
+      if (cap) { const mettre = () => { this.world.elevage({ k: 'capture', id: p.ecurie.capture === id ? '' : id }); this.changed(); }; e.addEventListener('contextmenu', mettre); e.addEventListener('dblclick', mettre); }
+      else
       e.addEventListener('mouseenter', ev => { this.tip.innerHTML = this.resTip(r, id); this.tip.style.display = 'block'; this.moveTip(ev); });
       e.addEventListener('mousemove', ev => this.moveTip(ev));
       e.addEventListener('mouseleave', () => this.hideTip());
@@ -1509,6 +1517,7 @@ export class Windows {
         <div class="chead"><span>Caractéristique</span><span>Coût</span><span>Distribution</span><span>Modificateur</span></div>
         <div class="crows">${lignes}</div>
         <div class="cder">${derivees}</div>
+        ${this.montureCaracHtml()}
         ${detail}
       </div>
       <div class="cpied">Points de caractéristiques <b>${p.points}</b><img src="${C}/characteristic.png" alt="">
@@ -2308,6 +2317,12 @@ export class Windows {
       { id: 'bastion', titre: 'Le Bastion des Douze', html: `<p>Notre ville, en archipel au-dessus du Monde des Douze. On y va par n'importe quel Zaap (il est en tête de liste), par l'arche du Havre-Sac, ou avec une Potion de Rappel. Son Zaap te ramène ensuite là où tu étais.</p>
         <p>Les PNJ de service y vivent : Kerubim Crépin recycle tes objets en Pépites, Tissebelle vend les teintures et tient le miroir, Otomaï ses potions, Mère Bouillotte ses plats, Goultard les clés de donjon. Certains emménagent au fil de ton aventure. Chaque nation libérée y ajoutera son île.</p>` },
       { id: 'metiers', titre: 'Métiers', html: `<p>${T('metiers')} ouvre les métiers. Le Chasseur récupère de la viande sur les monstres quand tu portes une arme de chasse, et cuisine des plats qui soignent.</p>` },
+      // « Montures : » 8B : la page des montures (capturer, monter, élever, enclos, HDV Créatures)
+      ...(this.world.player.v07 ? [{ id: 'montures', titre: 'Montures', html: `<h3>Capturer</h3><p>Les Dragodindes sauvages vivent sur la Montagne des Koalaks (Territoire des dragodindes sauvages), les Muldos au Bassin des Muldos : les deux lieux sont marqués sur la carte. Mets un Filet de capture dans l'emplacement Capture de l'inventaire (${T('inventaire')}, clic droit sur le filet) et bats la bête : la chance se tire quand elle tombe, et le filet sert une fois, réussi ou non. Ta toute première capture est sûre.</p>
+        <p>Le Filet de capture universel (20 %) se vend chez l'Éleveur de dragodindes, au Village d'Amakna, qui te confie aussi ta première quête. Le Bricoleur fabrique les Filets à Dragodinde et à Muldo renforcés (40 %, leur famille seulement). Une bête de première génération se prend un peu plus facilement. Une fois sur cent, une sauvage d'une couleur plus rare apparaît avec un liseré doré.</p>
+        <h3>Monter</h3><p>${T('monture')} ou le bouton au-dessus de ta barre : monter ou descendre (+40 % de vitesse, plus avec la Fougue). Tu descends au premier coup, et ta première attaque depuis la selle est une Charge : un bond sur la cible, des dégâts et une poussée. Hors combat depuis 3 s, tu remontes tout seul en courant (réglage dans la fenêtre des montures).</p>
+        <p>${T('galop')} : Galop, 2 s de sprint toutes les 10 s. ${T('courseQuete')} : ta monture court seule vers le but de la quête suivie ; sur la carte (${T('carte')}), un clic sur un lieu l'y envoie. Le moindre geste l'arrête.</p>
+        <h3>Élever</h3><p>${T('elevage')} ouvre la fenêtre des montures : la part de ton XP qu'elle prend (0 à 90 %), ses traits, l'enclos du Havre-Sac (les voisins se transmettent leurs traits, même jeu fermé), l'enclos d'Amakna à louer, les croisements, les expéditions et le carnet des races. Les montures se vendent et s'achètent à l'Hôtel de Vente (Créatures).</p>` }] : []),
       { id: 'quetes', titre: 'Quêtes et succès', html: `<p>Un PNJ qui a une quête porte une icône au-dessus de la tête. Le suivi en bas à gauche montre l'étape en cours.</p>
         <p>Le journal des quêtes et les succès s'ouvrent depuis la colonne de menus, à droite de l'écran.</p>` },
       { id: 'touches', titre: 'Toutes les touches', html: `<div class="keys">${[[cG, 'aller / attaquer (maintenu : continuer)'], [`Maj + ${cG.toLowerCase()}`, 'attaquer sur place'], ...(Touches.nomAction('attaqueSouris') ? [[Touches.nomAction('attaqueSouris'), 'attaquer vers la souris (maintenue)']] : []), [cD, 'sort de la barre (case libre)'],
@@ -3022,6 +3037,27 @@ export class Windows {
 
   /** Almanax (0.3, 15C) : le jour du calendrier officiel, son offrande et son bonus. */
   /** Rangée de 6 Dofus et Dofus du sac : survol, glisser-déposer (inventaire et fenêtre Dofus). */
+  /** « Montures : » 6B : ce que la monture équipée ajoute (déjà compté dans les « Objets » ci-dessus), en ligne à part. */
+  private montureCaracHtml() {
+    const p = this.world.player, m = p.v07 ? montureActive(p) : undefined;
+    if (!m) return '';
+    const st = Object.entries(statsMonture(m)).filter(([, v]) => v).map(([k, v]) => `${STAT_NAMES[k as Stat] ?? k} +${v}`);
+    return `<div class="cmont" title="Bonus de ta monture équipée : déjà comptés dans les Objets des caractéristiques">Monture <b>${escB(m.nom)}</b> niv. ${m.niveau}${m.expedition ? ' (en expédition : aucun bonus)' : ` · ${st.join(' · ') || 'aucun bonus pour l\'instant'} · +${Math.round((0.4 + 0.1 * m.fougue / 100) * 100)} % de vitesse montée`}</div>`;
+  }
+  /** « Montures : » 2A + 2B : emplacement Capture (Filet de capture ou pierre d'âme), avec le nombre qu'il en reste. */
+  private captureHtml() {
+    const p = this.world.player, id = p.ecurie.capture, r = id ? ITEMS.resources[id] : undefined, n = id ? p.resources[id] ?? 0 : 0;
+    const tip = r ? `${r.name} : ${n} dans le sac${FILETS[id] ? ` · ${Math.round(FILETS[id].chance * 100)} % de capture${FILETS[id].famille ? ` (${FILETS[id].famille === 'muldo' ? 'Muldos' : 'Dragodindes'} seulement)` : ''}` : " · capture l'âme d'un archimonstre vaincu"}. Clic droit : retirer`
+      : "Capture : clic droit sur un Filet de capture ou une Petite pierre d'âme du sac pour l'y mettre. Elle part toute seule vers le bon objet devant une bête sauvage ou un archimonstre.";
+    return `<div class="capt"><span title="${escB(tip)}">Capture</span><div class="slot ${r ? 'plein' : ''} ${r && !n ? 'vide' : ''}" data-capt title="${escB(tip)}" style="${r ? '' : `background-image:url(${D3}/tx_slot_pet.png);opacity:.6`}">${r ? iconHtml(r.icon) + `<b class="nb">${n}</b>` : ''}</div></div>`;
+  }
+  private lierCapture(w: HTMLElement) {
+    const e = w.querySelector<HTMLElement>('[data-capt]');
+    if (!e) return;
+    const vider = () => { this.world.elevage({ k: 'capture', id: '' }); this.changed(); };
+    e.addEventListener('contextmenu', vider); e.addEventListener('dblclick', vider);
+    e.addEventListener('click', () => { this.tab = 'ressource'; this.search = 'filet'; this.render(); });
+  }
   private lierDofus(w: HTMLElement) {
     const p = this.world.player;
     // Dofus (0.3, 5A) : survol = fiche ; clic sur une case vide = porter un Dofus du perso ; clic droit = retirer

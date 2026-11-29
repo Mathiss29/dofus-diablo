@@ -44,7 +44,7 @@ import { DANGER } from './danger';
 import { bonusPierre, coefOeuvre } from './oeuvre';
 import type { EntreeCodex } from './codex';
 import type { Drapeau, Signal, Tombe } from './carte';
-import { ecurieVide, monture as montureActive, statsMonture, vitesseMonture, coupEchange, basculerMonture, type Ecurie } from './montures';
+import { ecurieVide, monture as montureActive, statsMonture, vitesseMonture, coupEchange, basculerMonture, majMonture, chargeOuDescendre, type Ecurie } from './montures';
 import { POUVOIR_PAR_ID, classeDuPouvoir, gradeAvecPouvoirs, type CtxPouvoirs, type PouvoirDef } from './pouvoirs';
 
 type ActiveSkill =
@@ -166,6 +166,11 @@ export class Player extends Entity {
   /** Race de la monture montée ('' à pied) : ce que les autres écrans dessinent (miroir). */
   montee = '';
   coupA = -99;
+  /** « Montures : » 4B : descendu à la main (pas de remontée seule) ; 6C : Galop en cours et sa recharge (s) ;
+   *  5B : bond de la Charge ; 10A-B : course automatique vers un point (ou le but de la quête suivie). */
+  aPied = false; galopT = 0; galopCd = 0;
+  charge: { sx: number; sy: number; tx: number; ty: number; t: number; cible: number; fougue: number } | null = null;
+  course: { x: number; y: number; quete: boolean; t: number } | null = null;
   /** « Familiers : » 4C : familier de départ déjà choisi à l'Animalerie. */
   familierOffert = false;
   /** Abonnement du compte (« Apparats : » 16-17) : réglé par l'affichage à partir du serveur, jamais sauvé avec le perso. */
@@ -1087,6 +1092,7 @@ export class Player extends Entity {
       if (vita) this.recompute();   // Châtiment Vitalesque : les PV max redescendent
     }
     if (this.dead) { this.setAnim('die', Math.min(1, this.animT + dt * 1.5)); return; }
+    if (majMonture(this, input, world, dt)) { this.setAnim('run'); return; }   // 0.7 (« Montures : ») : Galop, remontée, course, Charge
     if (this.comboTimer > 0) this.comboTimer -= dt;
     if (input.potion) this.drinkPotion(world);
     if (input.boisson && this.ceinture) world.utiliser(this.ceinture);   // « Métiers : » 4A : la boisson de résistance de sa touche
@@ -1119,7 +1125,12 @@ export class Player extends Entity {
     // Tampon d'entrée : une touche pressée 150 ms trop tôt n'est pas perdue
     if (input.monture) basculerMonture(this, world);   // 0.7 (17A) : monter / descendre
     let pr = input.pressed === 'attaque' ? this.autoAttack : input.pressed;
-    if ((pr || input.target != null && world.monsters.some(q => q.id === input.target && !q.dead)) && this.monte) coupEchange(this, world);   // coup donné : on descend
+    if ((pr || input.target != null && world.monsters.some(q => q.id === input.target && !q.dead)) && this.monte) {   // coup donné : on descend
+      // « Montures : » 5B : la première attaque depuis la selle est une Charge vers la cible (cliquée, ou la plus proche de la souris)
+      const cible = world.monsters.find(q => q.id === (input.target ?? input.castOn) && !q.dead)
+        ?? world.monsters.filter(q => !q.dead && q.state !== 'spawn' && Math.hypot(q.x - input.aim.x, q.y - input.aim.y) < q.radius + 60).sort((a, b) => Math.hypot(a.x - this.x, a.y - this.y) - Math.hypot(b.x - this.x, b.y - this.y))[0];
+      if (chargeOuDescendre(this, world, cible)) { this.buffer = null; return; }
+    }
     // Option 5B : sort lancé sur un monstre hors de portée → le perso s'approche, puis lance
     if (pr && pr !== this.autoAttack && input.approach && input.castOn != null && this.knows(pr) && !this.spell(pr)?.move) {
       const m = world.monsters.find(q => q.id === input.castOn && !q.dead), reach = porteeSort(world, pr);

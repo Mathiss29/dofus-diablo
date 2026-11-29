@@ -10,7 +10,7 @@ import { AGGRO, CASE, Monster, TOUR, type Cible } from './monster';
 import { jetOfficiel } from './danger';
 import { REGLAGES_BUTIN, coefChanceQuiMonte, monstresDeZone, panoDuBoss, poolNiveau, poolOfficiel, rangDe, tirerButin, type Butin, type CtxButin, type Rang } from './butin';
 import { dalasPas, facteurDala } from './dalas';
-import { chasseMonture, commandeElevage, majElevage, type CmdElevage } from './montures';
+import { SAUVAGES, chasseMonture, commandeElevage, majElevage, partMonture, pierrePour, raceRare, lancerCourse, aideSauvage, MONTURE, type CmdElevage } from './montures';
 import { DOFUS, PASSIFS, TROPHEES, tropheesDuBoss } from './dofus';
 import { jouerMain } from './ecaflip';
 import { ajouterPieces, CLE_COFFRE, enSurcharge, ouvrirCoffre, piecesMonstre, piecesObjet, seuilsCoffre } from './enutrof';
@@ -1668,6 +1668,8 @@ export class World {
   /** Entrées de world.player qui touchent au monde : récolte, atelier, Havre-Sac, Zaap, portail, PNJ. */
   private entreesMonde(input: PlayerInput) {
     appliquerCarte(this, this.player, input.carte);   // carte du monde : drapeaux, signal (« Carte : » 9A, 14A-B)
+    if (input.course) lancerCourse(this.player, this, input.course === 'quete' ? null : input.course, input.course === 'quete');   // « Montures : » 10A-B
+    if (this.player.v07) aideSauvage(this.player, this);   // 3C : bulle à la première bête sauvage croisée
     this.player.monde.recolteTenue = !!input.recolteTenue;   // « Métiers : » 6D
     if (input.recolte != null) { this.versRecolte = input.recolte; this.approche = this.approcheRecolte(input.recolte); this.enRecolte = null; }
     else if (input.dest || input.target != null || input.pickup != null || input.talk || input.pressed || input.move.x || input.move.y) {
@@ -1807,6 +1809,10 @@ export class World {
     if (aff.length) def = defAffixes(def, aff);
     const m = new Monster(this.nextId++, type, def, x, y, this);
     if (fx) idolesApparition(m, fx);
+    if (SAUVAGES[type] && this.v07Ouvert && this.rng.next() < MONTURE.rare) {   // « Montures : » 12A : sauvage d'une génération plus haute
+      m.raceRare = raceRare(this, type) ?? '';
+      if (m.raceRare) this.emit({ k: 'sauvageRare', x, y, race: m.raceRare });
+    }
     if (aff.length) poserAffixes(m, aff);
     this.monsters.push(m);
     return m;
@@ -2249,9 +2255,9 @@ export class World {
     const base = (m.def.xp ?? Math.round(m.def.hp / 5)) * this.bonusMassacre() * alm * (1 + World.XP_PAR_ALLIE * proches.length) * (1 + this.bonusIdoles) * (this.renforce ? 1 + RENFORT.xp : 1);   // 0.6 (17) : idoles ; 9C : clé renforcée
     const nm = m.def.level ?? this.monsterLevel(m);
     const carte = this.groups[m.group]?.map, fini = !!carte && !this.groups[m.group].members.some(o => !o.dead);
-    const xp = p.gainXp(Math.round(base * World.ecartXp(p.level, nm) * (1 + avantage(p.abo, 'xp')) * this.decouverte(p, carte, fini)), this);   // « Apparats : » 17E ; 0.6 6D
+    const xp = p.gainXp(partMonture(p, Math.round(base * World.ecartXp(p.level, nm) * (1 + avantage(p.abo, 'xp')) * this.decouverte(p, carte, fini)), this), this);   // « Montures : » 9A : part de la monture   // « Apparats : » 17E ; 0.6 6D
     if (xp > 0) this.emit({ k: 'xp', x: m.x, y: m.y, z: m.radius * 2 + 30, n: xp });
-    for (const q of proches) { const a = this.acteur; this.acteur = q; try { q.gainXp(Math.round(base * World.ecartXp(q.level, nm) * (1 + avantage(q.abo, 'xp')) * this.decouverte(q, carte, fini)), this); } finally { this.acteur = a; } }
+    for (const q of proches) { const a = this.acteur; this.acteur = q; try { q.gainXp(partMonture(q, Math.round(base * World.ecartXp(q.level, nm) * (1 + avantage(q.abo, 'xp')) * this.decouverte(q, carte, fini)), this), this); } finally { this.acteur = a; } }
     this.xpFamilier(FAMILIER_XP.chasse(this.monsterLevel(m), !!m.def.elite, !!m.def.boss));
     chasseMonture(this, m, [p, ...proches]);   // 0.7 (17A, 17C, Élevage 2A) : capture et XP de la monture
     if (m.def.boss) { this.emit({ k: 'impact', hitstop: 0.15, shake: 0.02, big: true }); this.emit({ k: 'bossDown', monster: m.type }); }
@@ -3120,6 +3126,7 @@ export class World {
   private capturer(m: Monster) {
     for (const p of this.joueursProches(m.x, m.y)) {
       if (!p.v03 || p.dead || !(p.resources[ARCHI.pierre] > 0)) continue;
+      if (p.v07 && !pierrePour(p)) continue;   // « Montures : » 2A + 2C : la pierre passe dans l'emplacement Capture
       if (m.def.boss && p.ames.includes(m.type)) continue;   // « Archis : » 9C : l'âme d'un boss se capture une fois (la pierre reste)
       p.resources[ARCHI.pierre]--; if (!p.resources[ARCHI.pierre]) delete p.resources[ARCHI.pierre];
       const ame = m.def.ame && this.opts.items?.resources[m.def.ame] ? m.def.ame : ARCHI.pleine;

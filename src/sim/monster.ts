@@ -71,6 +71,8 @@ export class Monster extends Entity {
   gobrechaun = false; semisT = 0;
   /** 0.6 (22B) : monstre doré de la Salle au trésor (butin en plus). */
   dore = false;
+  /** « Montures : » 12A : sauvage rare (race de montures.json d'une génération plus haute), liseré doré. */
+  raceRare = '';
   dirX = 1; dirY = 0;
   hitDone = false;
   mode: 'lunge' | 'slam' | 'spell' = 'lunge';
