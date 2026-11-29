@@ -780,6 +780,8 @@ Toutes sont refaites avec `HD=2` : planche dessinée 2 fois plus grand, `meta.hd
   `drops_ajout.py`, `xp_monstres.py`, `icones_ajout.py`. Muldos sauvages : squelette 3640 du look, couleurs passées en COULEURS.
 - Blocs immergés (29 nov. 2026, « cubes turquoise ») : après tout réexport de la baie, `sufokia061/blocs_sous_eau.py <monde> <webp actuels> <sortie>`
   les remet DANS les sols (sous la pierre et le bois) et les retire du décor ; sinon la couche d'eau animée (g = 1) les pose par-dessus les quais.
+- Étages (29 nov. 2026) : la cité a deux niveaux (floor -130 en bas, escaliers -30 à -120, terrasses +130). Après tout réexport,
+  `sufokia061/etages.py <monde> <map_<id>.json de map_dump.py>` déplace les cases marchables là où leur sol est dessiné (sinon on marche sur l'eau).
 - Carte du monde : un outil qui ajoute des régions à `carte.webp` (ex. `regions07/carte07.py`) doit partir du `carte.webp` ACTUEL de R2 ;
   la 0.7 était partie d'un ancien et avait effacé la baie (redessinée le 29 nov. par `carte061.py` puis `plan_carte.py`).
 
