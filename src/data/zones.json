@@ -17537,7 +17537,8 @@
     {
      "nom": "Atelier des forgemages",
      "carte": "0_0",
-     "case": 299
+     "case": 299,
+     "pose": 49495
     }
    ],
    "ateliers": [
@@ -17561,7 +17562,8 @@
      "cartes": [
       "0_0"
      ],
-     "pres": "etabli"
+     "pres": "etabli",
+     "pose": 49498
     }
    ]
   }

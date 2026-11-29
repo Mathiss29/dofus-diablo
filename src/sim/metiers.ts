@@ -9,6 +9,8 @@ export interface Poste {
   id: number; atelier: string; metiers: string[]; tag: string; x: number; y: number;
   /** Dessin officiel de la machine (déjà posé avec le décor) et son décalage en pixels Dofus : affichage seulement. */
   gfx?: number; dessin?: { x: number; y: number };
+  /** Machine officielle que l'affichage dessine sur la case du poste (Havre-Sac : le décor n'en a pas), gfx du jeu. */
+  pose?: number;
   /** Coffre partagé (0.3, 12A+12B) au lieu d'une machine : le clic ouvre le coffre. */
   coffre?: boolean;
   /** Forgemagie v2 2B : établi de forgemagie, le clic ouvre la forgemagie. */

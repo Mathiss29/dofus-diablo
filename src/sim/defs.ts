@@ -417,7 +417,7 @@ export interface OpenDef {
   /** Coffre partagé (0.3, 12A+12B) : où on l'ouvre (Havre-Sac, Banque d'Astrub). Sans case : la case la plus dégagée de la carte. */
   coffres?: { nom: string; carte: string; case?: number }[];
   /** Forgemagie v2 2B : établi de forgemagie (Havre-Sac) ; le clic ouvre la fenêtre du forgemage. */
-  etablis?: { nom: string; carte: string; case: number }[];
+  etablis?: { nom: string; carte: string; case: number; pose?: number }[];
   /** Le Havre-Sac (maquette Hub) : case d'arrivée et case de l'arche officielle (le Zaap du Havre-Sac, 2C), case du Poutch (7A),
    *  thème officiel en jeu (src/data/havresac_themes.json, 5A : les autres thèmes se débloqueront). */
   havreSac?: { arrivee: number; arche: number; poutch?: number; theme?: number };
@@ -434,6 +434,8 @@ export interface AtelierDef {
   postes?: [string, number, number, number, number][];
   /** « Métiers : » 9B : poste posé à côté de l'établi de forgemagie (Havre-Sac : un poste pour tous les métiers). */
   pres?: 'etabli';
+  /** Machine officielle dessinée par nous sur la case du poste (Havre-Sac : pas de machine dans le décor), gfx du jeu. */
+  pose?: number;
 }
 export interface ZoneDef {
   name: string; level: number;

@@ -11,11 +11,15 @@ import { v as url } from './assetUrl';
  *  Lecture seule : le clic passe par l'entrée du joueur (input.atelier). */
 const S = 1.1;   // pixels Dofus -> écran du jeu (GridMap.S)
 const CLE = (g: number) => `repere_${g}`;
+/** Le bas de la planche d'une machine descend sous le centre de sa case (pieds au sol, demi-case iso). */
+const POSE_PIED = 14;
 const CSS = `.atbulle{position:fixed;z-index:8;pointer-events:none;transform:translate(-50%,-100%);background:#141210ee;border:1px solid #4a4436;
  border-radius:4px;padding:5px 10px;font:600 13px/1.35 Lexend,Verdana,sans-serif;color:#f4efe0;text-align:center;white-space:nowrap;box-shadow:0 2px 6px #000a}
 .atbulle b{display:block;font-size:14px}.atbulle i{font-style:normal;color:#b9e54b;font-size:12px}`;
 
-interface Vue { img: Phaser.GameObjects.Image | null; g: number }
+interface Vue { img: Phaser.GameObjects.Image | null; g: number; machine?: Phaser.GameObjects.Image | null }
+/** Machine posée par nous (Havre-Sac) : planche officielle du jeu, dans les sprites des meubles. */
+const CLE_POSE = (g: number) => `pose_${g}`;
 
 export class AtelierView {
   private vues = new Map<number, Vue>();
@@ -36,17 +40,21 @@ export class AtelierView {
       if (r) this.pictos.set(po.atelier, r.g);
     }
   }
-  destroy() { for (const v of this.vues.values()) v.img?.destroy(); this.vues.clear(); this.barre.destroy(); this.bulle.remove(); }
+  destroy() { for (const v of this.vues.values()) { v.img?.destroy(); v.machine?.destroy(); } this.vues.clear(); this.barre.destroy(); this.bulle.remove(); }
 
   private texture(g: number) {
     const k = CLE(g);
     return textureUneFois(this.scene, k, l => l.image(k, url(`${this.dossier}/${g}.webp`)));
   }
+  private texturePose(g: number) {
+    const k = CLE_POSE(g);
+    return textureUneFois(this.scene, k, l => l.image(k, url(`assets/sprites/meubles/${g}.webp`)));
+  }
 
   /** Point d'accroche à l'écran d'un poste : le haut de la machine (son dessin), sinon un peu au-dessus de la case. */
   private ancre(id: number) {
     const po = this.world.postes.find(x => x.id === id)!, s = ISO.toScreen(po.x, po.y);
-    return { x: s.x + (po.dessin?.x ?? 0) * S, y: s.y + (po.dessin?.y ?? 0) * S, machine: po.gfx != null };
+    return { x: s.x + (po.dessin?.x ?? 0) * S, y: s.y + (po.dessin?.y ?? 0) * S, machine: po.gfx != null || po.pose != null };
   }
 
   /** Poste sous le curseur : la machine (autour de son dessin) ou l'icône qui flotte au-dessus. */
@@ -79,13 +87,17 @@ export class AtelierView {
       const g = po.coffre ? 401 : po.forge ? 308 : this.pictos.get(po.atelier) ?? 305;   // coffre : repère officiel de la Banque ; établi : « Atelier des forgemages »
       if (!v) { v = { img: null, g }; this.vues.set(po.id, v); }
       if (!v.img && this.texture(g)) v.img = this.scene.add.image(0, 0, CLE(g)).setOrigin(0.5, 1);
+      if (po.pose != null && !v.machine && this.texturePose(po.pose)) {   // Havre-Sac : la machine officielle, debout sur sa case
+        const s = ISO.toScreen(po.x, po.y);
+        v.machine = this.scene.add.image(s.x, s.y + POSE_PIED, CLE_POSE(po.pose)).setOrigin(0.5, 1).setScale(S).setDepth(s.y);
+      }
       if (!v.img) continue;
       const survol = this.survole === po.id, bob = Math.sin(w.time * 2.4 + po.id) * 4;
       v.img.setPosition(a.x, a.y - (a.machine ? 100 : 46) + bob).setDepth(1e6 - 3).setDisplaySize(survol ? 40 : 34, survol ? 40 : 34)
         .setAlpha(survol ? 1 : 0.9);
       if (survol) v.img.setTint(0xe8ffb0); else v.img.clearTint();
     }
-    for (const [id, v] of this.vues) if (!vus.has(id)) { v.img?.destroy(); this.vues.delete(id); }
+    for (const [id, v] of this.vues) if (!vus.has(id)) { v.img?.destroy(); v.machine?.destroy(); this.vues.delete(id); }
     this.majBulle(cam);
     // barre de fabrication au-dessus du perso (une seconde pour toute la série)
     this.barre.clear();
