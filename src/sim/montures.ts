@@ -12,7 +12,8 @@ import type { World } from './world';
  *  des récoltes (2C) et en expédition (2D). Le temps de l'enclos est celui de l'horloge réelle, même partie fermée (3A). */
 
 export type Famille = 'dragodinde' | 'muldo';
-export interface RaceDef { nom: string; famille: Famille; gen: number; couleurs: string[]; teinte: number[]; stats: [Stat, number][] }
+/** `icone` : icône officielle du certificat de la race (table items, via mounts.certificateId). */
+export interface RaceDef { nom: string; famille: Famille; gen: number; couleurs: string[]; teinte: number[]; stats: [Stat, number][]; icone?: number }
 export const RACES = DATA.races as unknown as Record<string, RaceDef>;
 /** Monstre sauvage -> race capturée. */
 export const SAUVAGES = DATA.sauvages as Record<string, string>;

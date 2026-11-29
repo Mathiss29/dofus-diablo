@@ -348,8 +348,17 @@ export class Hud {
       }
     });
   }
-  /** Pastille aux couleurs officielles de la race (trois parts, comme la fenêtre des montures). */
-  private pastilleMonture(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, race: string) {
+  /** Icônes officielles de la monture (certificat de la race) : bouton au-dessus de la barre et cadre sous le perso. */
+  private monIco: Partial<Record<'btn' | 'cadre', Phaser.GameObjects.Image>> = {};
+  /** Icône officielle de la race, sinon la pastille à ses couleurs. */
+  private pastilleMonture(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, race: string, ou: 'btn' | 'cadre') {
+    const f = iconFrame(RACES[race]?.icone ?? 0);
+    if (f >= 0) {
+      const im = this.monIco[ou] ??= this.fixed(this.scene.add.image(0, 0, ICON_SHEET.key, f), 5);
+      im.setFrame(f).setVisible(true).setPosition(x, y).setDisplaySize(r * 2.3, r * 2.3);
+      return;
+    }
+    this.monIco[ou]?.setVisible(false);
     const t = RACES[race]?.teinte ?? [0x888888], c = [t[0], t[1] || t[0], t[3] || t[2] || t[0]];
     const parts: [number, number, number][] = [[-Math.PI / 2, Math.PI / 2, c[0]], [Math.PI / 2, Math.PI, c[1]], [Math.PI, Math.PI * 1.5, c[2]]];
     for (const [a0, a1, col] of parts) { g.fillStyle(col & 0xffffff, 1); g.slice(x, y, r, a0, a1, false); g.fillPath(); }
@@ -366,10 +375,10 @@ export class Hud {
       this.monKey = this.fixed(this.scene.add.text(0, 0, '', { ...STYLE, fontSize: '10px', fontStyle: 'bold', strokeThickness: 3 }).setOrigin(0, 0), 6);
     }
     this.monBtn?.setVisible(on).setPosition(x, y); this.monKey?.setVisible(on);
-    if (!on || !mo) return;
+    if (!on || !mo) { this.monIco.btn?.setVisible(false); return; }
     this.rects.push([x - 17, y - 17, 34, 34]);
     g.fillStyle(0x08080a, 0.85); g.fillCircle(x, y, 17);
-    this.pastilleMonture(g, x, y, 12, mo.race);
+    this.pastilleMonture(g, x, y, 12, mo.race, 'btn');
     const k = 0.5 + 0.5 * Math.sin(this.world.time * 6);
     g.lineStyle(2, p.monte ? (p.galopT > 0 ? Phaser.Display.Color.GetColor(255, 220, Math.round(120 * k)) : 0xffd86a) : 0x8c8c86, 1); g.strokeCircle(x, y, 15);
     if (p.monte && p.galopCd > 0) horloge(this.gSlots, x, y, 12, Math.min(1, p.galopCd / MONTURE.galopRecharge));
@@ -384,11 +393,11 @@ export class Hud {
         info: this.fixed(this.scene.add.text(0, 0, '', { ...st, fontSize: '11px', color: '#c9c4ab' }).setOrigin(1, 0.5), 5) };
     }
     this.monUi?.nom.setVisible(!!mo); this.monUi?.info.setVisible(!!mo);
-    if (!mo || !this.monUi) return 0;
+    if (!mo || !this.monUi) { this.monIco.cadre?.setVisible(false); return 0; }
     const W = 236, H = 34;
     this.rects.push([x0, y0, W, H]);
     g.fillStyle(0x08080a, 0.78); g.fillRoundedRect(x0, y0, W, H, 8);
-    this.pastilleMonture(g, x0 + 18, y0 + H / 2, 11, mo.race);
+    this.pastilleMonture(g, x0 + 18, y0 + H / 2, 11, mo.race, 'cadre');
     g.lineStyle(2, p.monte ? 0xffd86a : 0x8c8c86, 1); g.strokeCircle(x0 + 18, y0 + H / 2, 13);
     this.monUi.info.setPosition(x0 + W - 8, y0 + 11).setText(mo.expedition ? 'Expédition' : `niv. ${mo.niveau}${p.ecurie.partXp ? ` · ${p.ecurie.partXp} %` : ''}`);
     // le nom se coupe avant le texte de droite (jamais l'un sur l'autre)
