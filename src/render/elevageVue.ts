@@ -5,6 +5,7 @@ import {
 } from '../sim/montures';
 import type { World } from '../sim/world';
 import { esc, iconeObjet, nomObjet } from './butinVue';
+import { iconFrame, iconHtml } from './icons';
 import { SAUVAGES as SAUVAGES_R } from '../sim/montures';
 
 /** Fenêtre des montures et de l'élevage (« Élevage : » 8A, façon Dofus 3) : liste de l'écurie à gauche, fiche à droite
@@ -21,6 +22,7 @@ export const ELEVAGE_CSS = `
 .dw .elv .mt em{font-style:normal;color:#9ad15a;font-size:11px;white-space:nowrap}
 .dw .elv .ct{width:28px;height:28px;border-radius:50%;border:2px solid #1118;background:conic-gradient(var(--a) 0 50%,var(--b) 0 75%,var(--c) 0)}
 .dw .elv .ct.gros{width:56px;height:56px}
+.dw .elv .ct.ico{border:0;border-radius:0;background:none}.dw .elv .ct.ico .ic{width:100%;height:100%}
 .dw .elv .fic{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
 .dw .elv .bloc{background:#1b1a13;border:1px solid #3a3626;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .dw .elv h4{margin:0;font:bold 13px Lexend,sans-serif;color:#ffd86a}
@@ -52,7 +54,10 @@ export const ELEVAGE_CSS = `
 `;
 
 const hex = (c: number) => `#${(c & 0xffffff).toString(16).padStart(6, '0')}`;
-const pastille = (m: Monture, gros = false) => { const t = RACES[m.race]?.teinte ?? [0, 0, 0]; return `<span class="ct${gros ? ' gros' : ''}" style="--a:${hex(t[0])};--b:${hex(t[1] || t[0])};--c:${hex(t[3] || t[2] || t[0])}"></span>`; };
+const pastille = (m: Monture, gros = false) => {
+  const ic = RACES[m.race]?.icone;   // icône officielle de la race (certificat de monture)
+  if (ic && iconFrame(ic) >= 0) return `<span class="ct ico${gros ? ' gros' : ''}">${iconHtml(ic)}</span>`;
+  const t = RACES[m.race]?.teinte ?? [0, 0, 0]; return `<span class="ct${gros ? ' gros' : ''}" style="--a:${hex(t[0])};--b:${hex(t[1] || t[0])};--c:${hex(t[3] || t[2] || t[0])}"></span>`; };
 const COUL: Record<string, string> = { fougue: '#f2c45a', robustesse: '#9ad15a', flair: '#4fc3f7' };
 const duree = (s: number) => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}` : `${Math.max(1, Math.ceil(s / 60))} min`;
 

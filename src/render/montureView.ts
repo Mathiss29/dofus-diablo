@@ -7,6 +7,7 @@ import DATA from '../data/montures.json';
 import SELLES from '../data/montures_selles.json';
 import { EntityView } from './entityView';
 import { v } from './assetUrl';
+import { auPixel } from './pixel';
 import { teindre } from './teinteFamilier';
 
 /** Montures de la 0.7 (17A, 17C) : la planche grise officielle de la famille (mont_639 Dragodinde, mont_3588 Muldo,
@@ -18,7 +19,7 @@ import { teindre } from './teinteFamilier';
 
 /** Échelle des planches de monture (SCALE de montures_export.py) et d'une unité du squelette à l'écran :
  *  la même que le perso (PersoVivant.ECHELLE 0,7 x échelle 0,82 des looks des classes), puis la taille officielle (TAILLE). */
-const PLANCHE_ECHELLE = 1.4;
+const PLANCHE_ECHELLE = 2.8;
 export const UNITE = 0.7 * 0.82;
 export const ECHELLE_MONTURE = UNITE / PLANCHE_ECHELLE;
 /** Taille officielle de la monture par rapport au perso : échelle du look de la monture (table mounts : « {639|…|120} »,
@@ -80,11 +81,12 @@ export class MontureView {
       if (cleD && vu.dessus?.cle !== cleD) { vu.dessus?.sprite.destroy(); vu.dessus = this.calque(cleD); }
       vus.add(p.id);
       const s = ISO.toScreen(p.x, p.y), e = ECHELLE_MONTURE * TAILLE[ps.famille], sx = ps.flip ? -e : e, image = `${ps.anim}_${ps.idx}`;
+      const px = auPixel(this.scene.cameras.main, s.x, s.y);   // pile sur un pixel de l'écran, comme le perso (pixel.ts)
       // sous le cavalier (dessiné à s.y), puis ce qui passe devant lui
       for (const [c, d] of [[vu.dessous, s.y - 0.5], [cleD ? vu.dessus : null, s.y + 0.5]] as [Calque | null, number][]) {
         if (!c) continue;
         if (c.sprite.texture.has(image)) c.sprite.setFrame(image);
-        c.sprite.setVisible(true).setPosition(s.x, s.y).setDepth(d).setScale(sx, e);
+        c.sprite.setVisible(true).setPosition(px.x, px.y).setDepth(d).setScale(sx, e);
         if (EntityView.ambiance !== 0xffffff) c.sprite.setTint(EntityView.ambiance); else c.sprite.clearTint();
       }
       if (!cleD) vu.dessus?.sprite.setVisible(false);
