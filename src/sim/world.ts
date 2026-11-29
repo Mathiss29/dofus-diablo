@@ -404,7 +404,7 @@ export class World {
   /** Régions de la 0.6 (Abraknydes, Koalaks, Cania, Porcos, Bourgade) : publiques dès que V06_PUBLIC est vrai, sinon partie de test. */
   get v06Ouvert(): boolean { return V06_PUBLIC || !!this.opts.test; }
   /** Régions de la 0.7 (Otomaï, Cania nord, Koalaks haut, Pandala, Champs de glace) : partie de test tant que V07_PUBLIC est faux. */
-  get v07Ouvert(): boolean { return V07_PUBLIC || !!this.opts.test; }
+  get v07Ouvert(): boolean { return V07_PUBLIC || (!!this.opts.test && !this.opts.test.public07); }
 
   private reperesCache: { wg: WorldGrid; l: Repere[] } | null = null;
   /** Repères montrés en jeu (carte, minicarte, lieux à découvrir) : officiels sans ceux qui ne mènent à rien, plus nos bateaux et routes. */
@@ -432,7 +432,7 @@ export class World {
     const d6 = this.zone.open?.donjonsV06;   // 0.6 cachée : ses donjons seulement en partie de test
     if ((V06_PUBLIC || opts.test) && d6?.length) this.zone = { ...this.zone, open: { ...this.zone.open!, donjons: [...(this.zone.open!.donjons ?? []), ...d6] } };
     const d7 = this.zone.open?.donjonsV07;   // 0.7 cachée : ses donjons seulement en partie de test
-    if ((V07_PUBLIC || opts.test) && d7?.length) this.zone = { ...this.zone, open: { ...this.zone.open!, donjons: [...(this.zone.open!.donjons ?? []), ...d7] } };
+    if ((V07_PUBLIC || (opts.test && !opts.test.public07)) && d7?.length) this.zone = { ...this.zone, open: { ...this.zone.open!, donjons: [...(this.zone.open!.donjons ?? []), ...d7] } };
     const sz = this.zone.open?.subareas;   // 0.4 cachée : les sous-zones d'Amakna (monstres, butin, contrats) seulement en partie de test
     if (!V04_PUBLIC && !opts.test && sz && Object.values(sz).some(s => s.essai))
       this.zone = { ...this.zone, open: { ...this.zone.open!, subareas: Object.fromEntries(Object.entries(sz).filter(([, s]) => !s.essai)),
@@ -442,7 +442,7 @@ export class World {
       this.zone = { ...this.zone, open: { ...this.zone.open!, subareas: Object.fromEntries(Object.entries(sz6).filter(([, s]) => !s.v06)),
         checkpoints: this.zone.open!.checkpoints.filter(c => !sz6[String(c.sub)]?.v06) } };
     const sz7 = this.zone.open?.subareas;   // 0.7 cachée : ses sous-zones et ses Zaaps seulement en partie de test
-    if (!V07_PUBLIC && !opts.test && sz7 && Object.values(sz7).some(s => s.v07))
+    if (!V07_PUBLIC && (!opts.test || opts.test.public07) && sz7 && Object.values(sz7).some(s => s.v07))
       this.zone = { ...this.zone, open: { ...this.zone.open!, subareas: Object.fromEntries(Object.entries(sz7).filter(([, s]) => !s.v07)),
         checkpoints: this.zone.open!.checkpoints.filter(c => !sz7[String(c.sub)]?.v07) } };
     this.map = opts.map;
@@ -467,8 +467,8 @@ export class World {
     this.player.v03 = V03_PUBLIC || !!opts.test;
     this.player.v04 = V04_PUBLIC || !!opts.test;
     this.player.v06 = V06_PUBLIC || !!opts.test;
-    this.player.v07 = V07_PUBLIC || !!opts.test;
-    this.player.campagne = CAMPAGNE_PUBLIC || !!opts.test;
+    this.player.v07 = this.v07Ouvert;   // Panneau 0.7 8A : la partie de test peut se jouer comme un joueur public
+    this.player.campagne = CAMPAGNE_PUBLIC || (!!opts.test && !opts.test.public07);
     if (opts.items) {
       this.player.items = opts.items;
       // équipement aléatoire : objets officiels des monstres de la zone (butin + fabrication), sinon de tout le jeu (Mathis 2026-11-09)
@@ -2707,7 +2707,7 @@ export class World {
         this.emit({ k: 'lootResource', id: g, n: 1 });
       }
       if (p.monde.recolteTenue && def.metier) this.recolteSuivante(r, def.metier);   // 6D : clic maintenu
-      r.repousse = RECOLTE.repousse; r.dore = false;
+      r.repousse = this.test?.repousse ? 1 : RECOLTE.repousse; r.dore = false;   // Panneau 0.7 9A
       return;
     }
     if (this.versRecolte == null) return;

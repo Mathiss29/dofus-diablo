@@ -172,6 +172,9 @@ export class MondeVivant {
   /** Temps avant le prochain petit événement, par joueur. */
   private evtT = new Map<number, number>();
   private readonly candidats: number[];
+  /** Partie de test (Panneau 0.7 4C, 4D) : invasion et boss du monde lancés à la main, à la place de ceux de l'heure. */
+  private invasionForcee: InvasionHeure | null = null;
+  private bossForce: RendezVous | null = null;
   private centres = new Map<number, Pt>();
   private defs = new Map<string, MonsterDef>();
   constructor(readonly w: World) {
@@ -204,6 +207,7 @@ export class MondeVivant {
   // === Boss du monde =========================================================================================================
   private updateBoss(dt: number, s: number) {
     const w = this.w, rv = rendezVous(s, w.v06Ouvert, w.v07Ouvert);
+    if (this.bossForce && s - this.bossForce.debut < B.attente) rv.enCours = this.bossForce; else this.bossForce = null;
     // 2D : annonce 10 minutes avant
     const sv = rv.suivant;
     if (sv.debut - s <= B.annonce && this.annonce !== sv.creneau && this.lieuOk(sv.cle)) {
@@ -397,6 +401,25 @@ export class MondeVivant {
   envahie(sub: number | undefined): boolean { return sub != null && this.invasion?.sub === sub; }
   /** 0.6 (9D), 0.7 (10C) : seuls envahisseurs de l'invasion de Frigost ou d'Otomaï (sinon null : les monstres de la sous-zone). */
   envahisseurs(): string[] | null { const V = VENUES.find(v => v[0] === this.invasion?.venue)?.[1]; return V ? V.envahisseurs.filter(m => this.w.opts.data.monsters[m]) : null; }
+  /** Partie de test (Panneau 0.7 4C) : une invasion d'une heure dans la sous-zone du joueur (venue d'Otomaï ou de Frigost :
+   *  leurs envahisseurs). Renvoie le message à montrer, ou null si rien n'est possible ici. */
+  forcerInvasion(p: Player, venue?: Venue): string | null {
+    const s = this.secondes, wg = this.w.worldGrid, sub = wg?.mapAt(p.x, p.y)?.sub;
+    if (s == null || sub == null || !this.w.zone.open?.subareas[String(sub)]) return null;
+    const heure = -1000 - Math.floor(s / 60);   // jamais celle d'une vraie heure : l'invasion repart à neuf
+    this.invasionForcee = { sub, heure, debut: s, fin: s + HEURE, ...(venue ? { venue } : {}), ...(venue === 'frigost' ? { frigost: true } : {}) };
+    this.updateInvasion(s);
+    return `Invasion lancée : ${this.invasion?.nom ?? ''}`;
+  }
+  /** Partie de test (Panneau 0.7 4D) : ce boss du monde est à son rendez-vous tout de suite. */
+  forcerBoss(cle: string): string | null {
+    const s = this.secondes;
+    if (s == null || !BOSS_MONDE[cle]) return null;
+    if (!this.lieuOk(cle)) return `${BOSS_MONDE[cle].nom} n'est pas dans cette zone`;
+    this.bossForce = { cle, creneau: -1000 - Math.floor(s / 60), debut: s };
+    return `${BOSS_MONDE[cle].nom} attend à ${this.nomSousZone(BOSS_MONDE[cle].sousZone)}`;
+  }
+
   /** Définition d'un envahisseur : plus de PV, plus de dégâts (5B). */
   defEnvahi(type: string): MonsterDef {
     const k = `inv|${type}`, c = this.defs.get(k);
@@ -406,7 +429,8 @@ export class MondeVivant {
     return d;
   }
   private updateInvasion(s: number) {
-    const w = this.w, h = invasionDe(s, this.candidats);
+    const w = this.w, f = this.invasionForcee && s < this.invasionForcee.fin ? this.invasionForcee : null, h = f ?? invasionDe(s, this.candidats);
+    if (!f) this.invasionForcee = null;
     if (!h) return;
     if (!this.invasion || this.invasion.heure !== h.heure) {
       const nom = nomInvasion(this.nomSousZone(h.sub), h.venue);

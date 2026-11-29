@@ -1158,6 +1158,27 @@ export class Quetes {
     this.world.emit({ k: 'queteInfo', texte: `${a.nom} · ${a.region} passé` });
     return true;
   }
+  /** Partie de test (Panneau 0.7 6A-6C) : aller au chapitre voulu (ceux d'avant finis, sans récompense ; ceux d'après remis à zéro),
+   *  finir le chapitre en cours, ou remettre toute la campagne à zéro. Renvoie le message à montrer. */
+  campagneTest(geste: 'aller' | 'finir' | 'zero', id?: string): string {
+    const tous = this.actes.flatMap(a => a.chapitres);
+    if (!tous.length) return 'Pas de campagne pour ce perso';
+    if (geste === 'zero') { for (const c of tous) this.remettre(c); this.majCampagne(); return 'Campagne remise à zéro'; }
+    if (geste === 'finir') {
+      const c = this.chapitre;
+      if (!c) return 'Aucun chapitre en cours';
+      const nom = this.def(c.id).nom;
+      this.terminer(c.id);
+      return `Chapitre fini : ${nom}`;
+    }
+    const i = id ? tous.indexOf(id) : -1;
+    if (i < 0) return 'Chapitre inconnu';
+    for (const c of tous.slice(i)) this.remettre(c);
+    for (const c of tous.slice(0, i)) if (!this.finies.has(c)) { this.remettre(c); this.terminer(c, true, true); }
+    for (const c of tous.slice(i + 1)) this.remettre(c);   // un chapitre fini a pu lancer le suivant
+    this.prendre(id!); this.suivie = id!;
+    return `Chapitre pris : ${this.def(id!).nom}`;
+  }
   /** Cette quête est finie, ou un chapitre fini vaut pour elle (bateau de Frigost). */
   ouvert(id: string): boolean {
     if (this.finies.has(id)) return true;

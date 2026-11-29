@@ -9,6 +9,7 @@ export const BONUS_DALA = V07.bonusDala;
 
 /** Dala du point (x, y), ou null hors de Pandala (et toujours null tant que la 0.7 est cachée). */
 export function dalaEn(w: World, x: number, y: number): { nom: string; element: Element } | null {
+  if (w.test?.dala) return { nom: 'Dala forcée (partie de test)', element: w.test.dala };   // Panneau 0.7 5B
   if (!w.v07Ouvert || !w.zone.open) return null;
   const s = w.worldGrid?.mapAt(x, y)?.sub;
   return s != null ? DALAS[String(s)] ?? null : null;

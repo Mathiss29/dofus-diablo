@@ -8,6 +8,10 @@ import { LEGENDARY, legendaryPower, type LegendaryFx, type LegendaryId } from '.
 import { POUVOIR_PAR_ID } from './pouvoirs';
 import { PC_PAR_ID } from './pouvoirsClasse';
 import { ARENE } from './arene';
+import { COULEURS_BLOP, allerEtage07 } from './arene07';
+import { MONTURE, RACES, TEMPERAMENTS, donnerMonture, horloge, majElevage, monture, type Temperament } from './montures';
+import { SIEGE, type CoffreSiege } from './siege07';
+import { GOBRECHAUN, defGobrechaun } from './gobrechaun';
 
 /** Partie de test (maquette « Test : 1B 2B 3A 4A+4B 5A+5D 6A+6B+6C 7A+7D 8A 9A 10A ») : réglages qui changent les règles
  *  pour le perso de test. Absents (World.test = null) dans une vraie partie. */
@@ -23,8 +27,22 @@ export interface ReglagesTest {
   archis: boolean;
   /** Outil test 7B : invocations sans limite. */
   invocations: boolean;
+  /** Panneau 0.7 9A : les récoltes repoussent tout de suite. */
+  repousse: boolean;
+  /** Panneau 0.7 8A : la partie de test se joue comme un joueur public (0.7 cachée), au prochain chargement de zone. */
+  public07: boolean;
+  /** Panneau 0.7 5B : dala forcée partout (+20 % dans cet élément), sinon null. */
+  dala?: Element | null;
+  /** Panneau 0.7 5A : couleur du Blop Multicolore Royal forcée (n° de COULEURS_BLOP), sinon null. */
+  blop?: number | null;
 }
-export const REGLAGES_TEST: ReglagesTest = { invincible: false, recharges: false, course: false, murs: false, archis: false, invocations: false };
+export const REGLAGES_TEST: ReglagesTest = { invincible: false, recharges: false, course: false, murs: false, archis: false, invocations: false, repousse: false, public07: false, dala: null, blop: null };
+
+/** Réglages oui / non (barre rapide, cases du panneau). */
+export type CleReglage = { [K in keyof ReglagesTest]-?: ReglagesTest[K] extends boolean ? K : never }[keyof ReglagesTest];
+
+/** Panneau 0.7 1B : ce qu'on règle sur une monture (tout est facultatif). */
+export interface RegleMonture { niveau?: number; fougue?: number; robustesse?: number; flair?: number; temp?: Temperament; male?: boolean }
 
 /** Ce qu'on fait d'une quête depuis le panneau (Outil test 3A-3E). */
 export type GesteQuete = 'prendre' | 'etape' | 'finir' | 'zero' | 'aller';
@@ -37,7 +55,9 @@ export type CommandeTest =
   /** 4A : niveau 1 à 200 ; auto = les points vont dans la caractéristique de l'élément principal de la classe. */
   | { k: 'niveau'; n: number; auto: boolean }
   /** 5A : va sur une carte du monde (tag de monde.json). */
-  | { k: 'aller'; tag: string; nom: string; case?: number; vague?: number }
+  | { k: 'aller'; tag: string; nom: string; case?: number; vague?: number;
+      /** Panneau 0.7 : la carte du milieu de cette sous-zone (tag ignoré). */
+      sub?: number }
   /** 6A / 6C : un objet officiel (équipement de la rareté voulue) ou une ressource, n fois. */
   | { k: 'objet'; id: string; rarete: Rarity; n: number }
   /** 6B : tenue complète du niveau du perso, de cette rareté. */
@@ -49,7 +69,7 @@ export type CommandeTest =
       res?: Partial<Record<Element, number>> }
   /** Retire tous les monstres posés par le panneau. */
   | { k: 'retirer' }
-  | { k: 'reglage'; cle: keyof ReglagesTest; on: boolean }
+  | { k: 'reglage'; cle: CleReglage; on: boolean }
   /** Éditeur de placement (maquette « Monstres » 2A) : la carte reprend ce placement (null : celui d'origine). */
   | { k: 'placement'; tag: string; pl: PlacementCarte | null }
   /** Outil test 2A-2D : un Dofus (« codes » : tous ceux dont le passif est codé), remplir les 6 cases, tout retirer. */
@@ -77,7 +97,34 @@ export type CommandeTest =
   /** Panneau test 7C. */
   | { k: 'viderSac' }
   /** 0.5 « monde vivant » : petit événement lancé à côté du joueur (8A défense, 8B coffre gardé). */
-  | { k: 'evenement'; sorte: 'defense' | 'coffre' };
+  | { k: 'evenement'; sorte: 'defense' | 'coffre' }
+  /** Panneau 0.7 1A : une monture de cette race (adulte, prête à s'accoupler), avec ses réglages. */
+  | { k: 'monture'; race: string; regle: RegleMonture }
+  /** Panneau 0.7 1B / 1C : régler une monture de l'écurie, ajouter ou retirer une capacité. */
+  | { k: 'regleMonture'; uid: number; regle: RegleMonture }
+  | { k: 'capaMonture'; uid: number; capa: number; on: boolean }
+  /** Panneau 0.7 2A : maturité, gestation et expéditions finies (uid : une monture ; sinon toutes). 2B : l'horloge de l'élevage avance de s secondes. */
+  | { k: 'elevageFinir'; uid?: number }
+  | { k: 'elevageAvancer'; s: number }
+  /** Panneau 0.7 4A : siège des Zoths lancé tout de suite ; fin immédiate avec le coffre voulu. */
+  | { k: 'siege' }
+  | { k: 'siegeFin'; coffre: CoffreSiege }
+  /** Panneau 0.7 4B : le Gobrechaun à côté du perso. */
+  | { k: 'gobrechaun' }
+  /** Panneau 0.7 4C : invasion (d'Otomaï : venue) dans la sous-zone du perso ; jauge remplie à cette part (0 à 1). */
+  | { k: 'invasion'; venue?: 'otomai' | 'frigost' }
+  | { k: 'invasionJauge'; part: number }
+  /** Panneau 0.7 4D : ce boss du monde, tout de suite à son rendez-vous. */
+  | { k: 'bossMonde'; cle: string }
+  /** Panneau 0.7 5A / 5B : couleur du Blop, dala forcée (null : comme d'habitude). */
+  | { k: 'blop'; n: number | null }
+  | { k: 'dala'; el: Element | null }
+  /** Panneau 0.7 6A-6C : campagne (aller au chapitre, finir le chapitre en cours, tout remettre à zéro). */
+  | { k: 'campagne'; geste: 'aller' | 'finir' | 'zero'; id?: string }
+  /** Panneau 0.7 7A : sort (0) ou variante (1) d'une paire, même sous son niveau. */
+  | { k: 'variante'; paire: number; v: 0 | 1 }
+  /** Panneau 0.7 9B : ressources des récoltes et des monstres de la 0.7, n de chaque. */
+  | { k: 'lot07'; n: number };
 
 /** Rayon de « Tuer la carte » (px du monde) : à peu près l'écran autour du perso. */
 export const RAYON_TUER = 1100;
@@ -122,10 +169,10 @@ export function appliquerTest(w: World, c: CommandeTest) {
       // Panneau test 9A : arène d'un donjon à la vague voulue (au-delà de la dernière : le boss), comme une clé déjà avancée
       const dj = c.vague ? w.zone.open?.donjons?.find(x => x.arene?.tag === c.tag) : null;
       if (dj) p.cleDonjon = { nom: dj.nom, vague: c.vague!, reste: ARENE.cle };
-      if (w.allerArene(c.tag)) break;
-      const wg = w.worldGrid, libres = wg?.freeByMap.get(c.tag);
+      if (w.allerArene(c.tag)) { if (dj?.etages?.length && w.arene && c.vague! > 1) allerEtage07(w.arene, c.vague!); break; }   // Panneau 0.7 3B : Koulosse à l'étage voulu
+      const wg = w.worldGrid, tag = c.sub != null && wg ? carteCentre(wg, c.sub) ?? c.tag : c.tag, libres = wg?.freeByMap.get(tag);
       if (!wg || !libres?.length) { dire('Carte introuvable dans cette zone'); break; }
-      const q = c.case != null ? wg.nearestFree(...xy(wg.cellToWorld(wg.cellOf(c.tag, c.case))), libres) : wg.cellToWorld(libres[Math.floor(libres.length / 2)]);
+      const q = c.case != null ? wg.nearestFree(...xy(wg.cellToWorld(wg.cellOf(tag, c.case))), libres) : wg.cellToWorld(libres[Math.floor(libres.length / 2)]);
       p.stopMove(); p.x = q.x; p.y = q.y; p.kx = p.ky = 0;
       w.emit({ k: 'portal', nom: c.nom });
       break;
@@ -270,6 +317,104 @@ export function appliquerTest(w: World, c: CommandeTest) {
       dire(`${d.name} (Légendaire) dans le sac, avec ce pouvoir`);
       break;
     }
+    case 'monture': {
+      if (!p.v07) { dire('Montures : 0.7 cachée'); break; }
+      const m = donnerMonture(p, w, c.race);
+      if (!m) { dire(RACES[c.race] ? 'Écurie pleine' : 'Race inconnue'); break; }
+      m.nee = horloge(w) - MONTURE.maturite;   // adulte tout de suite
+      reglerMonture(m, c.regle);
+      dire(`${m.nom} ${m.male ? '♂' : '♀'} niv. ${m.niveau} dans l'écurie`);
+      break;
+    }
+    case 'regleMonture': { const m = monture(p, c.uid); if (m) { reglerMonture(m, c.regle); p.recompute(); dire(`${m.nom} réglée`); } break; }
+    case 'capaMonture': {
+      const m = monture(p, c.uid);
+      if (!m) break;
+      m.capa = m.capa.filter(x => x !== c.capa);
+      if (c.on) m.capa.push(c.capa);
+      p.recompute(); dire(`${m.nom} : capacité ${c.on ? 'ajoutée' : 'retirée'}`);
+      break;
+    }
+    case 'elevageFinir': {
+      const now = horloge(w);
+      for (const m of p.ecurie.montures) {
+        if (c.uid != null && m.uid !== c.uid) continue;
+        m.nee = Math.min(m.nee, now - MONTURE.maturite);
+        if (m.gestation) m.gestation.fin = Math.min(m.gestation.fin, now);
+        if (m.expedition) m.expedition.fin = Math.min(m.expedition.fin, now);
+      }
+      majElevage(p, w);
+      dire(c.uid != null ? 'Monture prête' : 'Élevage : tout est fini');
+      break;
+    }
+    case 'elevageAvancer': {
+      const e = p.ecurie, d = Math.max(0, c.s);   // tout ce qui est daté recule d'autant : comme si le temps avait passé
+      for (const m of e.montures) {
+        m.nee -= d;
+        if (m.gestation) m.gestation.fin -= d;
+        if (m.expedition) m.expedition.fin -= d;
+        if (m.enclosA != null) m.enclosA -= d;
+      }
+      if (e.loueJusqua) e.loueJusqua -= d;
+      majElevage(p, w);
+      dire(`Élevage : +${d >= 86400 ? `${Math.round(d / 86400)} j` : `${Math.round(d / 3600)} h`}`);
+      break;
+    }
+    case 'siege': {
+      const S = w.siege;
+      if (!S) { dire('Pas de siège dans cette zone'); break; }
+      if (S.enCours) { dire('Le siège est déjà en cours'); break; }
+      for (const q of w.players) q.siege07.dernier = null;
+      if (!S.surPlace(p)) { const q = w.map.nearestFree(S.coeur.x + 120, S.coeur.y); p.stopMove(); p.x = q.x; p.y = q.y; p.kx = p.ky = 0; }
+      S.lancer();
+      break;
+    }
+    case 'siegeFin': {
+      const S = w.siege;
+      if (!S?.enCours) { dire('Aucun siège en cours'); break; }
+      S.pierre = c.coffre === 'or' ? SIEGE.pierre : c.coffre === 'argent' ? SIEGE.seuils.argent + 5 : Math.max(1, SIEGE.seuils.argent - 15);
+      S.chrono = SIEGE.duree;
+      break;
+    }
+    case 'gobrechaun': {
+      const d = w.opts.data.monsters[GOBRECHAUN.monstre];
+      if (!d) break;
+      w.monsters.filter(m => m.gobrechaun && !m.dead).forEach(m => { m.dead = true; m.t = 0; });
+      const a = w.rng.range(0, Math.PI * 2), q = w.map.nearestFree(p.x + Math.cos(a) * 260, p.y + Math.sin(a) * 260);
+      const m = w.spawnMonster(GOBRECHAUN.monstre, q.x, q.y, defGobrechaun(d));
+      m.gobrechaun = true; m.poseTest = true;
+      dire('Le Gobrechaun est là');
+      break;
+    }
+    case 'invasion': { const r = w.vivant?.forcerInvasion(p, c.venue); dire(r ?? 'Invasion impossible ici (monde d\'Astrub, dehors)'); break; }
+    case 'invasionJauge': { const inv = w.vivant?.invasion; if (inv) inv.jauge = Math.round(inv.max * Math.max(0, Math.min(1, c.part))); else dire('Aucune invasion'); break; }
+    case 'bossMonde': { const r = w.vivant?.forcerBoss(c.cle); dire(r ?? 'Boss du monde impossible ici'); break; }
+    case 'blop': {
+      if (w.test) w.test.blop = c.n;
+      const a = w.arene, b = a?.boss;
+      if (a && a.d.couleurs && b && !b.dead && c.n != null) { a.couleur = c.n; b.seulElement = COULEURS_BLOP[c.n].el; }
+      dire(c.n == null ? 'Blop : couleurs comme d\'habitude' : `Blop : toujours ${COULEURS_BLOP[c.n].nom} (${COULEURS_BLOP[c.n].el})`);
+      break;
+    }
+    case 'dala': if (w.test) w.test.dala = c.el; dire(c.el ? `Dala forcée partout : +20 % ${c.el}` : 'Dalas comme d\'habitude'); break;
+    case 'campagne': { const Q = w.quetes; dire(Q ? Q.campagneTest(c.geste, c.id) : 'Pas de quêtes dans cette zone'); break; }
+    case 'variante': {
+      const pr = p.pairs[c.paire];
+      if (!pr) break;
+      if (!p.sortsEssai.includes(pr[c.v].id)) p.sortsEssai.push(pr[c.v].id);
+      if (p.setVariant(c.paire, c.v)) { p.learnSpells(w); dire(`${pr[c.v].name} choisi`); }
+      break;
+    }
+    case 'lot07': {
+      const wg = w.worldGrid, open = w.zone.open;
+      if (!wg || !open || !I) { dire('Lot de la 0.7 : depuis le monde d\'Astrub'); break; }
+      const ailleurs = new Set(w.recoltes.filter(r => !wg.mapByTag(r.tag)?.v07).map(r => r.item));
+      const ids = new Set(w.recoltes.filter(r => wg.mapByTag(r.tag)?.v07 && !ailleurs.has(r.item)).map(r => r.item));
+      for (const sz of Object.values(open.subareas)) if (sz.v07) for (const m of sz.monsters) for (const d of I.drops?.[m] ?? []) if (!d.cond && I.resources[d.item]) ids.add(d.item);
+      for (const id of ids) p.resources[id] = (p.resources[id] ?? 0) + c.n;
+      dire(`${ids.size} ressources de la 0.7 ×${c.n} dans le sac`);
+      break;
+    }
     case 'renvoyer': {
       const n = w.betes.filter(b => b.owner === p && !b.dead).length;
       w.betes = w.betes.filter(b => b.owner !== p);
@@ -277,6 +422,23 @@ export function appliquerTest(w: World, c: CommandeTest) {
       break;
     }
   }
+}
+
+/** Carte du milieu d'une sous-zone (dehors de préférence, assez de cases libres), comme l'onglet « Aller à ». */
+export function carteCentre(wg: NonNullable<World['worldGrid']>, sub: number): string | null {
+  const maps = wg.world.maps.filter(m => m.sub === sub && (wg.freeByMap.get(m.tag)?.length ?? 0) > 20);
+  const dehors = maps.filter(m => !m.inside), l = dehors.length ? dehors : maps;
+  if (!l.length) return null;
+  const cx = l.reduce((a, m) => a + m.x, 0) / l.length, cy = l.reduce((a, m) => a + m.y, 0) / l.length;
+  return l.reduce((a, b) => Math.hypot(b.x - cx, b.y - cy) < Math.hypot(a.x - cx, a.y - cy) ? b : a).tag;
+}
+
+/** Panneau 0.7 1B : applique les réglages à une monture (traits bornés à 0-100, niveau à 1-100). */
+function reglerMonture(m: NonNullable<ReturnType<typeof monture>>, r: RegleMonture) {
+  if (r.niveau != null) { m.niveau = Math.max(1, Math.min(MONTURE.niveauMax, Math.round(r.niveau))); m.xp = 0; }
+  for (const t of ['fougue', 'robustesse', 'flair'] as const) if (r[t] != null) m[t] = Math.max(0, Math.min(100, r[t]!));
+  if (r.temp && TEMPERAMENTS[r.temp]) m.temp = r.temp;
+  if (r.male != null) m.male = r.male;
 }
 
 /** Raretés proposées par le panneau (les Dofus viendront à part). */

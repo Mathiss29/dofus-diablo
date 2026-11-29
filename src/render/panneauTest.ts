@@ -8,7 +8,7 @@ import { avanceHorloge, avancerHorloge, heureParis } from './heure';
 import { ARCHI } from '../sim/world';
 import type { EtatJoueur } from '../sim/sauvegarde';
 import { RARITY_COLORS, RARITY_NAMES, type Rarity } from '../sim/items';
-import { REGLAGES_TEST, RARETES_TEST, type CommandeTest, type GesteQuete, type RangTest, type ReglagesTest } from '../sim/outilsTest';
+import { REGLAGES_TEST, RARETES_TEST, type CommandeTest, type GesteQuete, type RangTest, type ReglagesTest, type CleReglage } from '../sim/outilsTest';
 import type { World } from '../sim/world';
 import { iconHtml } from './icons';
 import { LOOKS } from './looks';
@@ -20,9 +20,13 @@ import { ERREURS, brancherErreurs, ecouterErreurs, viderErreurs } from './erreur
 import { decoderEtat, encoderEtat } from './codeEtat';
 import type { Heure } from './ambiance';
 import { LEGENDARY } from '../sim/items';
-import { POUVOIRS, textePouvoir } from '../sim/pouvoirs';
+import { POUVOIRS, V07_PUBLIC, textePouvoir } from '../sim/pouvoirs';
 import { POUVOIRS_CLASSE } from '../sim/pouvoirsClasse';
 import type { Element } from '../sim/defs';
+import { CAPACITES, MONTURE, RACES, TEMPERAMENTS, horloge, mure, type Famille, type Temperament } from '../sim/montures';
+import { COULEURS_BLOP } from '../sim/arene07';
+import V07DATA from '../data/v07.json';
+const V07_DALAS = V07DATA.dalas as Record<string, { nom: string; element: string }>;
 
 /** Une ligne du tableau de butin de l'outil de test (maquette « Drops » 1C, 8A+8B+8C). */
 interface LigneDev { m: string; nom: string; rang: Rang; niv: number; zone: string; item: string; objet: string; eq: boolean; off: number; reel: number; cond: string }
@@ -108,6 +112,8 @@ interface UiTest {
   onglet?: Onglet; x?: number; y?: number; w?: number; h?: number;
   calques?: { aggro: boolean; ia: boolean; perf: boolean; coords: boolean };
   favoris?: Favori[];
+  /** Panneau 0.7 10A : liste d'essai de la 0.7 (essayé ou bug, par essai). */
+  essai07?: Record<string, 'ok' | 'bug'>;
 }
 const CLE_UI = 'diablofus.test.ui', CLE_ETATS = 'diablofus.test.etats';
 const lire = <T,>(cle: string, defaut: T): T => { try { const v = JSON.parse(localStorage.getItem(cle) ?? 'null'); return v ?? defaut; } catch { return defaut; } };
@@ -123,10 +129,10 @@ const SOURCES: Record<string, string> = { attaque: 'Attaque de base', arme: 'Cou
 const sansAccent = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 type Pose = { type: string; n: number; rang: RangTest; mannequin: boolean; frappe?: number; res?: Partial<Record<Element, number>> };
-type Onglet = 'perso' | 'progression' | 'aller' | 'objets' | 'monstres' | 'combat' | 'butin' | 'placement' | 'multi' | 'debug';
+type Onglet = 'perso' | 'progression' | 'v07' | 'aller' | 'objets' | 'monstres' | 'elevage' | 'combat' | 'butin' | 'placement' | 'multi' | 'debug';
 /** Panneau test 1A, 2A, 2B : onglets en colonne ; Combat, Multi et Debug à part (l'ancien onglet Aides est dans Debug). */
-const ONGLETS: [Onglet, string][] = [['perso', 'Perso'], ['progression', 'Progression'], ['aller', 'Aller à'], ['objets', 'Objets'], ['monstres', 'Monstres'],
-  ['combat', 'Combat'], ['butin', 'Butin'], ['placement', 'Placement'], ['multi', 'Multi'], ['debug', 'Debug']];
+const ONGLETS: [Onglet, string][] = [['perso', 'Perso'], ['progression', 'Progression'], ['v07', 'La 0.7'], ['aller', 'Aller à'], ['objets', 'Objets'], ['monstres', 'Monstres'],
+  ['elevage', 'Élevage'], ['combat', 'Combat'], ['butin', 'Butin'], ['placement', 'Placement'], ['multi', 'Multi'], ['debug', 'Debug']];
 
 const CSS = `
 #ptest-barre{position:fixed;bottom:118px;left:50%;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);
@@ -208,6 +214,8 @@ const CSS = `
 #ptest .bt tr.cond td{color:#e0896a}
 #ptest .btab{height:min(46vh,480px);overflow:auto;border:1px solid #2e2c26}
 #ptest .chips{display:flex;flex-wrap:wrap;gap:4px}
+#ptest .mt07{display:grid;gap:3px;background:#1d1c18;border:1px solid #2e2c26;border-radius:3px;padding:5px 7px}
+#ptest .b.bug07{background:#5a1c16;border-color:#ff8a7a}
 #ptest .sim{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12px;background:#0004;border:1px solid #2e2c26;border-radius:3px;padding:6px 8px;max-height:30vh;overflow:auto}
 #ptest .sim b{font-variant-numeric:tabular-nums;text-align:right}
 #ptest .ano{background:#3a1a14;border:1px solid #e0605a;border-radius:3px;padding:6px 8px;color:#ffb3a8;font-size:12px}
@@ -400,7 +408,7 @@ export class PanneauTest {
       b.oncontextmenu = e => { e.preventDefault(); this.basculerFavori(f); };
     });
   }
-  private reglage(cle: keyof ReglagesTest, on: boolean) {
+  private reglage(cle: CleReglage, on: boolean) {
     this.actions.envoyer({ k: 'reglage', cle, on });
     if (this.world.test) this.world.test[cle] = on;   // affichage tout de suite ; la simulation l'applique au prochain pas
     this.dessinerBarre(); if (this.ouvert) this.dessiner();
@@ -462,7 +470,7 @@ export class PanneauTest {
       `Tenue : ${tenue}`, `Réglages de test : ${reg}`, `Dernières erreurs :`, err, `Ce qui s'est passé : `].join('\n');
   }
   private async copierRapport() {
-    const r = this.rapport(), ta = this.el.querySelector<HTMLTextAreaElement>('#pt-rapport');
+    const r = (this.essaiBug ? `Essai de la 0.7 : ${this.essaiBug}\n` : '') + this.rapport(), ta = this.el.querySelector<HTMLTextAreaElement>('#pt-rapport');
     if (ta) { ta.value = r; ta.hidden = false; ta.select(); }
     let ok = true; try { await navigator.clipboard.writeText(r); } catch { ok = false; }
     const m = this.el.querySelector('#pt-rapmsg'); if (m) m.textContent = ok ? 'Rapport copié : colle-le dans le forum des bugs sur Discord, puis décris ce qui s\'est passé.' : 'Rapport prêt dans la case : Ctrl+C pour le copier.';
@@ -518,7 +526,7 @@ export class PanneauTest {
   }
   /** La partie a changé (ordre du panneau, quête) : l'onglet Progression et la recherche se remettent à jour. */
   rafraichir() {
-    if (!this.ouvert || (this.onglet !== 'progression' && !this.recherche)) return;
+    if (!this.ouvert || (!['progression', 'elevage', 'v07'].includes(this.onglet) && !this.recherche)) return;
     if (!this.recherche) { this.dessiner(); return; }
     const c = this.el.querySelector('.corps'); if (c) c.innerHTML = this.contenu(); this.lier();
   }
@@ -657,8 +665,10 @@ export class PanneauTest {
     const sm = q<HTMLSelectElement>('#pt-simm'); if (sm) sm.onchange = () => { this.simMonstre = sm.value; };
     tous('[data-simn]', b => { this.simN = +b.dataset.simn!; this.dessiner(); });
     tous('[data-sim]', () => { this.simuler(); this.dessiner(); });
+    // Panneau 0.7
+    this.lier07(tous, q);
     // Aides et course / murs
-    this.el.querySelectorAll<HTMLInputElement>('[data-reg]').forEach(i => i.onchange = () => this.reglage(i.dataset.reg as keyof ReglagesTest, i.checked));
+    this.el.querySelectorAll<HTMLInputElement>('[data-reg]').forEach(i => i.onchange = () => this.reglage(i.dataset.reg as CleReglage, i.checked));
     if (this.onglet === 'placement') this.editeur.lier(this.el);
     this.el.querySelectorAll('select').forEach(s => s.addEventListener('keydown', e => e.stopPropagation()));
     this.maj(this.majT, true);
@@ -672,10 +682,185 @@ export class PanneauTest {
   private lierMonstres() {
     this.el.querySelectorAll<HTMLElement>('[data-mon]').forEach(b => b.onclick = () => { this.monstre = b.dataset.mon!; if (this.recherche) { this.recherche = ''; this.onglet = 'monstres'; } this.dessiner(); });
   }
-  private inter(cle: keyof ReglagesTest, nom: string, aide: string) {
+  private inter(cle: CleReglage, nom: string, aide: string) {
     const on = !!this.world.test?.[cle];
     return `<label class="inter"><span>${nom}<br><span class="note">${aide}</span></span><input type="checkbox" data-reg="${cle}" ${on ? 'checked' : ''}></label>`;
   }
+
+  // --- Panneau 0.7 (ligne « Panneau 0.7 : », 29 nov. 2026) ------------------------------------------------------------
+  /** Ces ordres dans la zone voulue (on y part d'abord si besoin). */
+  private en(zone: string, cmds: CommandeTest[]) {
+    if (zone === this.zoneId) for (const c of cmds) this.actions.envoyer(c); else this.actions.zone(zone, cmds);
+  }
+  /** 3A, 3C : rubrique des lieux de la 0.7 dans « Aller à » (monde d'Astrub). */
+  private lieux07() {
+    const w = this.world, wg = w.worldGrid, open = w.zone.open;
+    if (!wg || !open || !w.v07Ouvert || this.zoneId !== 'astrub') return '';
+    const bt = (attr: string, nom: string, d: string) => `<button type="button" ${attr} data-nom="${esc(nom)}"><span class="n">${esc(nom)}</span><span class="d">${esc(d)}</span></button>`;
+    const l: string[] = [];
+    const cotier = wg.mapByCoords(-46, 18); if (cotier) l.push(bt(`data-carte="${cotier.tag}"`, 'Village côtier', 'Zaap [-46,18]'));
+    if (wg.mapByTag('taverne_pandala_1')) l.push(bt('data-carte07="taverne_pandala_1|511"', 'Village de Pandala', 'taverne du Zaap'));
+    for (const [sub, d] of Object.entries(V07_DALAS)) if (open.subareas[sub]) l.push(bt(`data-sub="${sub}"`, d.nom, `dala · +20 % ${d.element}`));
+    if (open.siege07 && wg.mapByTag(open.siege07.tag)) l.push(bt(`data-carte="${open.siege07.tag}"`, 'Plaque du Siège des Zoths', `${open.siege07.nom} · [${open.siege07.tag.replace('_', ',')}]`));
+    if (wg.mapByTag('-55_4')) l.push(bt('data-carte="-55_4"', 'Entrée du Laboratoire caché', 'Clé du Laboratoire caché · [-55,4]'));
+    const bateaux = (open.portes ?? []).filter(p => p.voyage && wg.mapByTag(p.b[0])).map(p => bt(`data-carte07="${p.b[0]}|${p.b[1]}"`, `Arrivée : ${p.lieux?.[1] ?? p.nom}`, `${p.nom} · sans payer`));
+    return `<h4>La 0.7</h4><div class="liste">${l.join('')}</div>${bateaux.length ? `<h4>Bateaux (arrivée sur le quai)</h4><div class="liste">${bateaux.join('')}</div>` : ''}`;
+  }
+
+  // Élevage (1A-1C, 2A-2B)
+  private elevFam: Famille = 'dragodinde';
+  private elevRace = '';
+  private elevMale = true;
+  private elevNiv = 100;
+  private elevTraits = 0;
+  private elevTemp: Temperament | '' = '';
+  private elevage() {
+    const w = this.world, p = w.player, e = p.ecurie, now = horloge(w);
+    if (!p.v07) return '<p class="note">Les montures sont dans la 0.7, cachée pour ce perso (onglet La 0.7 › Voir comme un joueur public).</p>';
+    const races = Object.entries(RACES).filter(([, r]) => r.famille === this.elevFam).sort((a, b) => a[1].gen - b[1].gen || a[1].nom.localeCompare(b[1].nom));
+    if (!races.some(([k]) => k === this.elevRace)) this.elevRace = races[0]?.[0] ?? '';
+    const duree = (s: number) => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`;
+    const etat = (m: typeof e.montures[number]) => m.gestation ? `gestation, reste ${duree(m.gestation.fin - now)}` : m.expedition ? `expédition, reste ${duree(m.expedition.fin - now)}`
+      : mure(m, now) ? (m.portees >= MONTURE.sterile ? 'stérile' : 'adulte') : `petit, adulte dans ${duree(MONTURE.maturite - (now - m.nee))}`;
+    const fiche = (m: typeof e.montures[number]) => {
+      const r = RACES[m.race], dans = e.enclos.includes(m.uid) ? 'enclos du Havre-Sac' : e.enclosLoue.includes(m.uid) ? 'enclos d\'Amakna' : e.active === m.uid ? 'équipée' : 'étable';
+      return `<div class="mt07"><div class="l"><span><b>${esc(m.nom)}</b> ${m.male ? '♂' : '♀'} · niv. ${m.niveau} · gén. ${r?.gen ?? '?'}</span><span class="note">${esc(TEMPERAMENTS[m.temp]?.nom ?? m.temp)}</span></div>
+        <div class="note">${esc(etat(m))} · ${dans} · portées ${m.portees}/${MONTURE.sterile}</div>
+        <div class="note">Fougue ${m.fougue} · Robustesse ${m.robustesse} · Flair ${m.flair}</div>
+        <div class="chips"><button type="button" class="b g" data-mfin="${m.uid}">Prête</button><button type="button" class="b g" data-mregle="${m.uid}|niveau|100">Niv. 100</button><button type="button" class="b g" data-mregle="${m.uid}|traits|100">Traits 100</button><button type="button" class="b g" data-mregle="${m.uid}|traits|0">Traits 0</button><button type="button" class="b g" data-mregle="${m.uid}|male|${m.male ? 0 : 1}">${m.male ? '→ ♀' : '→ ♂'}</button></div>
+        <div class="chips">${Object.entries(CAPACITES).map(([k, c]) => `<button type="button" class="b g ${m.capa.includes(+k) ? 'on' : ''}" data-mcapa="${m.uid}|${k}" title="${esc(c.officiel)}">${esc(c.nom)}</button>`).join('')}</div></div>`;
+    };
+    return `<h4>Donner une monture</h4>
+      <div class="chips"><button type="button" class="b g ${this.elevFam === 'dragodinde' ? 'on' : ''}" data-efam="dragodinde">Dragodinde</button><button type="button" class="b g ${this.elevFam === 'muldo' ? 'on' : ''}" data-efam="muldo">Muldo</button>
+        <button type="button" class="b g ${this.elevMale ? 'on' : ''}" data-emale="1">♂</button><button type="button" class="b g ${!this.elevMale ? 'on' : ''}" data-emale="0">♀</button></div>
+      <div class="l"><select id="pt-erace">${races.map(([k, r]) => `<option value="${k}" ${k === this.elevRace ? 'selected' : ''}>Gén. ${r.gen} · ${esc(r.nom)}</option>`).join('')}</select></div>
+      <div class="l"><span>Niveau</span><input type="number" id="pt-eniv" min="1" max="100" value="${this.elevNiv}"><span>Traits</span><input type="number" id="pt-etr" min="0" max="100" value="${this.elevTraits}"></div>
+      <div class="l"><span>Tempérament</span><select id="pt-etemp"><option value="">au hasard</option>${Object.entries(TEMPERAMENTS).map(([k, t]) => `<option value="${k}" ${k === this.elevTemp ? 'selected' : ''}>${esc(t.nom)}</option>`).join('')}</select></div>
+      <button type="button" class="b" data-edonner>Donner (adulte, prête à s'accoupler)</button>
+      <h4>Temps de l'élevage</h4>
+      <div class="chips"><button type="button" class="b" data-efinir>Tout finir maintenant</button><button type="button" class="b g" data-eav="3600">+1 h</button><button type="button" class="b g" data-eav="86400">+1 jour</button><button type="button" class="b g" data-eav="604800">+1 semaine</button></div>
+      <p class="note">Maturité, gestation et expéditions finies d'un clic. « +1 h » fait passer le temps de l'enclos (voisins, arène de dressage, location d'Amakna).</p>
+      <h4>Écurie (${e.montures.length}/${MONTURE.etable})</h4>
+      ${e.montures.length ? e.montures.map(fiche).join('') : '<p class="note">Aucune monture pour l\'instant.</p>'}
+      <p class="note">Accouplements, enclos et expéditions : fenêtre d'élevage (touche 8).</p>`;
+  }
+
+  // La 0.7 (4A-4D, 5A-5B, 6A-6C, 7A, 8A, 9A-9B, 10A)
+  private v07() {
+    const w = this.world, p = w.player, Q = w.quetes, test = w.test;
+    const pub = !!test?.public07;
+    const vue = V07_PUBLIC ? '<p class="note">La 0.7 est déjà publique : un joueur la voit comme ici.</p>'
+      : `<div class="chips"><button type="button" class="b g ${!pub ? 'on' : ''}" data-pub="0">Voir la 0.7</button><button type="button" class="b g ${pub ? 'on' : ''}" data-pub="1">Voir comme un joueur public</button></div>
+        <p class="note">${pub ? 'La 0.7 est cachée pour le perso de test (cartes, PNJ, donjons, boutique, montures, campagne). ' : ''}Le changement repart du Bastion.</p>`;
+    const etats = this.ui.essai07 ?? {};
+    const essais = this.essais07().map(x => { const st = etats[x.id]; return `<div class="l"><button type="button" class="b g" style="flex:1;text-align:left" data-essai="${x.id}">${esc(x.nom)} ▶</button><button type="button" class="b g ${st === 'ok' ? 'on' : ''}" data-essok="${x.id}" title="Essayé">✓</button><button type="button" class="b g ${st === 'bug' ? 'on bug07' : ''}" data-essbug="${x.id}" title="Bug noté">bug</button></div>`; }).join('');
+    const faits = this.essais07().filter(x => etats[x.id] === 'ok').length, bugs = this.essais07().filter(x => etats[x.id] === 'bug').length;
+    const S = w.siege, inv = w.vivant?.invasion;
+    const bossL = Object.entries(BOSS_MONDE).sort((a, b) => Number(!!b[1].v07) - Number(!!a[1].v07) || a[1].niveau - b[1].niveau)
+      .map(([k, d]) => `<button type="button" data-bmonde="${k}"><span class="n">${esc(d.nom)}</span><span class="d">${d.v07 ? '0.7 · ' : ''}niv. ${d.niveau}</span></button>`).join('');
+    const actes = Q?.actes ?? [];
+    const camp = actes.map(a => `<h4>${esc(a.nom)} · ${esc(a.region)}${a.v07 ? ' (0.7)' : ''}</h4><div class="liste">${a.chapitres.map(id => { const st = Q!.etatChapitre(id); return `<button type="button" data-camp="${id}" class="${st === 'cours' ? 'on' : ''}"><span class="n">${esc(QUETES.quetes[id]?.nom ?? id)}</span><span class="d">${st === 'fini' ? 'fini' : st === 'cours' ? 'en cours' : ''}</span></button>`; }).join('')}</div>`).join('');
+    const paires = p.pairs.map((pr, i) => ({ pr, i, k: pr.map(s => p.keyOf(s.id)) })).filter(x => x.pr.some(s => { const k = Object.keys(p.cls.spells).find(c => p.cls.spells[c].dofusId === s.id); return k && p.cls.spells[k].v07; }));
+    const sorts = paires.map(({ pr, i }) => `<div class="chips">${pr.map((s, v) => `<button type="button" class="b g ${(p.variants[i] ?? 0) === v ? 'on' : ''}" data-var="${i}|${v}">${esc(s.name)} <span class="note">niv. ${p.requiredLevel(s)}</span></button>`).join('')}</div>`).join('');
+    const blop = test?.blop, dala = test?.dala;
+    return `<h4>Vue publique</h4>${vue}
+      <h4>Liste d'essai · ${faits} essayés · ${bugs} bug${bugs > 1 ? 's' : ''}</h4>
+      <div style="display:grid;gap:3px">${essais}</div>
+      <p class="note">▶ emmène et prépare tout ; ✓ = essayé, bug = à revoir (le rapport de l'onglet Debug se copie avec).</p>
+      <h4>Siège des Zoths</h4>
+      <div class="chips"><button type="button" class="b" data-siege>${S?.enCours ? `En cours : ${Math.ceil(S.reste)} s` : 'Lancer maintenant'}</button>${S?.enCours ? ['or', 'argent', 'bronze'].map(c => `<button type="button" class="b g" data-siegefin="${c}">Finir : coffre ${c}</button>`).join('') : ''}</div>
+      <h4>Gobrechaun et invasion</h4>
+      <div class="chips"><button type="button" class="b g" data-gobre>Gobrechaun ici</button><button type="button" class="b g" data-inv="otomai">Invasion d'Otomaï ici</button><button type="button" class="b g" data-inv="">Invasion ici</button>${inv ? `<button type="button" class="b g" data-invj="0.9">Jauge à 90 %</button><button type="button" class="b g" data-invj="1">Jauge pleine</button>` : ''}</div>
+      ${inv ? `<p class="note">Invasion : ${esc(inv.nom)} · ${Math.min(inv.jauge, inv.max)} / ${inv.max}</p>` : ''}
+      <h4>Boss du monde (tout de suite)</h4><div class="liste" style="max-height:160px;overflow:auto">${bossL}</div>
+      <h4>Blop Multicolore Royal</h4>
+      <div class="chips"><button type="button" class="b g ${blop == null ? 'on' : ''}" data-blop="">Comme d'habitude</button>${COULEURS_BLOP.map((c, i) => `<button type="button" class="b g ${blop === i ? 'on' : ''}" data-blop="${i}" style="color:${c.couleur}">${c.nom} (${c.el})</button>`).join('')}</div>
+      <h4>Dala forcée partout</h4>
+      <div class="chips"><button type="button" class="b g ${!dala ? 'on' : ''}" data-dala="">Aucune</button>${(['eau', 'terre', 'air', 'feu'] as Element[]).map(el => `<button type="button" class="b g ${dala === el ? 'on' : ''}" data-dala="${el}">+20 % ${el}</button>`).join('')}</div>
+      <h4>Campagne</h4>
+      ${actes.length ? `<div class="chips"><button type="button" class="b g" data-campfin>Finir le chapitre en cours</button><button type="button" class="b g" data-campzero>Remettre à zéro</button></div>${camp}
+        <p class="note">Un chapitre : ceux d'avant sont finis (sans récompense), ceux d'après remis à zéro. Puis « Y aller » dans Progression › Quêtes.</p>` : '<p class="note">Pas de campagne pour ce perso dans cette zone.</p>'}
+      <h4>Sorts 91 à 120 · ${esc(p.cls.name)}</h4>
+      ${sorts || '<p class="note">Aucune variante 0.7 pour cette classe.</p>'}
+      <p class="note">Le choix vaut même sous le niveau requis (perso de test seulement).</p>
+      <h4>Récoltes et métiers</h4>
+      ${this.inter('repousse', 'Repousse immédiate', 'Une ressource récoltée repousse en 1 s.')}
+      <button type="button" class="b g" data-lot07>Ressources de la 0.7 ×20</button>`;
+  }
+  /** 10A : chaque nouveauté de la 0.7, avec ce qui y emmène. */
+  private essais07(): { id: string; nom: string; faire: () => void }[] {
+    const A = 'astrub', open = GAME_DATA.zones.astrub?.open, sg = open?.siege07, dj = [...(open?.donjonsV07 ?? [])];
+    const donjon = (nom: string) => dj.find(d => d.nom.includes(nom));
+    const boss = (d: ReturnType<typeof donjon>, n?: number) => () => { if (d?.arene) this.en(A, [{ k: 'aller', tag: d.arene.tag, nom: d.nom, vague: n ?? (d.vagues?.length ?? 0) + 1 }]); };
+    const ong = (o: Onglet) => () => { this.onglet = o; this.dessiner(); };
+    const bv07 = Object.entries(BOSS_MONDE).find(([, d]) => d.v07);
+    const acte = this.world.quetes?.actes.find(a => a.v07);
+    const l: { id: string; nom: string; faire: () => void }[] = [
+      { id: 'otomai', nom: 'Bateau vers Otomaï (Sufokia)', faire: () => this.en(A, [{ k: 'aller', tag: '15_28', nom: 'Bateau pour Otomaï', case: 453 }]) },
+      { id: 'pandala', nom: 'Bateau vers Pandala (Madrestam)', faire: () => this.en(A, [{ k: 'aller', tag: '10_-5', nom: 'Bateau pour Pandala', case: 342 }]) },
+      ...(sg ? [{ id: 'siege', nom: 'Siège des Zoths', faire: () => this.en(A, [{ k: 'aller', tag: sg.tag, nom: sg.nom }, { k: 'siege' }]) }] : []),
+      { id: 'gobrechaun', nom: 'Gobrechaun (Plaines herbeuses)', faire: () => this.en(A, [{ k: 'aller', tag: '', sub: 454, nom: 'Plaines herbeuses' }, { k: 'gobrechaun' }]) },
+      { id: 'invasion', nom: 'Invasion d\'Otomaï', faire: () => this.en(A, [{ k: 'aller', tag: '', sub: 454, nom: 'Plaines herbeuses' }, { k: 'invasion', venue: 'otomai' }]) },
+      ...(bv07 ? [{ id: 'bossmonde', nom: `Boss du monde : ${bv07[1].nom}`, faire: () => this.en(A, [{ k: 'aller', tag: bv07[1].carte, nom: bv07[1].nom }, { k: 'bossMonde', cle: bv07[0] }]) }] : []),
+      ...dj.map(d => ({ id: `dj-${d.arene?.tag}`, nom: d.etages?.length ? `${d.nom}, dernier étage` : `${d.nom}, boss`, faire: boss(d) })),
+      { id: 'dalas', nom: 'Dalas de Pandala (Akwadala)', faire: () => this.en(A, [{ k: 'aller', tag: '', sub: 941, nom: 'Akwadala' }]) },
+      { id: 'monture', nom: 'Montures et élevage', faire: ong('elevage') },
+      { id: 'eleveur', nom: 'Éleveur de dragodindes (Astrub)', faire: () => { const d = QUETES.pnj.eleveur; if (d) this.allerLieu({ zone: d.zone ?? A, tag: d.carte, case: d.case, nom: d.nom, d: '', groupe: 'pnj' }); } },
+      { id: 'bandits', nom: 'Bandits du Cirque de Cania', faire: () => this.en(A, [{ k: 'aller', tag: '', sub: 523, nom: 'Cirque de Cania' }]) },
+      ...(acte ? [{ id: 'campagne', nom: `Campagne : ${acte.nom}`, faire: () => this.en(A, [{ k: 'campagne', geste: 'aller', id: acte.chapitres[0] }]) }] : []),
+      { id: 'sorts', nom: 'Sorts 91 à 120 (cette classe)', faire: () => this.actions.envoyer({ k: 'niveau', n: 120, auto: true }) },
+      { id: 'recoltes', nom: 'Nouvelles récoltes et recettes', faire: () => this.en(A, [{ k: 'lot07', n: 20 }]) },
+      ...['sram', 'ouginak'].filter(c => GAME_DATA.classes[c]).map(c => ({ id: c, nom: `Classe ${GAME_DATA.classes[c].name}`, faire: () => this.actions.classe(c) })),
+    ];
+    return l;
+  }
+  private lier07(tous: (s: string, f: (b: HTMLElement) => void) => void, q: <T extends HTMLElement>(s: string) => T | null) {
+    const env = (c: CommandeTest) => this.actions.envoyer(c);
+    tous('[data-carte07]', b => { const [tag, c] = b.dataset.carte07!.split('|'); env({ k: 'aller', tag, nom: b.dataset.nom ?? '', case: +c }); });
+    tous('[data-sub]', b => env({ k: 'aller', tag: '', sub: +b.dataset.sub!, nom: b.dataset.nom ?? '' }));
+    // Élevage
+    tous('[data-efam]', b => { this.elevFam = b.dataset.efam as Famille; this.dessiner(); });
+    tous('[data-emale]', b => { this.elevMale = b.dataset.emale === '1'; this.dessiner(); });
+    const er = q<HTMLSelectElement>('#pt-erace'); if (er) er.onchange = () => { this.elevRace = er.value; };
+    const en = q<HTMLInputElement>('#pt-eniv'); if (en) en.oninput = () => { this.elevNiv = Math.max(1, Math.min(100, Math.round(+en.value || 1))); };
+    const et = q<HTMLInputElement>('#pt-etr'); if (et) et.oninput = () => { this.elevTraits = Math.max(0, Math.min(100, Math.round(+et.value || 0))); };
+    const ep = q<HTMLSelectElement>('#pt-etemp'); if (ep) ep.onchange = () => { this.elevTemp = ep.value as Temperament | ''; };
+    tous('[data-edonner]', () => env({ k: 'monture', race: this.elevRace, regle: { niveau: this.elevNiv, fougue: this.elevTraits, robustesse: this.elevTraits, flair: this.elevTraits, male: this.elevMale, ...(this.elevTemp ? { temp: this.elevTemp } : {}) } }));
+    tous('[data-efinir]', () => env({ k: 'elevageFinir' }));
+    tous('[data-eav]', b => env({ k: 'elevageAvancer', s: +b.dataset.eav! }));
+    tous('[data-mfin]', b => env({ k: 'elevageFinir', uid: +b.dataset.mfin! }));
+    tous('[data-mregle]', b => {
+      const [u, c, v] = b.dataset.mregle!.split('|'), uid = +u, n = +v;
+      env({ k: 'regleMonture', uid, regle: c === 'niveau' ? { niveau: n } : c === 'male' ? { male: n === 1 } : { fougue: n, robustesse: n, flair: n } });
+    });
+    tous('[data-mcapa]', b => { const [u, c] = b.dataset.mcapa!.split('|'), m = this.world.player.ecurie.montures.find(x => x.uid === +u); if (m) env({ k: 'capaMonture', uid: +u, capa: +c, on: !m.capa.includes(+c) }); });
+    // La 0.7
+    tous('[data-pub]', b => {
+      const on = b.dataset.pub === '1';
+      if (!!this.world.test?.public07 === on) return;
+      this.reglage('public07', on);
+      this.actions.zone('bastion');
+    });
+    const etats = () => (this.ui.essai07 ??= {});
+    tous('[data-essai]', b => this.essais07().find(x => x.id === b.dataset.essai)?.faire());
+    tous('[data-essok]', b => { const e = etats(), id = b.dataset.essok!; if (e[id] === 'ok') delete e[id]; else e[id] = 'ok'; this.sauverUi(); this.dessiner(); });
+    tous('[data-essbug]', b => { const e = etats(), id = b.dataset.essbug!; if (e[id] === 'bug') delete e[id]; else { e[id] = 'bug'; this.essaiBug = this.essais07().find(x => x.id === id)?.nom ?? ''; } this.sauverUi(); this.dessiner(); });
+    tous('[data-siege]', () => this.en('astrub', [{ k: 'siege' }]));
+    tous('[data-siegefin]', b => env({ k: 'siegeFin', coffre: b.dataset.siegefin as 'or' | 'argent' | 'bronze' }));
+    tous('[data-gobre]', () => env({ k: 'gobrechaun' }));
+    tous('[data-inv]', b => env({ k: 'invasion', ...(b.dataset.inv ? { venue: b.dataset.inv as 'otomai' } : {}) }));
+    tous('[data-invj]', b => env({ k: 'invasionJauge', part: +b.dataset.invj! }));
+    tous('[data-bmonde]', b => { const d = BOSS_MONDE[b.dataset.bmonde!]; if (d) this.en('astrub', [{ k: 'aller', tag: d.carte, nom: d.nom }, { k: 'bossMonde', cle: b.dataset.bmonde! }]); });
+    tous('[data-blop]', b => { const n = b.dataset.blop === '' ? null : +b.dataset.blop!; if (this.world.test) this.world.test.blop = n; env({ k: 'blop', n }); });
+    tous('[data-dala]', b => { const el = (b.dataset.dala || null) as Element | null; if (this.world.test) this.world.test.dala = el; env({ k: 'dala', el }); });
+    tous('[data-camp]', b => env({ k: 'campagne', geste: 'aller', id: b.dataset.camp! }));
+    tous('[data-campfin]', () => env({ k: 'campagne', geste: 'finir' }));
+    tous('[data-campzero]', () => env({ k: 'campagne', geste: 'zero' }));
+    tous('[data-var]', b => { const [i, v] = b.dataset.var!.split('|'); env({ k: 'variante', paire: +i, v: +v as 0 | 1 }); });
+    tous('[data-lot07]', () => this.en('astrub', [{ k: 'lot07', n: 20 }]));
+  }
+  /** 10A : dernier essai marqué « bug » (en tête du rapport copié). */
+  private essaiBug = '';
 
   private perso() {
     const p = this.world.player;
@@ -714,7 +899,7 @@ export class PanneauTest {
         if (!t || !wg.mapByTag(t)) return '';
         const n = d.vagues?.length ?? 0;
         const etapes = cl ? [...cl.salles.map((s, i) => puce(`data-carte="${s}"`, `${d.nom}, salle ${i + 1}`, `Salle ${i + 1}`)), d.arene && wg.mapByTag(d.arene.tag) ? puce(`data-carte="${d.arene.tag}"`, d.nom, 'Cour du boss') : ''].join('')
-          : d.arene && n ? [...Array.from({ length: n }, (_, i) => puce(`data-vague="${d.arene!.tag}|${i + 1}"`, d.nom, `Vague ${i + 1}`)), puce(`data-vague="${d.arene.tag}|${n + 1}"`, d.nom, 'Boss')].join('') : '';
+          : d.arene && n ? [...Array.from({ length: n }, (_, i) => puce(`data-vague="${d.arene!.tag}|${i + 1}"`, d.nom, `${d.etages?.length ? 'Étage' : 'Vague'} ${i + 1}`)), puce(`data-vague="${d.arene.tag}|${n + 1}"`, d.nom, 'Boss')].join('') : '';
         return `${bouton(t, d.nom, cl ? 'donjon en couloirs' : 'donjon')}${etapes ? `<div class="chips" style="margin:0 0 4px 22px">${etapes}</div>` : ''}`;
       }).join('');
       const noms = new Set((open.donjons ?? []).map(d => d.nom));
@@ -727,7 +912,7 @@ export class PanneauTest {
         const m = l.reduce((a, b) => Math.hypot(b.x - cx, b.y - cy) < Math.hypot(a.x - cx, a.y - cy) ? b : a);
         return bouton(m.tag, s.name, `niv. ${s.level} · [${m.x},${m.y}]`);
       }).join('');
-      ici = `<h4>${esc(w.zone.name)} : Zaaps</h4><div class="liste">${zaaps}</div>
+      ici = `${this.lieux07()}<h4>${esc(w.zone.name)} : Zaaps</h4><div class="liste">${zaaps}</div>
         <h4>Sous-zones</h4><div class="liste">${sous}</div>
         ${donjons ? `<h4>Donjons (sans clé)</h4><div class="liste">${donjons}</div>` : ''}`;
     }
