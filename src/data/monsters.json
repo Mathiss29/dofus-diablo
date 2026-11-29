@@ -67965,5 +67965,6748 @@
   "archiDe": "tsume_bozu",
   "archiEchelle": 1.0,
   "ame": "33914"
+ },
+ "souris_verte": {
+  "dofusId": 294,
+  "name": "Souris Verte",
+  "hp": 1625,
+  "speed": 95,
+  "radius": 16,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "souris_verte",
+  "color": "#d8d0b8",
+  "xp": 97,
+  "spells": [
+   {
+    "id": 6951,
+    "name": "Chanson d'Eau et d'Huile",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 3,
+    "anim": 2,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 6952,
+    "name": "Regard Fondant",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "V1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     },
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     }
+    ],
+    "gfx": 745
+   },
+   {
+    "id": 6953,
+    "name": "Postillon Brûlant",
+    "pa": 3,
+    "po": [
+     2,
+     6
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 17,
+      "max": 20,
+      "steal": false
+     }
+    ],
+    "missile": 129,
+    "gfx": 135
+   }
+  ],
+  "level": 54,
+  "res": {
+   "terre": 15,
+   "feu": 7,
+   "eau": 7,
+   "air": 30,
+   "neutre": 20
+  },
+  "caracs": {
+   "force": 216,
+   "intelligence": 216,
+   "chance": 216,
+   "agilite": 216,
+   "sagesse": 156,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "sanglier_agressif": {
+  "dofusId": 366,
+  "name": "Sanglier agressif",
+  "hp": 4000,
+  "speed": 95,
+  "radius": 26,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "sanglier_agressif",
+  "color": "#d8d0b8",
+  "xp": 87,
+  "spells": [
+   {
+    "id": 5751,
+    "name": "Embrochement Véloce",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 6,
+      "max": 10,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 5
+     }
+    ]
+   },
+   {
+    "id": 5752,
+    "name": "Tête de Lard",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 4,
+    "anim": 2,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "desenvoute",
+      "n": 4
+     }
+    ]
+   },
+   {
+    "id": 5753,
+    "name": "Grommellement",
+    "pa": 3,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "desenvoute",
+      "n": 1
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 11,
+      "max": 20,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 40,
+  "res": {
+   "terre": 0,
+   "feu": 0,
+   "eau": 0,
+   "air": 0,
+   "neutre": 0
+  },
+  "caracs": {
+   "force": 200,
+   "intelligence": 200,
+   "chance": 200,
+   "agilite": 200,
+   "sagesse": 200,
+   "esquivePA": 30,
+   "esquivePM": 30,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "bourdard": {
+  "dofusId": 4547,
+  "name": "Bourdard",
+  "hp": 1350,
+  "speed": 95,
+  "radius": 20,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "bourdard",
+  "color": "#d8d0b8",
+  "xp": 95,
+  "spells": [
+   {
+    "id": 6950,
+    "name": "Essaimage",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 4,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [],
+    "gfx": 20001
+   },
+   {
+    "id": 6955,
+    "name": "Bizz",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dommages",
+      "n": 30,
+      "pct": true,
+      "dur": 2
+     },
+     {
+      "k": "pm",
+      "n": 1,
+      "dur": 2
+     }
+    ],
+    "gfx": 119
+   },
+   {
+    "id": 6956,
+    "name": "Buzz",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "G1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 16,
+      "max": 20,
+      "steal": true
+     }
+    ]
+   }
+  ],
+  "level": 51,
+  "res": {
+   "terre": -18,
+   "feu": 20,
+   "eau": -5,
+   "air": 5,
+   "neutre": 7
+  },
+  "caracs": {
+   "force": 120,
+   "intelligence": 120,
+   "chance": 120,
+   "agilite": 120,
+   "sagesse": 120,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "larve_champetre": {
+  "dofusId": 4548,
+  "name": "Larve Champêtre",
+  "hp": 1725,
+  "speed": 95,
+  "radius": 16,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "larve_champetre",
+  "color": "#d8d0b8",
+  "xp": 98,
+  "spells": [
+   {
+    "id": 6949,
+    "name": "Larvaportation",
+    "pa": 5,
+    "po": [
+     1,
+     4
+    ],
+    "relance": 2,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 21,
+      "max": 25,
+      "steal": false
+     }
+    ],
+    "gfx": 3385
+   },
+   {
+    "id": 6954,
+    "name": "Toussotement Larvesque",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "L1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 13,
+      "max": 17,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 7116,
+    "name": "Larvement Champêtre",
+    "pa": 3,
+    "po": [
+     1,
+     5
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pa",
+      "n": -1,
+      "dur": 1
+     },
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 11,
+      "max": 15,
+      "steal": false
+     }
+    ],
+    "gfx": 745
+   }
+  ],
+  "level": 56,
+  "res": {
+   "terre": 1,
+   "feu": 18,
+   "eau": 8,
+   "air": -15,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 224,
+   "intelligence": 224,
+   "chance": 224,
+   "agilite": 224,
+   "sagesse": 168,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "marzwel_le_gobelin": {
+  "dofusId": 554,
+  "name": "Marzwel le Gobelin",
+  "hp": 10250,
+  "speed": 95,
+  "radius": 26,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "marzwel_le_gobelin",
+  "color": "#d8d0b8",
+  "xp": 100,
+  "spells": [
+   {
+    "id": 4152,
+    "name": "Javeline creuse",
+    "pa": 4,
+    "po": [
+     1,
+     13
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 31,
+      "max": 40,
+      "steal": false
+     },
+     {
+      "k": "puissance",
+      "n": -300,
+      "dur": 1
+     }
+    ],
+    "gfx": 114
+   },
+   {
+    "id": 4153,
+    "name": "À pied d'œuvre",
+    "pa": 3,
+    "po": [
+     1,
+     3
+    ],
+    "relance": 0,
+    "anim": 404,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 41,
+      "max": 45,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 2
+     },
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     }
+    ],
+    "gfx": 137
+   },
+   {
+    "id": 4154,
+    "name": "Fuite anticipée",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 4,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   }
+  ],
+  "level": 60,
+  "res": {
+   "terre": 0,
+   "feu": 0,
+   "eau": 20,
+   "air": 0,
+   "neutre": 0
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 10,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "robot_pousse_pousse": {
+  "dofusId": 4557,
+  "name": "Robot Pousse-Pousse",
+  "hp": 1525,
+  "speed": 95,
+  "radius": 22,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "robot_pousse_pousse",
+  "color": "#d8d0b8",
+  "xp": 96,
+  "spells": [
+   {
+    "id": 6985,
+    "name": "Chaux Devant",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 2,
+    "anim": 1,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 36,
+      "max": 45,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 7035,
+    "name": "Pousse-moi",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "repousse",
+      "n": 3
+     },
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     }
+    ]
+   },
+   {
+    "id": 7036,
+    "name": "Pousse-mi",
+    "pa": 4,
+    "po": [
+     1,
+     4
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "attire",
+      "n": 2
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 52,
+  "res": {
+   "terre": 20,
+   "feu": 30,
+   "eau": -10,
+   "air": -20,
+   "neutre": 20
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "robot_fleau": {
+  "dofusId": 4558,
+  "name": "Robot Fléau",
+  "hp": 1575,
+  "speed": 95,
+  "radius": 29,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "robot_fleau",
+  "color": "#d8d0b8",
+  "xp": 96,
+  "spells": [
+   {
+    "id": 7038,
+    "name": "Baril Tournoiement",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "G1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "id": 7039,
+    "name": "Micro-onde",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "O3",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "attire",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": 7040,
+    "name": "Macro-onde",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "L10",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pa",
+      "n": -1,
+      "dur": 2
+     },
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 2
+     }
+    ]
+   }
+  ],
+  "level": 53,
+  "res": {
+   "terre": 30,
+   "feu": -20,
+   "eau": 30,
+   "air": 10,
+   "neutre": 20
+  },
+  "caracs": {
+   "force": 133,
+   "intelligence": 133,
+   "chance": 133,
+   "agilite": 133,
+   "sagesse": 133,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "malle_outillee": {
+  "dofusId": 4559,
+  "name": "Malle Outillée",
+  "hp": 1425,
+  "speed": 95,
+  "radius": 31,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "malle_outillee",
+  "color": "#d8d0b8",
+  "xp": 98,
+  "spells": [
+   {
+    "id": 7044,
+    "name": "Assemblage Légal",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "invoque",
+      "monster": "robot_pousse_pousse"
+     },
+     {
+      "k": "invoque",
+      "monster": "robot_fleau"
+     },
+     {
+      "k": "invoque",
+      "monster": "malle_outillee"
+     },
+     {
+      "k": "invoque",
+      "monster": "robionicle"
+     }
+    ]
+   },
+   {
+    "id": 7045,
+    "name": "Jet de Brique",
+    "pa": 3,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 7046,
+    "name": "Construction",
+    "pa": 1,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 7047,
+    "name": "Désassemblage",
+    "pa": 10,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 150,
+      "max": 150,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 57,
+  "res": {
+   "terre": 10,
+   "feu": 10,
+   "eau": 10,
+   "air": 10,
+   "neutre": 40
+  },
+  "caracs": {
+   "force": 133,
+   "intelligence": 133,
+   "chance": 133,
+   "agilite": 133,
+   "sagesse": 133,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "robionicle": {
+  "dofusId": 4560,
+  "name": "Robionicle",
+  "hp": 1850,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "robionicle",
+  "color": "#d8d0b8",
+  "xp": 97,
+  "spells": [
+   {
+    "id": 7050,
+    "name": "Blast",
+    "pa": 4,
+    "po": [
+     1,
+     4
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "L4",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     }
+    ],
+    "gfx": 1543
+   },
+   {
+    "id": 7051,
+    "name": "Turbine",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "a1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "desenvoute",
+      "n": 1
+     },
+     {
+      "k": "pm",
+      "n": 1,
+      "dur": 2
+     }
+    ]
+   },
+   {
+    "id": 7053,
+    "name": "Tornade",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "G1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 2
+     },
+     {
+      "k": "dommages",
+      "n": 50,
+      "pct": true,
+      "dur": 1
+     }
+    ]
+   }
+  ],
+  "level": 55,
+  "res": {
+   "terre": -20,
+   "feu": 10,
+   "eau": 30,
+   "air": -10,
+   "neutre": 40
+  },
+  "caracs": {
+   "force": 133,
+   "intelligence": 133,
+   "chance": 133,
+   "agilite": 133,
+   "sagesse": 0,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "biblop_indigo": {
+  "dofusId": 277,
+  "name": "Biblop Indigo",
+  "hp": 525,
+  "speed": 95,
+  "radius": 16,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "biblop_indigo",
+  "color": "#d8d0b8",
+  "xp": 69,
+  "spells": [
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 474,
+    "name": "Biblopiment",
+    "pa": 1,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ],
+    "gfx": 20707
+   }
+  ],
+  "level": 24,
+  "res": {
+   "terre": 15,
+   "feu": -62,
+   "eau": 50,
+   "air": 15,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 70,
+   "intelligence": 70,
+   "chance": 70,
+   "agilite": 70,
+   "sagesse": 0,
+   "esquivePA": 1,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "biblop_coco": {
+  "dofusId": 278,
+  "name": "Biblop Coco",
+  "hp": 525,
+  "speed": 95,
+  "radius": 16,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "biblop_coco",
+  "color": "#d8d0b8",
+  "xp": 69,
+  "spells": [
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 474,
+    "name": "Biblopiment",
+    "pa": 1,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ],
+    "gfx": 20707
+   }
+  ],
+  "level": 24,
+  "res": {
+   "terre": -62,
+   "feu": 15,
+   "eau": 15,
+   "air": 50,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 70,
+   "intelligence": 70,
+   "chance": 70,
+   "agilite": 70,
+   "sagesse": 0,
+   "esquivePA": 1,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "biblop_griotte": {
+  "dofusId": 279,
+  "name": "Biblop Griotte",
+  "hp": 525,
+  "speed": 95,
+  "radius": 16,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "biblop_griotte",
+  "color": "#d8d0b8",
+  "xp": 69,
+  "spells": [
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 474,
+    "name": "Biblopiment",
+    "pa": 1,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ],
+    "gfx": 20707
+   }
+  ],
+  "level": 24,
+  "res": {
+   "terre": 15,
+   "feu": 50,
+   "eau": -62,
+   "air": 15,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 70,
+   "intelligence": 70,
+   "chance": 70,
+   "agilite": 70,
+   "sagesse": 0,
+   "esquivePA": 1,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "biblop_reinette": {
+  "dofusId": 280,
+  "name": "Biblop Reinette",
+  "hp": 525,
+  "speed": 95,
+  "radius": 16,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "biblop_reinette",
+  "color": "#d8d0b8",
+  "xp": 69,
+  "spells": [
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 474,
+    "name": "Biblopiment",
+    "pa": 1,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ],
+    "gfx": 20707
+   }
+  ],
+  "level": 24,
+  "res": {
+   "terre": 50,
+   "feu": 15,
+   "eau": 15,
+   "air": -62,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 70,
+   "intelligence": 70,
+   "chance": 70,
+   "agilite": 70,
+   "sagesse": 0,
+   "esquivePA": 1,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "abraknyde": {
+  "dofusId": 47,
+  "name": "Abraknyde",
+  "hp": 1100,
+  "speed": 95,
+  "radius": 33,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "abraknyde",
+  "color": "#d8d0b8",
+  "xp": 85,
+  "spells": [
+   {
+    "id": 482,
+    "name": "Abraknassion",
+    "pa": 3,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 9,
+      "max": 13,
+      "steal": false
+     }
+    ],
+    "gfx": 3148
+   },
+   {
+    "id": 585,
+    "name": "Sève Paralysante",
+    "pa": 1,
+    "po": [
+     1,
+     7
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 5525,
+    "name": "Écrasement Abraknydien",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pa",
+      "n": -2,
+      "dur": 1
+     },
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 13,
+      "max": 18,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 5526,
+    "name": "Reconstitution Abraknydienne",
+    "pa": 5,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 5,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "soin",
+      "min": 121,
+      "max": 170
+     }
+    ],
+    "gfx": 20106
+   },
+   {
+    "id": 5536,
+    "name": "Invocation Abraknydienne",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 5,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 38,
+  "res": {
+   "terre": 5,
+   "feu": -20,
+   "eau": 5,
+   "air": -20,
+   "neutre": 4
+  },
+  "caracs": {
+   "force": 150,
+   "intelligence": 150,
+   "chance": 150,
+   "agilite": 150,
+   "sagesse": 355,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "tronknyde": {
+  "dofusId": 256,
+  "name": "Tronknyde",
+  "hp": 875,
+  "speed": 95,
+  "radius": 23,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "tronknyde",
+  "color": "#d8d0b8",
+  "xp": 80,
+  "spells": [
+   {
+    "id": 3372,
+    "name": "Glyphe Sylvestre",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 2,
+    "anim": 1,
+    "zone": "Q1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 5531,
+    "name": "Tronc Commun",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 4,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "subis",
+      "n": 140,
+      "dur": 0
+     }
+    ]
+   }
+  ],
+  "level": 33,
+  "res": {
+   "terre": 28,
+   "feu": -17,
+   "eau": 38,
+   "air": 38,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 50,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "abrakne": {
+  "dofusId": 650,
+  "name": "Abrakne",
+  "hp": 1200,
+  "speed": 95,
+  "radius": 27,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "abrakne",
+  "color": "#d8d0b8",
+  "xp": 89,
+  "spells": [
+   {
+    "id": 583,
+    "name": "Invocation de Champa",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 5,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "invoque",
+      "monster": "champa_rouge"
+     },
+     {
+      "k": "invoque",
+      "monster": "champa_vert"
+     },
+     {
+      "k": "invoque",
+      "monster": "champa_bleu"
+     },
+     {
+      "k": "invoque",
+      "monster": "champa_marron"
+     }
+    ]
+   },
+   {
+    "id": 584,
+    "name": "Motivation Sylvestre",
+    "pa": 1,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "C4",
+    "allies": true,
+    "effects": []
+   },
+   {
+    "id": 3371,
+    "name": "Bond affaiblissant",
+    "pa": 3,
+    "po": [
+     1,
+     4
+    ],
+    "relance": 3,
+    "anim": 3,
+    "zone": "P1",
+    "allies": true,
+    "effects": [],
+    "gfx": 20801
+   },
+   {
+    "id": 5636,
+    "name": "Abraknettoyage",
+    "pa": 3,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 27,
+      "max": 33,
+      "steal": false
+     }
+    ],
+    "gfx": 3148
+   }
+  ],
+  "level": 42,
+  "res": {
+   "terre": -20,
+   "feu": 20,
+   "eau": -9,
+   "air": 10,
+   "neutre": 10
+  },
+  "caracs": {
+   "force": 144,
+   "intelligence": 144,
+   "chance": 144,
+   "agilite": 144,
+   "sagesse": 112,
+   "esquivePA": 3,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "arakne_poilue": {
+  "dofusId": 5219,
+  "name": "Arakne Poilue",
+  "hp": 1000,
+  "speed": 95,
+  "radius": 16,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "arakne_poilue",
+  "color": "#d8d0b8",
+  "xp": 87,
+  "spells": [
+   {
+    "id": 3312,
+    "name": "Absorption Sanguine",
+    "pa": 4,
+    "po": [
+     1,
+     3
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 16,
+      "max": 20,
+      "steal": true
+     }
+    ]
+   },
+   {
+    "id": 3313,
+    "name": "Ralentissement Araknéen",
+    "pa": 1,
+    "po": [
+     3,
+     8
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pa",
+      "n": -2,
+      "dur": 1
+     }
+    ]
+   },
+   {
+    "id": 5529,
+    "name": "Poutrage",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 31,
+      "max": 45,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 6
+     }
+    ]
+   },
+   {
+    "id": 5530,
+    "name": "Coup du Monde",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 11,
+      "max": 15,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 40,
+  "res": {
+   "terre": -14,
+   "feu": 10,
+   "eau": 10,
+   "air": -14,
+   "neutre": -14
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "corailleur": {
+  "dofusId": 1022,
+  "name": "Corailleur",
+  "hp": 925,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "corailleur",
+  "color": "#d8d0b8",
+  "xp": 85,
+  "spells": [
+   {
+    "id": 1023,
+    "name": "Frappe de Corail",
+    "pa": 6,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 6,
+    "anim": 0,
+    "zone": "C6",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     },
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 21,
+      "max": 30,
+      "steal": true
+     }
+    ]
+   },
+   {
+    "id": 1024,
+    "name": "Lancer de Corail",
+    "pa": 5,
+    "po": [
+     1,
+     10
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     },
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 11,
+      "max": 20,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 1025,
+    "name": "Coraillement",
+    "pa": 5,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 16,
+      "max": 20,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 38,
+  "res": {
+   "terre": 17,
+   "feu": -10,
+   "eau": -5,
+   "air": 12,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "crustorail_kouracao": {
+  "dofusId": 1060,
+  "name": "Crustorail Kouraçao",
+  "hp": 850,
+  "speed": 95,
+  "radius": 22,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "crustorail_kouracao",
+  "color": "#d8d0b8",
+  "xp": 83,
+  "spells": [
+   {
+    "id": 1030,
+    "name": "Pince de Corail",
+    "pa": 5,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 16,
+      "max": 20,
+      "steal": false
+     },
+     {
+      "k": "dommages",
+      "n": 3,
+      "dur": 5
+     }
+    ]
+   },
+   {
+    "id": 1031,
+    "name": "Protection de Corail",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 5,
+    "anim": 2,
+    "zone": "C5",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 36,
+  "res": {
+   "terre": 5,
+   "feu": -20,
+   "eau": 30,
+   "air": 5,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "crustorail_malibout": {
+  "dofusId": 1061,
+  "name": "Crustorail Malibout",
+  "hp": 850,
+  "speed": 95,
+  "radius": 23,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "crustorail_malibout",
+  "color": "#d8d0b8",
+  "xp": 83,
+  "spells": [
+   {
+    "id": 1030,
+    "name": "Pince de Corail",
+    "pa": 5,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 16,
+      "max": 20,
+      "steal": false
+     },
+     {
+      "k": "dommages",
+      "n": 3,
+      "dur": 5
+     }
+    ]
+   },
+   {
+    "id": 1031,
+    "name": "Protection de Corail",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 5,
+    "anim": 2,
+    "zone": "C5",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 36,
+  "res": {
+   "terre": 30,
+   "feu": 5,
+   "eau": 5,
+   "air": -20,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "crustorail_passaoh": {
+  "dofusId": 1062,
+  "name": "Crustorail Passaoh",
+  "hp": 850,
+  "speed": 95,
+  "radius": 22,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "crustorail_passaoh",
+  "color": "#d8d0b8",
+  "xp": 83,
+  "spells": [
+   {
+    "id": 1030,
+    "name": "Pince de Corail",
+    "pa": 5,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 16,
+      "max": 20,
+      "steal": false
+     },
+     {
+      "k": "dommages",
+      "n": 3,
+      "dur": 5
+     }
+    ]
+   },
+   {
+    "id": 1031,
+    "name": "Protection de Corail",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 5,
+    "anim": 2,
+    "zone": "C5",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 36,
+  "res": {
+   "terre": 5,
+   "feu": 30,
+   "eau": -20,
+   "air": 5,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "crustorail_morito": {
+  "dofusId": 1063,
+  "name": "Crustorail Morito",
+  "hp": 850,
+  "speed": 95,
+  "radius": 22,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "crustorail_morito",
+  "color": "#d8d0b8",
+  "xp": 83,
+  "spells": [
+   {
+    "id": 1030,
+    "name": "Pince de Corail",
+    "pa": 5,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 16,
+      "max": 20,
+      "steal": false
+     },
+     {
+      "k": "dommages",
+      "n": 3,
+      "dur": 5
+     }
+    ]
+   },
+   {
+    "id": 1031,
+    "name": "Protection de Corail",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 5,
+    "anim": 2,
+    "zone": "C5",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 36,
+  "res": {
+   "terre": -20,
+   "feu": 5,
+   "eau": 5,
+   "air": 30,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "palmifleur_kouracao": {
+  "dofusId": 1064,
+  "name": "Palmifleur Kouraçao",
+  "hp": 875,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "palmifleur_kouracao",
+  "color": "#d8d0b8",
+  "xp": 84,
+  "spells": [
+   {
+    "id": 933,
+    "name": "Décapsulation",
+    "pa": 2,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 1032,
+    "name": "Fleur des îles",
+    "pa": 5,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 21,
+      "max": 30,
+      "steal": true
+     },
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ]
+   }
+  ],
+  "level": 37,
+  "res": {
+   "terre": -9,
+   "feu": -15,
+   "eau": 10,
+   "air": -9,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "palmifleur_malibout": {
+  "dofusId": 1065,
+  "name": "Palmifleur Malibout",
+  "hp": 875,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "palmifleur_malibout",
+  "color": "#d8d0b8",
+  "xp": 84,
+  "spells": [
+   {
+    "id": 933,
+    "name": "Décapsulation",
+    "pa": 2,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 1032,
+    "name": "Fleur des îles",
+    "pa": 5,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 21,
+      "max": 30,
+      "steal": true
+     },
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ]
+   }
+  ],
+  "level": 37,
+  "res": {
+   "terre": 10,
+   "feu": -9,
+   "eau": -9,
+   "air": -15,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "palmifleur_passaoh": {
+  "dofusId": 1066,
+  "name": "Palmifleur Passaoh",
+  "hp": 875,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "palmifleur_passaoh",
+  "color": "#d8d0b8",
+  "xp": 84,
+  "spells": [
+   {
+    "id": 933,
+    "name": "Décapsulation",
+    "pa": 2,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 1032,
+    "name": "Fleur des îles",
+    "pa": 5,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 21,
+      "max": 30,
+      "steal": true
+     },
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ]
+   }
+  ],
+  "level": 37,
+  "res": {
+   "terre": -9,
+   "feu": 10,
+   "eau": -15,
+   "air": -9,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "palmifleur_morito": {
+  "dofusId": 1067,
+  "name": "Palmifleur Morito",
+  "hp": 875,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "palmifleur_morito",
+  "color": "#d8d0b8",
+  "xp": 84,
+  "spells": [
+   {
+    "id": 933,
+    "name": "Décapsulation",
+    "pa": 2,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 1032,
+    "name": "Fleur des îles",
+    "pa": 5,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 21,
+      "max": 30,
+      "steal": true
+     },
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ]
+   }
+  ],
+  "level": 37,
+  "res": {
+   "terre": -15,
+   "feu": -9,
+   "eau": -9,
+   "air": 10,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 100,
+   "intelligence": 100,
+   "chance": 100,
+   "agilite": 100,
+   "sagesse": 100,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "trukikol": {
+  "dofusId": 215,
+  "name": "Trukikol",
+  "hp": 4000,
+  "speed": 95,
+  "radius": 24,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "trukikol",
+  "color": "#d8d0b8",
+  "xp": 90,
+  "spells": [
+   {
+    "id": 6074,
+    "name": "Virevoltage collant",
+    "pa": 4,
+    "po": [
+     1,
+     5
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 36,
+      "max": 40,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 6075,
+    "name": "Électromagnétisme",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 1,
+    "anim": 1,
+    "zone": "C4",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 36,
+      "max": 40,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 92,
+  "res": {
+   "terre": -18,
+   "feu": 0,
+   "eau": 18,
+   "air": 16,
+   "neutre": 0
+  },
+  "caracs": {
+   "force": 200,
+   "intelligence": 200,
+   "chance": 200,
+   "agilite": 200,
+   "sagesse": 133,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "gloutovore": {
+  "dofusId": 216,
+  "name": "Gloutovore",
+  "hp": 4000,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "gloutovore",
+  "color": "#d8d0b8",
+  "xp": 90,
+  "spells": [
+   {
+    "id": 6076,
+    "name": "Crasse Piration",
+    "pa": 3,
+    "po": [
+     1,
+     63
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "attire",
+      "n": 3
+     },
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 26,
+      "max": 30,
+      "steal": true
+     }
+    ]
+   },
+   {
+    "id": 6077,
+    "name": "Gobage",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": 1,
+      "dur": -1
+     }
+    ]
+   }
+  ],
+  "level": 92,
+  "res": {
+   "terre": 6,
+   "feu": -20,
+   "eau": 0,
+   "air": 0,
+   "neutre": 20
+  },
+  "caracs": {
+   "force": 200,
+   "intelligence": 200,
+   "chance": 200,
+   "agilite": 200,
+   "sagesse": 133,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "fourbasse": {
+  "dofusId": 217,
+  "name": "Fourbasse",
+  "hp": 4000,
+  "speed": 95,
+  "radius": 31,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "fourbasse",
+  "color": "#d8d0b8",
+  "xp": 90,
+  "spells": [
+   {
+    "id": 6079,
+    "name": "Tir Embusqué",
+    "pa": 3,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 76,
+      "max": 80,
+      "steal": false
+     },
+     {
+      "k": "pa",
+      "n": -2,
+      "dur": 1
+     },
+     {
+      "k": "pa",
+      "n": -6,
+      "dur": 1
+     }
+    ]
+   },
+   {
+    "id": 6080,
+    "name": "L'Attaque du Chasseur",
+    "pa": 3,
+    "po": [
+     1,
+     3
+    ],
+    "relance": 2,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 92,
+  "res": {
+   "terre": 10,
+   "feu": 0,
+   "eau": 6,
+   "air": 4,
+   "neutre": -14
+  },
+  "caracs": {
+   "force": 200,
+   "intelligence": 200,
+   "chance": 200,
+   "agilite": 200,
+   "sagesse": 133,
+   "esquivePA": 10,
+   "esquivePM": 10,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "dostrogo": {
+  "dofusId": 4162,
+  "name": "Dostrogo",
+  "hp": 4000,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "dostrogo",
+  "color": "#d8d0b8",
+  "xp": 90,
+  "spells": [
+   {
+    "id": 6091,
+    "name": "Coup de Bec Dominant",
+    "pa": 3,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 4
+     }
+    ]
+   },
+   {
+    "id": 6092,
+    "name": "Dochirure",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 1,
+    "anim": 1,
+    "zone": "L2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 92,
+  "res": {
+   "terre": 12,
+   "feu": 0,
+   "eau": -14,
+   "air": 18,
+   "neutre": 0
+  },
+  "caracs": {
+   "force": 200,
+   "intelligence": 200,
+   "chance": 200,
+   "agilite": 200,
+   "sagesse": 133,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "trukipik": {
+  "dofusId": 4240,
+  "name": "Trukipik",
+  "hp": 23500,
+  "speed": 95,
+  "radius": 26,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "trukipik",
+  "color": "#d8d0b8",
+  "xp": 92,
+  "spells": [
+   {
+    "id": 5649,
+    "name": "Puissant balayage",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "C3",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 5650,
+    "name": "Estoc fatal",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 21,
+      "max": 25,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 100,
+  "res": {
+   "terre": 15,
+   "feu": -20,
+   "eau": 10,
+   "air": 20,
+   "neutre": -5
+  },
+  "caracs": {
+   "force": 600,
+   "intelligence": 600,
+   "chance": 0,
+   "agilite": 300,
+   "sagesse": 200,
+   "esquivePA": 40,
+   "esquivePM": 10,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "boomba": {
+  "dofusId": 228,
+  "name": "Boomba",
+  "hp": 3250,
+  "speed": 95,
+  "radius": 33,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "boomba",
+  "color": "#d8d0b8",
+  "xp": 92,
+  "spells": [
+   {
+    "id": 6058,
+    "name": "Bombe Pirate",
+    "pa": 5,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 1,
+    "anim": 0,
+    "zone": "C1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 36,
+      "max": 40,
+      "steal": false
+     }
+    ],
+    "missile": 3328,
+    "gfx": 3327
+   },
+   {
+    "id": 6059,
+    "name": "Feu d'Artifesse",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "C2",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 82,
+  "res": {
+   "terre": 2,
+   "feu": 12,
+   "eau": 0,
+   "air": 12,
+   "neutre": -18
+  },
+  "caracs": {
+   "force": 200,
+   "intelligence": 200,
+   "chance": 200,
+   "agilite": 200,
+   "sagesse": 133,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "nakunbra": {
+  "dofusId": 229,
+  "name": "Nakunbra",
+  "hp": 3250,
+  "speed": 95,
+  "radius": 31,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "nakunbra",
+  "color": "#d8d0b8",
+  "xp": 92,
+  "spells": [
+   {
+    "id": 6072,
+    "name": "Sus à l'ennemi !",
+    "pa": 2,
+    "po": [
+     1,
+     63
+    ],
+    "relance": 1,
+    "anim": 1,
+    "zone": "l1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "attire",
+      "n": 3
+     }
+    ]
+   },
+   {
+    "id": 6073,
+    "name": "Tranchage Mortel",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 36,
+      "max": 40,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 82,
+  "res": {
+   "terre": -18,
+   "feu": 0,
+   "eau": 6,
+   "air": 6,
+   "neutre": 14
+  },
+  "caracs": {
+   "force": 200,
+   "intelligence": 200,
+   "chance": 200,
+   "agilite": 200,
+   "sagesse": 133,
+   "esquivePA": 0,
+   "esquivePM": 20,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "canondorf": {
+  "dofusId": 231,
+  "name": "Canondorf",
+  "hp": 3250,
+  "speed": 95,
+  "radius": 32,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "canondorf",
+  "color": "#d8d0b8",
+  "xp": 92,
+  "spells": [
+   {
+    "id": 6066,
+    "name": "Canon Tournoyant",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "C1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "repousse",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "id": 6067,
+    "name": "Gros Boulet Pirate",
+    "pa": 3,
+    "po": [
+     1,
+     63
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 31,
+      "max": 35,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 2
+     }
+    ],
+    "missile": 3329
+   }
+  ],
+  "level": 82,
+  "res": {
+   "terre": 18,
+   "feu": 6,
+   "eau": 0,
+   "air": -18,
+   "neutre": 2
+  },
+  "caracs": {
+   "force": 200,
+   "intelligence": 200,
+   "chance": 200,
+   "agilite": 200,
+   "sagesse": 133,
+   "esquivePA": 20,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "ricanif": {
+  "dofusId": 4160,
+  "name": "Ricanif",
+  "hp": 3250,
+  "speed": 95,
+  "radius": 33,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "ricanif",
+  "color": "#d8d0b8",
+  "xp": 92,
+  "spells": [
+   {
+    "id": 6062,
+    "name": "Tornade de Lames",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 21,
+      "max": 25,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 6064,
+    "name": "Coupe-genoux",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 31,
+      "max": 35,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 82,
+  "res": {
+   "terre": 0,
+   "feu": -2,
+   "eau": 17,
+   "air": 17,
+   "neutre": 0
+  },
+  "caracs": {
+   "force": 200,
+   "intelligence": 200,
+   "chance": 200,
+   "agilite": 200,
+   "sagesse": 133,
+   "esquivePA": 0,
+   "esquivePM": 10,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "degolas": {
+  "dofusId": 4276,
+  "name": "Degolas",
+  "hp": 19750,
+  "speed": 95,
+  "radius": 30,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "degolas",
+  "color": "#d8d0b8",
+  "xp": 90,
+  "spells": [
+   {
+    "id": 6334,
+    "name": "Flèche Aveuglante",
+    "pa": 1,
+    "po": [
+     2,
+     15
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 6335,
+    "name": "Masque Aveuglant",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": 6337,
+    "name": "Flèche Repoussante",
+    "pa": 3,
+    "po": [
+     1,
+     12
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 31,
+      "max": 40,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 3
+     }
+    ]
+   }
+  ],
+  "level": 90,
+  "res": {
+   "terre": 5,
+   "feu": 15,
+   "eau": 25,
+   "air": 0,
+   "neutre": 5
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 250,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "archi_blop_coco": {
+  "dofusId": 2404,
+  "name": "Blorie l'Assourdissante",
+  "hp": 3500,
+  "speed": 106,
+  "radius": 24,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_blop_coco",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 471,
+    "name": "Biblopition",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 5,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": []
+   },
+   {
+    "id": 472,
+    "name": "Cache Biblop",
+    "pa": 2,
+    "po": [
+     1,
+     12
+    ],
+    "relance": 7,
+    "anim": 1,
+    "zone": "C5",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 475,
+    "name": "Blopition",
+    "pa": 7,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 10,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "invoque",
+      "monster": "blop_coco"
+     }
+    ]
+   },
+   {
+    "id": 476,
+    "name": "Blyphe",
+    "pa": 4,
+    "po": [
+     1,
+     14
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     }
+    ],
+    "gfx": 20112
+   }
+  ],
+  "level": 52,
+  "res": {
+   "terre": -52,
+   "feu": 25,
+   "eau": 25,
+   "air": 60,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 516,
+   "intelligence": 516,
+   "chance": 516,
+   "agilite": 516,
+   "sagesse": 256,
+   "esquivePA": 11,
+   "esquivePM": 11,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "blop_coco",
+  "archiEchelle": 1.0,
+  "ame": "34126"
+ },
+ "archi_blop_indigo": {
+  "dofusId": 2406,
+  "name": "Bloporte le Veule",
+  "hp": 3500,
+  "speed": 106,
+  "radius": 25,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_blop_indigo",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 471,
+    "name": "Biblopition",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 5,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": []
+   },
+   {
+    "id": 472,
+    "name": "Cache Biblop",
+    "pa": 2,
+    "po": [
+     1,
+     12
+    ],
+    "relance": 7,
+    "anim": 1,
+    "zone": "C5",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 475,
+    "name": "Blopition",
+    "pa": 7,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 10,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "invoque",
+      "monster": "blop_coco"
+     }
+    ]
+   },
+   {
+    "id": 476,
+    "name": "Blyphe",
+    "pa": 4,
+    "po": [
+     1,
+     14
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     }
+    ],
+    "gfx": 20112
+   }
+  ],
+  "level": 52,
+  "res": {
+   "terre": 25,
+   "feu": -52,
+   "eau": 60,
+   "air": 25,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 516,
+   "intelligence": 516,
+   "chance": 516,
+   "agilite": 516,
+   "sagesse": 256,
+   "esquivePA": 11,
+   "esquivePM": 11,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "blop_indigo",
+  "archiEchelle": 1.0,
+  "ame": "33877"
+ },
+ "archi_blop_griotte": {
+  "dofusId": 2405,
+  "name": "Blordur l'Infect",
+  "hp": 3500,
+  "speed": 106,
+  "radius": 25,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_blop_griotte",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 471,
+    "name": "Biblopition",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 5,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": []
+   },
+   {
+    "id": 472,
+    "name": "Cache Biblop",
+    "pa": 2,
+    "po": [
+     1,
+     12
+    ],
+    "relance": 7,
+    "anim": 1,
+    "zone": "C5",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 475,
+    "name": "Blopition",
+    "pa": 7,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 10,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "invoque",
+      "monster": "blop_coco"
+     }
+    ]
+   },
+   {
+    "id": 476,
+    "name": "Blyphe",
+    "pa": 4,
+    "po": [
+     1,
+     14
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     }
+    ],
+    "gfx": 20112
+   }
+  ],
+  "level": 52,
+  "res": {
+   "terre": 25,
+   "feu": 60,
+   "eau": -52,
+   "air": 25,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 516,
+   "intelligence": 516,
+   "chance": 516,
+   "agilite": 516,
+   "sagesse": 256,
+   "esquivePA": 11,
+   "esquivePM": 11,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "blop_griotte",
+  "archiEchelle": 1.0,
+  "ame": "33876"
+ },
+ "archi_blop_reinette": {
+  "dofusId": 2407,
+  "name": "Blof l'Apathique",
+  "hp": 3500,
+  "speed": 106,
+  "radius": 24,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_blop_reinette",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 471,
+    "name": "Biblopition",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 5,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": []
+   },
+   {
+    "id": 472,
+    "name": "Cache Biblop",
+    "pa": 2,
+    "po": [
+     1,
+     12
+    ],
+    "relance": 7,
+    "anim": 1,
+    "zone": "C5",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 475,
+    "name": "Blopition",
+    "pa": 7,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 10,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "invoque",
+      "monster": "blop_coco"
+     }
+    ]
+   },
+   {
+    "id": 476,
+    "name": "Blyphe",
+    "pa": 4,
+    "po": [
+     1,
+     14
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     }
+    ],
+    "gfx": 20112
+   }
+  ],
+  "level": 52,
+  "res": {
+   "terre": 60,
+   "feu": 25,
+   "eau": 25,
+   "air": -52,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 516,
+   "intelligence": 516,
+   "chance": 516,
+   "agilite": 516,
+   "sagesse": 256,
+   "esquivePA": 11,
+   "esquivePM": 11,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "blop_reinette",
+  "archiEchelle": 1.0,
+  "ame": "33878"
+ },
+ "archi_souris_verte": {
+  "dofusId": 2447,
+  "name": "Souristiti l'Immortalisée",
+  "hp": 3250,
+  "speed": 106,
+  "radius": 18,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_souris_verte",
+  "color": "#ffd27a",
+  "xp": 388,
+  "spells": [
+   {
+    "id": 6951,
+    "name": "Chanson d'Eau et d'Huile",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 3,
+    "anim": 2,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 6952,
+    "name": "Regard Fondant",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "V1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     },
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     }
+    ],
+    "gfx": 745
+   },
+   {
+    "id": 6953,
+    "name": "Postillon Brûlant",
+    "pa": 3,
+    "po": [
+     2,
+     6
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 17,
+      "max": 20,
+      "steal": false
+     }
+    ],
+    "missile": 129,
+    "gfx": 135
+   }
+  ],
+  "level": 54,
+  "res": {
+   "terre": 25,
+   "feu": 17,
+   "eau": 17,
+   "air": 40,
+   "neutre": 30
+  },
+  "caracs": {
+   "force": 532,
+   "intelligence": 532,
+   "chance": 532,
+   "agilite": 532,
+   "sagesse": 256,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "souris_verte",
+  "archiEchelle": 1.0,
+  "ame": "34078"
+ },
+ "archi_bourdard": {
+  "dofusId": 2446,
+  "name": "Bourde le Maladroit",
+  "hp": 2750,
+  "speed": 106,
+  "radius": 22,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_bourdard",
+  "color": "#ffd27a",
+  "xp": 380,
+  "spells": [
+   {
+    "id": 6950,
+    "name": "Essaimage",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 4,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [],
+    "gfx": 20001
+   },
+   {
+    "id": 6955,
+    "name": "Bizz",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dommages",
+      "n": 30,
+      "pct": true,
+      "dur": 2
+     },
+     {
+      "k": "pm",
+      "n": 1,
+      "dur": 2
+     }
+    ],
+    "gfx": 119
+   },
+   {
+    "id": 6956,
+    "name": "Buzz",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "G1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 16,
+      "max": 20,
+      "steal": true
+     }
+    ]
+   }
+  ],
+  "level": 51,
+  "res": {
+   "terre": -8,
+   "feu": 30,
+   "eau": 5,
+   "air": 15,
+   "neutre": 17
+  },
+  "caracs": {
+   "force": 340,
+   "intelligence": 340,
+   "chance": 340,
+   "agilite": 340,
+   "sagesse": 220,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "bourdard",
+  "archiEchelle": 1.0,
+  "ame": "34073"
+ },
+ "archi_larve_champetre": {
+  "dofusId": 2448,
+  "name": "Larvaloeil l'Émue",
+  "hp": 3500,
+  "speed": 106,
+  "radius": 18,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_larve_champetre",
+  "color": "#ffd27a",
+  "xp": 392,
+  "spells": [
+   {
+    "id": 6949,
+    "name": "Larvaportation",
+    "pa": 5,
+    "po": [
+     1,
+     4
+    ],
+    "relance": 2,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 21,
+      "max": 25,
+      "steal": false
+     }
+    ],
+    "gfx": 3385
+   },
+   {
+    "id": 6954,
+    "name": "Toussotement Larvesque",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "L1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 13,
+      "max": 17,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 7116,
+    "name": "Larvement Champêtre",
+    "pa": 3,
+    "po": [
+     1,
+     5
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pa",
+      "n": -1,
+      "dur": 1
+     },
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 11,
+      "max": 15,
+      "steal": false
+     }
+    ],
+    "gfx": 745
+   }
+  ],
+  "level": 56,
+  "res": {
+   "terre": 11,
+   "feu": 28,
+   "eau": 18,
+   "air": -5,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 548,
+   "intelligence": 548,
+   "chance": 548,
+   "agilite": 548,
+   "sagesse": 268,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "larve_champetre",
+  "archiEchelle": 1.0,
+  "ame": "34074"
+ },
+ "archi_robot_fleau": {
+  "dofusId": 2413,
+  "name": "Robocoop l'Échangé",
+  "hp": 3250,
+  "speed": 106,
+  "radius": 31,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_robot_fleau",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 7038,
+    "name": "Baril Tournoiement",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "G1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "id": 7039,
+    "name": "Micro-onde",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "O3",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "attire",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": 7040,
+    "name": "Macro-onde",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "L10",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pa",
+      "n": -1,
+      "dur": 2
+     },
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 2
+     }
+    ]
+   }
+  ],
+  "level": 53,
+  "res": {
+   "terre": 40,
+   "feu": -10,
+   "eau": 40,
+   "air": 20,
+   "neutre": 30
+  },
+  "caracs": {
+   "force": 333,
+   "intelligence": 333,
+   "chance": 333,
+   "agilite": 333,
+   "sagesse": 233,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "robot_fleau",
+  "archiEchelle": 1.0,
+  "ame": "34049"
+ },
+ "archi_malle_outillee": {
+  "dofusId": 2329,
+  "name": "Mallopiée l'Épineuse",
+  "hp": 2750,
+  "speed": 106,
+  "radius": 33,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_malle_outillee",
+  "color": "#ffd27a",
+  "xp": 392,
+  "spells": [
+   {
+    "id": 7044,
+    "name": "Assemblage Légal",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "invoque",
+      "monster": "robot_pousse_pousse"
+     },
+     {
+      "k": "invoque",
+      "monster": "robot_fleau"
+     },
+     {
+      "k": "invoque",
+      "monster": "malle_outillee"
+     },
+     {
+      "k": "invoque",
+      "monster": "robionicle"
+     }
+    ]
+   },
+   {
+    "id": 7045,
+    "name": "Jet de Brique",
+    "pa": 3,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 7046,
+    "name": "Construction",
+    "pa": 1,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 7047,
+    "name": "Désassemblage",
+    "pa": 10,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 150,
+      "max": 150,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 57,
+  "res": {
+   "terre": 20,
+   "feu": 20,
+   "eau": 20,
+   "air": 20,
+   "neutre": 50
+  },
+  "caracs": {
+   "force": 333,
+   "intelligence": 333,
+   "chance": 333,
+   "agilite": 333,
+   "sagesse": 233,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "malle_outillee",
+  "archiEchelle": 1.0,
+  "ame": "33839"
+ },
+ "archi_robionicle": {
+  "dofusId": 2411,
+  "name": "Robiolego l'Assemblé",
+  "hp": 3750,
+  "speed": 106,
+  "radius": 36,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_robionicle",
+  "color": "#ffd27a",
+  "xp": 388,
+  "spells": [
+   {
+    "id": 7050,
+    "name": "Blast",
+    "pa": 4,
+    "po": [
+     1,
+     4
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "L4",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     }
+    ],
+    "gfx": 1543
+   },
+   {
+    "id": 7051,
+    "name": "Turbine",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "a1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "desenvoute",
+      "n": 1
+     },
+     {
+      "k": "pm",
+      "n": 1,
+      "dur": 2
+     }
+    ]
+   },
+   {
+    "id": 7053,
+    "name": "Tornade",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "G1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 2
+     },
+     {
+      "k": "dommages",
+      "n": 50,
+      "pct": true,
+      "dur": 1
+     }
+    ]
+   }
+  ],
+  "level": 55,
+  "res": {
+   "terre": -10,
+   "feu": 20,
+   "eau": 40,
+   "air": 0,
+   "neutre": 50
+  },
+  "caracs": {
+   "force": 333,
+   "intelligence": 333,
+   "chance": 333,
+   "agilite": 333,
+   "sagesse": 233,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "robionicle",
+  "archiEchelle": 1.0,
+  "ame": "33879"
+ },
+ "archi_biblop_indigo": {
+  "dofusId": 2396,
+  "name": "Bistou le Quêteur",
+  "hp": 1050,
+  "speed": 106,
+  "radius": 18,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_biblop_indigo",
+  "color": "#ffd27a",
+  "xp": 276,
+  "spells": [
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 474,
+    "name": "Biblopiment",
+    "pa": 1,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ],
+    "gfx": 20707
+   }
+  ],
+  "level": 24,
+  "res": {
+   "terre": 25,
+   "feu": -52,
+   "eau": 60,
+   "air": 25,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 240,
+   "intelligence": 240,
+   "chance": 240,
+   "agilite": 240,
+   "sagesse": 100,
+   "esquivePA": 5,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "biblop_indigo",
+  "archiEchelle": 1.0,
+  "ame": "34043"
+ },
+ "archi_biblop_coco": {
+  "dofusId": 2399,
+  "name": "Bilvoezé le Bonimenteur",
+  "hp": 1050,
+  "speed": 106,
+  "radius": 18,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_biblop_coco",
+  "color": "#ffd27a",
+  "xp": 276,
+  "spells": [
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 474,
+    "name": "Biblopiment",
+    "pa": 1,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ],
+    "gfx": 20707
+   }
+  ],
+  "level": 24,
+  "res": {
+   "terre": -52,
+   "feu": 25,
+   "eau": 25,
+   "air": 60,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 240,
+   "intelligence": 240,
+   "chance": 240,
+   "agilite": 240,
+   "sagesse": 100,
+   "esquivePA": 5,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "biblop_coco",
+  "archiEchelle": 1.0,
+  "ame": "34044"
+ },
+ "archi_biblop_griotte": {
+  "dofusId": 2400,
+  "name": "Bi le Partageur",
+  "hp": 1050,
+  "speed": 106,
+  "radius": 18,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_biblop_griotte",
+  "color": "#ffd27a",
+  "xp": 276,
+  "spells": [
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 474,
+    "name": "Biblopiment",
+    "pa": 1,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ],
+    "gfx": 20707
+   }
+  ],
+  "level": 24,
+  "res": {
+   "terre": 25,
+   "feu": 60,
+   "eau": -52,
+   "air": 25,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 240,
+   "intelligence": 240,
+   "chance": 240,
+   "agilite": 240,
+   "sagesse": 100,
+   "esquivePA": 5,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "biblop_griotte",
+  "archiEchelle": 1.0,
+  "ame": "34120"
+ },
+ "archi_biblop_reinette": {
+  "dofusId": 2401,
+  "name": "Bistou le Rieur",
+  "hp": 1050,
+  "speed": 106,
+  "radius": 18,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_biblop_reinette",
+  "color": "#ffd27a",
+  "xp": 276,
+  "spells": [
+   {
+    "id": 473,
+    "name": "Bibloperie",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 17,
+      "max": 24,
+      "steal": false
+     }
+    ],
+    "gfx": 20112
+   },
+   {
+    "id": 474,
+    "name": "Biblopiment",
+    "pa": 1,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ],
+    "gfx": 20707
+   }
+  ],
+  "level": 24,
+  "res": {
+   "terre": 60,
+   "feu": 25,
+   "eau": 25,
+   "air": -52,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 240,
+   "intelligence": 240,
+   "chance": 240,
+   "agilite": 240,
+   "sagesse": 100,
+   "esquivePA": 5,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "biblop_reinette",
+  "archiEchelle": 1.0,
+  "ame": "33875"
+ },
+ "archi_abraknyde": {
+  "dofusId": 2309,
+  "name": "Abrakroc l'édenté",
+  "hp": 2225,
+  "speed": 106,
+  "radius": 35,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_abraknyde",
+  "color": "#ffd27a",
+  "xp": 340,
+  "spells": [
+   {
+    "id": 482,
+    "name": "Abraknassion",
+    "pa": 3,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 9,
+      "max": 13,
+      "steal": false
+     }
+    ],
+    "gfx": 3148
+   },
+   {
+    "id": 585,
+    "name": "Sève Paralysante",
+    "pa": 1,
+    "po": [
+     1,
+     7
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 5525,
+    "name": "Écrasement Abraknydien",
+    "pa": 4,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pa",
+      "n": -2,
+      "dur": 1
+     },
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 13,
+      "max": 18,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 5526,
+    "name": "Reconstitution Abraknydienne",
+    "pa": 5,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 5,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "soin",
+      "min": 121,
+      "max": 170
+     }
+    ],
+    "gfx": 20106
+   },
+   {
+    "id": 5536,
+    "name": "Invocation Abraknydienne",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 5,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 38,
+  "res": {
+   "terre": 15,
+   "feu": -10,
+   "eau": 15,
+   "air": -10,
+   "neutre": 14
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 455,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "abraknyde",
+  "archiEchelle": 1.0,
+  "ame": "34026"
+ },
+ "archi_tronknyde": {
+  "dofusId": 2299,
+  "name": "Tronkoneuz la Tranchante",
+  "hp": 1750,
+  "speed": 106,
+  "radius": 25,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_tronknyde",
+  "color": "#ffd27a",
+  "xp": 320,
+  "spells": [
+   {
+    "id": 3372,
+    "name": "Glyphe Sylvestre",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 2,
+    "anim": 1,
+    "zone": "Q1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 5531,
+    "name": "Tronc Commun",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 4,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "subis",
+      "n": 140,
+      "dur": 0
+     }
+    ]
+   }
+  ],
+  "level": 33,
+  "res": {
+   "terre": 38,
+   "feu": -7,
+   "eau": 48,
+   "air": 48,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 150,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "tronknyde",
+  "archiEchelle": 1.35,
+  "ame": "34019"
+ },
+ "archi_abrakne": {
+  "dofusId": 2385,
+  "name": "Abrakadnuzar",
+  "hp": 2400,
+  "speed": 106,
+  "radius": 29,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_abrakne",
+  "color": "#ffd27a",
+  "xp": 325,
+  "spells": [
+   {
+    "id": 583,
+    "name": "Invocation de Champa",
+    "pa": 4,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 5,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "invoque",
+      "monster": "champa_rouge"
+     },
+     {
+      "k": "invoque",
+      "monster": "champa_vert"
+     },
+     {
+      "k": "invoque",
+      "monster": "champa_bleu"
+     },
+     {
+      "k": "invoque",
+      "monster": "champa_marron"
+     }
+    ]
+   },
+   {
+    "id": 584,
+    "name": "Motivation Sylvestre",
+    "pa": 1,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "C4",
+    "allies": true,
+    "effects": []
+   },
+   {
+    "id": 3371,
+    "name": "Bond affaiblissant",
+    "pa": 3,
+    "po": [
+     1,
+     4
+    ],
+    "relance": 3,
+    "anim": 3,
+    "zone": "P1",
+    "allies": true,
+    "effects": [],
+    "gfx": 20801
+   },
+   {
+    "id": 5636,
+    "name": "Abraknettoyage",
+    "pa": 3,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 27,
+      "max": 33,
+      "steal": false
+     }
+    ],
+    "gfx": 3148
+   }
+  ],
+  "level": 42,
+  "res": {
+   "terre": -10,
+   "feu": 30,
+   "eau": 1,
+   "air": 20,
+   "neutre": 20
+  },
+  "caracs": {
+   "force": 288,
+   "intelligence": 288,
+   "chance": 288,
+   "agilite": 288,
+   "sagesse": 175,
+   "esquivePA": 7,
+   "esquivePM": 8,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "abrakne",
+  "archiEchelle": 1.0,
+  "ame": "33868"
+ },
+ "archi_corailleur": {
+  "dofusId": 2555,
+  "name": "Corboyard l'Enigmatique",
+  "hp": 1850,
+  "speed": 106,
+  "radius": 36,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_corailleur",
+  "color": "#ffd27a",
+  "xp": 340,
+  "spells": [
+   {
+    "id": 1023,
+    "name": "Frappe de Corail",
+    "pa": 6,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 6,
+    "anim": 0,
+    "zone": "C6",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     },
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 21,
+      "max": 30,
+      "steal": true
+     }
+    ]
+   },
+   {
+    "id": 1024,
+    "name": "Lancer de Corail",
+    "pa": 5,
+    "po": [
+     1,
+     10
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": -1,
+      "dur": 1
+     },
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 11,
+      "max": 20,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 1025,
+    "name": "Coraillement",
+    "pa": 5,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 16,
+      "max": 20,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 38,
+  "res": {
+   "terre": 27,
+   "feu": 0,
+   "eau": 5,
+   "air": 22,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 200,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "corailleur",
+  "archiEchelle": 1.0,
+  "ame": "33959"
+ },
+ "archi_crustorail_kouracao": {
+  "dofusId": 2557,
+  "name": "Crustterus l'Organique",
+  "hp": 1700,
+  "speed": 106,
+  "radius": 24,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_crustorail_kouracao",
+  "color": "#ffd27a",
+  "xp": 332,
+  "spells": [
+   {
+    "id": 1030,
+    "name": "Pince de Corail",
+    "pa": 5,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 16,
+      "max": 20,
+      "steal": false
+     },
+     {
+      "k": "dommages",
+      "n": 3,
+      "dur": 5
+     }
+    ]
+   },
+   {
+    "id": 1031,
+    "name": "Protection de Corail",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 5,
+    "anim": 2,
+    "zone": "C5",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 36,
+  "res": {
+   "terre": 15,
+   "feu": -10,
+   "eau": 40,
+   "air": 15,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 200,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "crustorail_kouracao",
+  "archiEchelle": 1.0,
+  "ame": "33961"
+ },
+ "archi_crustorail_malibout": {
+  "dofusId": 2558,
+  "name": "Crustensyl le Pragmatique",
+  "hp": 1700,
+  "speed": 106,
+  "radius": 25,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_crustorail_malibout",
+  "color": "#ffd27a",
+  "xp": 332,
+  "spells": [
+   {
+    "id": 1030,
+    "name": "Pince de Corail",
+    "pa": 5,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 16,
+      "max": 20,
+      "steal": false
+     },
+     {
+      "k": "dommages",
+      "n": 3,
+      "dur": 5
+     }
+    ]
+   },
+   {
+    "id": 1031,
+    "name": "Protection de Corail",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 5,
+    "anim": 2,
+    "zone": "C5",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 36,
+  "res": {
+   "terre": 40,
+   "feu": 15,
+   "eau": 15,
+   "air": -10,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 200,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "crustorail_malibout",
+  "archiEchelle": 1.0,
+  "ame": "33962"
+ },
+ "archi_crustorail_passaoh": {
+  "dofusId": 2560,
+  "name": "Crusmeyer le Pervers",
+  "hp": 1700,
+  "speed": 106,
+  "radius": 24,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_crustorail_passaoh",
+  "color": "#ffd27a",
+  "xp": 332,
+  "spells": [
+   {
+    "id": 1030,
+    "name": "Pince de Corail",
+    "pa": 5,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 16,
+      "max": 20,
+      "steal": false
+     },
+     {
+      "k": "dommages",
+      "n": 3,
+      "dur": 5
+     }
+    ]
+   },
+   {
+    "id": 1031,
+    "name": "Protection de Corail",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 5,
+    "anim": 2,
+    "zone": "C5",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 36,
+  "res": {
+   "terre": 15,
+   "feu": 40,
+   "eau": -10,
+   "air": 15,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 200,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "crustorail_passaoh",
+  "archiEchelle": 1.0,
+  "ame": "33964"
+ },
+ "archi_crustorail_morito": {
+  "dofusId": 2559,
+  "name": "Cruskof le Rustre",
+  "hp": 1700,
+  "speed": 106,
+  "radius": 24,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_crustorail_morito",
+  "color": "#ffd27a",
+  "xp": 332,
+  "spells": [
+   {
+    "id": 1030,
+    "name": "Pince de Corail",
+    "pa": 5,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 16,
+      "max": 20,
+      "steal": false
+     },
+     {
+      "k": "dommages",
+      "n": 3,
+      "dur": 5
+     }
+    ]
+   },
+   {
+    "id": 1031,
+    "name": "Protection de Corail",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 5,
+    "anim": 2,
+    "zone": "C5",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 36,
+  "res": {
+   "terre": -10,
+   "feu": 15,
+   "eau": 15,
+   "air": 40,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 200,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "crustorail_morito",
+  "archiEchelle": 1.0,
+  "ame": "33963"
+ },
+ "archi_palmifleur_kouracao": {
+  "dofusId": 2581,
+  "name": "Palmbytch la Bronzée",
+  "hp": 1775,
+  "speed": 106,
+  "radius": 36,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_palmifleur_kouracao",
+  "color": "#ffd27a",
+  "xp": 336,
+  "spells": [
+   {
+    "id": 933,
+    "name": "Décapsulation",
+    "pa": 2,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 1032,
+    "name": "Fleur des îles",
+    "pa": 5,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 21,
+      "max": 30,
+      "steal": true
+     },
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ]
+   }
+  ],
+  "level": 37,
+  "res": {
+   "terre": 1,
+   "feu": -5,
+   "eau": 20,
+   "air": 1,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 200,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "palmifleur_kouracao",
+  "archiEchelle": 1.0,
+  "ame": "33974"
+ },
+ "archi_palmifleur_malibout": {
+  "dofusId": 2582,
+  "name": "Palmito le Menteur",
+  "hp": 1775,
+  "speed": 106,
+  "radius": 36,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_palmifleur_malibout",
+  "color": "#ffd27a",
+  "xp": 336,
+  "spells": [
+   {
+    "id": 933,
+    "name": "Décapsulation",
+    "pa": 2,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 1032,
+    "name": "Fleur des îles",
+    "pa": 5,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 21,
+      "max": 30,
+      "steal": true
+     },
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ]
+   }
+  ],
+  "level": 37,
+  "res": {
+   "terre": 20,
+   "feu": 1,
+   "eau": 1,
+   "air": -5,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 200,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "palmifleur_malibout",
+  "archiEchelle": 1.0,
+  "ame": "33975"
+ },
+ "archi_palmifleur_passaoh": {
+  "dofusId": 2584,
+  "name": "Palmiflette le Convivial",
+  "hp": 1775,
+  "speed": 106,
+  "radius": 36,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_palmifleur_passaoh",
+  "color": "#ffd27a",
+  "xp": 336,
+  "spells": [
+   {
+    "id": 933,
+    "name": "Décapsulation",
+    "pa": 2,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 1032,
+    "name": "Fleur des îles",
+    "pa": 5,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 21,
+      "max": 30,
+      "steal": true
+     },
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ]
+   }
+  ],
+  "level": 37,
+  "res": {
+   "terre": 1,
+   "feu": 20,
+   "eau": -5,
+   "air": 1,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 200,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "palmifleur_passaoh",
+  "archiEchelle": 1.0,
+  "ame": "33977"
+ },
+ "archi_palmifleur_morito": {
+  "dofusId": 2583,
+  "name": "Palmiche le Serein",
+  "hp": 1775,
+  "speed": 106,
+  "radius": 36,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_palmifleur_morito",
+  "color": "#ffd27a",
+  "xp": 336,
+  "spells": [
+   {
+    "id": 933,
+    "name": "Décapsulation",
+    "pa": 2,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 1032,
+    "name": "Fleur des îles",
+    "pa": 5,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 21,
+      "max": 30,
+      "steal": true
+     },
+     {
+      "k": "soin",
+      "min": 11,
+      "max": 20
+     }
+    ]
+   }
+  ],
+  "level": 37,
+  "res": {
+   "terre": -5,
+   "feu": 1,
+   "eau": 1,
+   "air": 20,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 300,
+   "intelligence": 300,
+   "chance": 300,
+   "agilite": 300,
+   "sagesse": 200,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "palmifleur_morito",
+  "archiEchelle": 1.0,
+  "ame": "33976"
+ },
+ "archi_trukikol": {
+  "dofusId": 2301,
+  "name": "Trukul le Lent",
+  "hp": 7750,
+  "speed": 106,
+  "radius": 26,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_trukikol",
+  "color": "#ffd27a",
+  "xp": 360,
+  "spells": [
+   {
+    "id": 6074,
+    "name": "Virevoltage collant",
+    "pa": 4,
+    "po": [
+     1,
+     5
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 36,
+      "max": 40,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 6075,
+    "name": "Électromagnétisme",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 1,
+    "anim": 1,
+    "zone": "C4",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 36,
+      "max": 40,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 92,
+  "res": {
+   "terre": -12,
+   "feu": 0,
+   "eau": 24,
+   "air": 22,
+   "neutre": 0
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 266,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "trukikol",
+  "archiEchelle": 1.0,
+  "ame": "33827"
+ },
+ "archi_gloutovore": {
+  "dofusId": 2495,
+  "name": "Gloubibou le Gars",
+  "hp": 7750,
+  "speed": 106,
+  "radius": 36,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_gloutovore",
+  "color": "#ffd27a",
+  "xp": 360,
+  "spells": [
+   {
+    "id": 6076,
+    "name": "Crasse Piration",
+    "pa": 3,
+    "po": [
+     1,
+     63
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "attire",
+      "n": 3
+     },
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 26,
+      "max": 30,
+      "steal": true
+     }
+    ]
+   },
+   {
+    "id": 6077,
+    "name": "Gobage",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": 1,
+      "dur": -1
+     }
+    ]
+   }
+  ],
+  "level": 92,
+  "res": {
+   "terre": 12,
+   "feu": -14,
+   "eau": 0,
+   "air": 0,
+   "neutre": 26
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 266,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "gloutovore",
+  "archiEchelle": 1.0,
+  "ame": "33920"
+ },
+ "archi_fourbasse": {
+  "dofusId": 2484,
+  "name": "Fourapin le Chaud",
+  "hp": 7750,
+  "speed": 106,
+  "radius": 33,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_fourbasse",
+  "color": "#ffd27a",
+  "xp": 360,
+  "spells": [
+   {
+    "id": 6079,
+    "name": "Tir Embusqué",
+    "pa": 3,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 76,
+      "max": 80,
+      "steal": false
+     },
+     {
+      "k": "pa",
+      "n": -2,
+      "dur": 1
+     },
+     {
+      "k": "pa",
+      "n": -6,
+      "dur": 1
+     }
+    ]
+   },
+   {
+    "id": 6080,
+    "name": "L'Attaque du Chasseur",
+    "pa": 3,
+    "po": [
+     1,
+     3
+    ],
+    "relance": 2,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 92,
+  "res": {
+   "terre": 16,
+   "feu": 0,
+   "eau": 12,
+   "air": 10,
+   "neutre": -8
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 266,
+   "esquivePA": 20,
+   "esquivePM": 20,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "fourbasse",
+  "archiEchelle": 1.0,
+  "ame": "34095"
+ },
+ "archi_boomba": {
+  "dofusId": 2408,
+  "name": "Boombata le Garde",
+  "hp": 6500,
+  "speed": 106,
+  "radius": 35,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_boomba",
+  "color": "#ffd27a",
+  "xp": 368,
+  "spells": [
+   {
+    "id": 6058,
+    "name": "Bombe Pirate",
+    "pa": 5,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 1,
+    "anim": 0,
+    "zone": "C1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 36,
+      "max": 40,
+      "steal": false
+     }
+    ],
+    "missile": 3328,
+    "gfx": 3327
+   },
+   {
+    "id": 6059,
+    "name": "Feu d'Artifesse",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "C2",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 82,
+  "res": {
+   "terre": 8,
+   "feu": 18,
+   "eau": 0,
+   "air": 18,
+   "neutre": -12
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 266,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "boomba",
+  "archiEchelle": 1.0,
+  "ame": "34048"
+ },
+ "archi_nakunbra": {
+  "dofusId": 2538,
+  "name": "Nakuneuye le Borgne",
+  "hp": 6500,
+  "speed": 106,
+  "radius": 33,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_nakunbra",
+  "color": "#ffd27a",
+  "xp": 368,
+  "spells": [
+   {
+    "id": 6072,
+    "name": "Sus à l'ennemi !",
+    "pa": 2,
+    "po": [
+     1,
+     63
+    ],
+    "relance": 1,
+    "anim": 1,
+    "zone": "l1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "attire",
+      "n": 3
+     }
+    ]
+   },
+   {
+    "id": 6073,
+    "name": "Tranchage Mortel",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "neutre",
+      "min": 36,
+      "max": 40,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 82,
+  "res": {
+   "terre": -12,
+   "feu": 0,
+   "eau": 12,
+   "air": 12,
+   "neutre": 20
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 266,
+   "esquivePA": 0,
+   "esquivePM": 40,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "nakunbra",
+  "archiEchelle": 1.0,
+  "ame": "34084"
+ },
+ "archi_canondorf": {
+  "dofusId": 2419,
+  "name": "Caboume l'Artilleur",
+  "hp": 6500,
+  "speed": 106,
+  "radius": 34,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_canondorf",
+  "color": "#ffd27a",
+  "xp": 368,
+  "spells": [
+   {
+    "id": 6066,
+    "name": "Canon Tournoyant",
+    "pa": 2,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "C1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "repousse",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "id": 6067,
+    "name": "Gros Boulet Pirate",
+    "pa": 3,
+    "po": [
+     1,
+     63
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 31,
+      "max": 35,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 2
+     }
+    ],
+    "missile": 3329
+   }
+  ],
+  "level": 82,
+  "res": {
+   "terre": 24,
+   "feu": 12,
+   "eau": 0,
+   "air": -12,
+   "neutre": 8
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 266,
+   "esquivePA": 40,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "canondorf",
+  "archiEchelle": 1.0,
+  "ame": "34054"
  }
 }

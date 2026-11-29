@@ -72415,6 +72415,548 @@
    "icon": 85003,
    "level": 170,
    "ame": "archi_tsume_bozu"
+  },
+  "1771": {
+   "name": "Souris verte",
+   "icon": 15932,
+   "level": 56
+  },
+  "2506": {
+   "name": "Grelot",
+   "icon": 15529,
+   "level": 56
+  },
+  "1928": {
+   "name": "Défense de sanglier agressif",
+   "icon": 24051,
+   "level": 1
+  },
+  "648": {
+   "name": "Aile de Bourdard",
+   "icon": 104750,
+   "level": 56
+  },
+  "650": {
+   "name": "Duvet de Bourdard",
+   "icon": 54709,
+   "level": 56
+  },
+  "18187": {
+   "name": "Grande peau de larve champêtre",
+   "icon": 59635,
+   "level": 60
+  },
+  "2509": {
+   "name": "Dent de Larve Champêtre",
+   "icon": 47432,
+   "level": 56
+  },
+  "2507": {
+   "name": "Peau de Larve Champêtre",
+   "icon": 59652,
+   "level": 56
+  },
+  "7353": {
+   "name": "Marzwel Le Gobelin",
+   "icon": 32018,
+   "level": 1
+  },
+  "2486": {
+   "name": "Coque Endommagée",
+   "icon": 15944,
+   "level": 56
+  },
+  "18213": {
+   "name": "Boulon en bon état",
+   "icon": 15832,
+   "level": 60
+  },
+  "2555": {
+   "name": "Courroie en cuir",
+   "icon": 15946,
+   "level": 56
+  },
+  "32678": {
+   "name": "Fragment de carte de Marzwel 4/4",
+   "icon": 77042,
+   "level": 60
+  },
+  "2481": {
+   "name": "Chaîne de Robot Fléau",
+   "icon": 15943,
+   "level": 56
+  },
+  "2479": {
+   "name": "Fléau de Robot Fléau",
+   "icon": 15945,
+   "level": 56
+  },
+  "32677": {
+   "name": "Fragment de carte de Marzwel 3/4",
+   "icon": 77042,
+   "level": 60
+  },
+  "2482": {
+   "name": "Charnière Cassée",
+   "icon": 15942,
+   "level": 56
+  },
+  "2483": {
+   "name": "Bidule inutile",
+   "icon": 156005,
+   "level": 56
+  },
+  "32676": {
+   "name": "Fragment de carte de Marzwel 2/4",
+   "icon": 77042,
+   "level": 60
+  },
+  "6476": {
+   "name": "Griffe de Robionicle",
+   "icon": 47855,
+   "level": 56
+  },
+  "480": {
+   "name": "Minerai Étrange",
+   "icon": 39090,
+   "level": 56
+  },
+  "32675": {
+   "name": "Fragment de carte de Marzwel 1/4",
+   "icon": 77042,
+   "level": 60
+  },
+  "10664": {
+   "name": "Abragland",
+   "icon": 94015,
+   "level": 44
+  },
+  "2250": {
+   "name": "Bois de Tronknyde",
+   "icon": 38416,
+   "level": 39
+  },
+  "2564": {
+   "name": "Sourcils de Tronknyde",
+   "icon": 38574,
+   "level": 39
+  },
+  "16148": {
+   "name": "Poil d'Abrakne",
+   "icon": 54703,
+   "level": 46
+  },
+  "16149": {
+   "name": "Œil d'Abrakne",
+   "icon": 109609,
+   "level": 46
+  },
+  "8730": {
+   "name": "Coccyx du Corailleur",
+   "icon": 47012,
+   "level": 44
+  },
+  "8729": {
+   "name": "Corail usé",
+   "icon": 51002,
+   "level": 44
+  },
+  "9940": {
+   "name": "Nacre brute",
+   "icon": 51010,
+   "level": 45
+  },
+  "8732": {
+   "name": "Corail Kouraçao",
+   "icon": 51003,
+   "level": 42
+  },
+  "8744": {
+   "name": "Pince de Crustorail",
+   "icon": 47017,
+   "level": 42
+  },
+  "8733": {
+   "name": "Corail Malibout",
+   "icon": 51004,
+   "level": 42
+  },
+  "8734": {
+   "name": "Corail Passaoh",
+   "icon": 51005,
+   "level": 42
+  },
+  "8735": {
+   "name": "Corail Morito",
+   "icon": 51006,
+   "level": 42
+  },
+  "8749": {
+   "name": "Bulbe Kouraçao",
+   "icon": 36003,
+   "level": 43
+  },
+  "8745": {
+   "name": "Pétale Kouraçao",
+   "icon": 35003,
+   "level": 43
+  },
+  "8750": {
+   "name": "Bulbe Malibout",
+   "icon": 36006,
+   "level": 43
+  },
+  "8746": {
+   "name": "Pétale Malibout",
+   "icon": 35005,
+   "level": 43
+  },
+  "8751": {
+   "name": "Bulbe Passaoh",
+   "icon": 36004,
+   "level": 43
+  },
+  "8747": {
+   "name": "Pétale Passaoh",
+   "icon": 35004,
+   "level": 43
+  },
+  "8752": {
+   "name": "Bulbe Morito",
+   "icon": 36005,
+   "level": 43
+  },
+  "10082": {
+   "name": "Cocktail Moritov",
+   "icon": 24762,
+   "level": 44
+  },
+  "8748": {
+   "name": "Pétale Morito",
+   "icon": 35006,
+   "level": 43
+  },
+  "16376": {
+   "name": "Boules de Trukikol",
+   "icon": 35598,
+   "level": 97
+  },
+  "2607": {
+   "name": "Trukikol Mort",
+   "icon": 15600,
+   "level": 100
+  },
+  "17283": {
+   "name": "Engrais de Moon",
+   "icon": 24037,
+   "level": 1
+  },
+  "1018": {
+   "name": "Kole",
+   "icon": 15171,
+   "level": 100
+  },
+  "32716": {
+   "name": "Fragment de carte de Trukipik 4/5",
+   "icon": 77042,
+   "level": 100
+  },
+  "32717": {
+   "name": "Fragment de carte de Trukipik 5/5",
+   "icon": 77042,
+   "level": 100
+  },
+  "2253": {
+   "name": "Fleur de Gloutovore",
+   "icon": 35420,
+   "level": 100
+  },
+  "9528": {
+   "name": "Amulette de Lear",
+   "icon": 24048,
+   "level": 1
+  },
+  "2632": {
+   "name": "Glouto Rhum",
+   "icon": 15177,
+   "level": 100
+  },
+  "32715": {
+   "name": "Fragment de carte de Trukipik 3/5",
+   "icon": 77042,
+   "level": 100
+  },
+  "16879": {
+   "name": "Couronne de Fourbasse",
+   "icon": 16068,
+   "level": 97
+  },
+  "2254": {
+   "name": "Feuille de Fourbasse",
+   "icon": 36421,
+   "level": 100
+  },
+  "6736": {
+   "name": "Bourgeon de Fourbasse",
+   "icon": 108097,
+   "level": 100
+  },
+  "32714": {
+   "name": "Fragment de carte de Trukipik 2/5",
+   "icon": 77042,
+   "level": 100
+  },
+  "2605": {
+   "name": "Plume de Dostrogo",
+   "icon": 53662,
+   "level": 100
+  },
+  "32713": {
+   "name": "Fragment de carte de Trukipik 1/5",
+   "icon": 77042,
+   "level": 100
+  },
+  "17398": {
+   "name": "Trukipik",
+   "icon": 32119,
+   "level": 1
+  },
+  "998": {
+   "name": "Caleçon Mignon du Pirate",
+   "icon": 15163,
+   "level": 90
+  },
+  "13424": {
+   "name": "Troma du Vieux John",
+   "icon": 16005,
+   "level": 10
+  },
+  "17406": {
+   "name": "Mâchoire de pirate",
+   "icon": 47697,
+   "level": 1
+  },
+  "1009": {
+   "name": "Crâne de pirate",
+   "icon": 24017,
+   "level": 1
+  },
+  "13343": {
+   "name": "Nœud de Marin",
+   "icon": 15129,
+   "level": 90
+  },
+  "13496": {
+   "name": "Bandeau de Nakunbra",
+   "icon": 15088,
+   "level": 90
+  },
+  "2622": {
+   "name": "Boulet de Canondorf",
+   "icon": 164079,
+   "level": 90
+  },
+  "17075": {
+   "name": "Canif Rouillé",
+   "icon": 164078,
+   "level": 90
+  },
+  "17482": {
+   "name": "Degolas",
+   "icon": 32130,
+   "level": 1
+  },
+  "34126": {
+   "name": "Âme capturée : Blorie l'Assourdissante",
+   "icon": 85003,
+   "level": 60,
+   "ame": "archi_blop_coco"
+  },
+  "33877": {
+   "name": "Âme capturée : Bloporte le Veule",
+   "icon": 85003,
+   "level": 60,
+   "ame": "archi_blop_indigo"
+  },
+  "33876": {
+   "name": "Âme capturée : Blordur l'Infect",
+   "icon": 85003,
+   "level": 60,
+   "ame": "archi_blop_griotte"
+  },
+  "33878": {
+   "name": "Âme capturée : Blof l'Apathique",
+   "icon": 85003,
+   "level": 60,
+   "ame": "archi_blop_reinette"
+  },
+  "34078": {
+   "name": "Âme capturée : Souristiti l'Immortalisée",
+   "icon": 85003,
+   "level": 62,
+   "ame": "archi_souris_verte"
+  },
+  "34073": {
+   "name": "Âme capturée : Bourde le Maladroit",
+   "icon": 85003,
+   "level": 59,
+   "ame": "archi_bourdard"
+  },
+  "34074": {
+   "name": "Âme capturée : Larvaloeil l'Émue",
+   "icon": 85003,
+   "level": 64,
+   "ame": "archi_larve_champetre"
+  },
+  "34049": {
+   "name": "Âme capturée : Robocoop l'Échangé",
+   "icon": 85003,
+   "level": 61,
+   "ame": "archi_robot_fleau"
+  },
+  "33839": {
+   "name": "Âme capturée : Mallopiée l'Épineuse",
+   "icon": 85003,
+   "level": 65,
+   "ame": "archi_malle_outillee"
+  },
+  "33879": {
+   "name": "Âme capturée : Robiolego l'Assemblé",
+   "icon": 85003,
+   "level": 63,
+   "ame": "archi_robionicle"
+  },
+  "34043": {
+   "name": "Âme capturée : Bistou le Quêteur",
+   "icon": 85003,
+   "level": 28,
+   "ame": "archi_biblop_indigo"
+  },
+  "34044": {
+   "name": "Âme capturée : Bilvoezé le Bonimenteur",
+   "icon": 85003,
+   "level": 28,
+   "ame": "archi_biblop_coco"
+  },
+  "34120": {
+   "name": "Âme capturée : Bi le Partageur",
+   "icon": 85003,
+   "level": 28,
+   "ame": "archi_biblop_griotte"
+  },
+  "33875": {
+   "name": "Âme capturée : Bistou le Rieur",
+   "icon": 85003,
+   "level": 28,
+   "ame": "archi_biblop_reinette"
+  },
+  "34026": {
+   "name": "Âme capturée : Abrakroc l'édenté",
+   "icon": 85003,
+   "level": 50,
+   "ame": "archi_abraknyde"
+  },
+  "34019": {
+   "name": "Âme capturée : Tronkoneuz la Tranchante",
+   "icon": 85003,
+   "level": 45,
+   "ame": "archi_tronknyde"
+  },
+  "33868": {
+   "name": "Âme capturée : Abrakadnuzar",
+   "icon": 85003,
+   "level": 50,
+   "ame": "archi_abrakne"
+  },
+  "33959": {
+   "name": "Âme capturée : Corboyard l'Enigmatique",
+   "icon": 85003,
+   "level": 50,
+   "ame": "archi_corailleur"
+  },
+  "33961": {
+   "name": "Âme capturée : Crustterus l'Organique",
+   "icon": 85003,
+   "level": 48,
+   "ame": "archi_crustorail_kouracao"
+  },
+  "33962": {
+   "name": "Âme capturée : Crustensyl le Pragmatique",
+   "icon": 85003,
+   "level": 48,
+   "ame": "archi_crustorail_malibout"
+  },
+  "33964": {
+   "name": "Âme capturée : Crusmeyer le Pervers",
+   "icon": 85003,
+   "level": 48,
+   "ame": "archi_crustorail_passaoh"
+  },
+  "33963": {
+   "name": "Âme capturée : Cruskof le Rustre",
+   "icon": 85003,
+   "level": 48,
+   "ame": "archi_crustorail_morito"
+  },
+  "33974": {
+   "name": "Âme capturée : Palmbytch la Bronzée",
+   "icon": 85003,
+   "level": 49,
+   "ame": "archi_palmifleur_kouracao"
+  },
+  "33975": {
+   "name": "Âme capturée : Palmito le Menteur",
+   "icon": 85003,
+   "level": 49,
+   "ame": "archi_palmifleur_malibout"
+  },
+  "33977": {
+   "name": "Âme capturée : Palmiflette le Convivial",
+   "icon": 85003,
+   "level": 49,
+   "ame": "archi_palmifleur_passaoh"
+  },
+  "33976": {
+   "name": "Âme capturée : Palmiche le Serein",
+   "icon": 85003,
+   "level": 49,
+   "ame": "archi_palmifleur_morito"
+  },
+  "33827": {
+   "name": "Âme capturée : Trukul le Lent",
+   "icon": 85003,
+   "level": 100,
+   "ame": "archi_trukikol"
+  },
+  "33920": {
+   "name": "Âme capturée : Gloubibou le Gars",
+   "icon": 85003,
+   "level": 100,
+   "ame": "archi_gloutovore"
+  },
+  "34095": {
+   "name": "Âme capturée : Fourapin le Chaud",
+   "icon": 85003,
+   "level": 100,
+   "ame": "archi_fourbasse"
+  },
+  "34048": {
+   "name": "Âme capturée : Boombata le Garde",
+   "icon": 85003,
+   "level": 90,
+   "ame": "archi_boomba"
+  },
+  "34084": {
+   "name": "Âme capturée : Nakuneuye le Borgne",
+   "icon": 85003,
+   "level": 90,
+   "ame": "archi_nakunbra"
+  },
+  "34054": {
+   "name": "Âme capturée : Caboume l'Artilleur",
+   "icon": 85003,
+   "level": 90,
+   "ame": "archi_canondorf"
   }
  },
  "drops": {
@@ -96544,6 +97086,2160 @@
     "item": "20796",
     "chance": 1.5,
     "cond": "evenement"
+   }
+  ],
+  "souris_verte": [
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17132",
+    "chance": 45.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "1771",
+    "chance": 45.0
+   },
+   {
+    "item": "2506",
+    "chance": 7.56
+   },
+   {
+    "item": "16832",
+    "chance": 1.0
+   }
+  ],
+  "sanglier_agressif": [
+   {
+    "item": "1928",
+    "chance": 100.0,
+    "cond": "quete"
+   }
+  ],
+  "bourdard": [
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17132",
+    "chance": 46.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "648",
+    "chance": 46.0
+   },
+   {
+    "item": "650",
+    "chance": 7.68
+   },
+   {
+    "item": "16832",
+    "chance": 1.0
+   }
+  ],
+  "larve_champetre": [
+   {
+    "item": "18187",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "2509",
+    "chance": 45.0
+   },
+   {
+    "item": "17132",
+    "chance": 45.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "2507",
+    "chance": 7.48
+   },
+   {
+    "item": "16832",
+    "chance": 1.0
+   }
+  ],
+  "marzwel_le_gobelin": [
+   {
+    "item": "7353",
+    "chance": 100.0,
+    "cond": "evenement"
+   }
+  ],
+  "robot_pousse_pousse": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "2486",
+    "chance": 46.0
+   },
+   {
+    "item": "17132",
+    "chance": 46.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "18213",
+    "chance": 30.0,
+    "cond": "quete"
+   },
+   {
+    "item": "2555",
+    "chance": 7.64
+   },
+   {
+    "item": "32678",
+    "chance": 1.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "16827",
+    "chance": 1.0
+   }
+  ],
+  "robot_fleau": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "2481",
+    "chance": 46.0
+   },
+   {
+    "item": "17132",
+    "chance": 46.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "18213",
+    "chance": 30.0,
+    "cond": "quete"
+   },
+   {
+    "item": "2479",
+    "chance": 7.6
+   },
+   {
+    "item": "16827",
+    "chance": 1.0
+   },
+   {
+    "item": "32677",
+    "chance": 1.0,
+    "cond": "evenement"
+   }
+  ],
+  "malle_outillee": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "2482",
+    "chance": 45.0
+   },
+   {
+    "item": "17132",
+    "chance": 45.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "18213",
+    "chance": 30.0,
+    "cond": "quete"
+   },
+   {
+    "item": "2483",
+    "chance": 7.44
+   },
+   {
+    "item": "32676",
+    "chance": 1.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "16827",
+    "chance": 1.0
+   }
+  ],
+  "robionicle": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17132",
+    "chance": 45.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "6476",
+    "chance": 45.0
+   },
+   {
+    "item": "18213",
+    "chance": 30.0,
+    "cond": "quete"
+   },
+   {
+    "item": "480",
+    "chance": 7.52
+   },
+   {
+    "item": "32675",
+    "chance": 1.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "16827",
+    "chance": 1.0
+   }
+  ],
+  "biblop_indigo": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17126",
+    "chance": 54.0,
+    "metier": {
+     "id": 41,
+     "min": 30
+    },
+    "chasse": true
+   },
+   {
+    "item": "1777",
+    "chance": 54.0
+   },
+   {
+    "item": "2558",
+    "chance": 8.9
+   },
+   {
+    "item": "16827",
+    "chance": 1.0
+   }
+  ],
+  "biblop_coco": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "1770",
+    "chance": 54.0
+   },
+   {
+    "item": "17126",
+    "chance": 54.0,
+    "metier": {
+     "id": 41,
+     "min": 30
+    },
+    "chasse": true
+   },
+   {
+    "item": "2558",
+    "chance": 8.9
+   },
+   {
+    "item": "16827",
+    "chance": 1.0
+   }
+  ],
+  "biblop_griotte": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "1775",
+    "chance": 54.0
+   },
+   {
+    "item": "17126",
+    "chance": 54.0,
+    "metier": {
+     "id": 41,
+     "min": 30
+    },
+    "chasse": true
+   },
+   {
+    "item": "2558",
+    "chance": 8.9
+   },
+   {
+    "item": "16827",
+    "chance": 1.0
+   }
+  ],
+  "biblop_reinette": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17126",
+    "chance": 54.0,
+    "metier": {
+     "id": 41,
+     "min": 30
+    },
+    "chasse": true
+   },
+   {
+    "item": "1773",
+    "chance": 54.0
+   },
+   {
+    "item": "2558",
+    "chance": 8.9
+   },
+   {
+    "item": "16827",
+    "chance": 1.0
+   }
+  ],
+  "abraknyde": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "435",
+    "chance": 48.0
+   },
+   {
+    "item": "17128",
+    "chance": 48.0,
+    "metier": {
+     "id": 41,
+     "min": 40
+    },
+    "chasse": true
+   },
+   {
+    "item": "464",
+    "chance": 8.04
+   },
+   {
+    "item": "463",
+    "chance": 8.0
+   },
+   {
+    "item": "10664",
+    "chance": 1.2
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   }
+  ],
+  "tronknyde": [
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17128",
+    "chance": 49.0,
+    "metier": {
+     "id": 41,
+     "min": 40
+    },
+    "chasse": true
+   },
+   {
+    "item": "2250",
+    "chance": 49.0
+   },
+   {
+    "item": "2564",
+    "chance": 8.24
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   }
+  ],
+  "abrakne": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17128",
+    "chance": 48.0,
+    "metier": {
+     "id": 41,
+     "min": 40
+    },
+    "chasse": true
+   },
+   {
+    "item": "16148",
+    "chance": 48.0
+   },
+   {
+    "item": "16149",
+    "chance": 8.04
+   },
+   {
+    "item": "463",
+    "chance": 8.0
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   }
+  ],
+  "arakne_poilue": [
+   {
+    "item": "17128",
+    "chance": 49.0,
+    "metier": {
+     "id": 41,
+     "min": 40
+    },
+    "chasse": true
+   },
+   {
+    "item": "1652",
+    "chance": 49.0
+   },
+   {
+    "item": "2653",
+    "chance": 8.12
+   },
+   {
+    "item": "16834",
+    "chance": 1.0
+   }
+  ],
+  "corailleur": [
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17130",
+    "chance": 48.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8730",
+    "chance": 48.0
+   },
+   {
+    "item": "8729",
+    "chance": 8.04
+   },
+   {
+    "item": "9940",
+    "chance": 2.41
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "crustorail_kouracao": [
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17130",
+    "chance": 49.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8732",
+    "chance": 48.0
+   },
+   {
+    "item": "8744",
+    "chance": 8.1
+   },
+   {
+    "item": "9940",
+    "chance": 2.44
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "crustorail_malibout": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17130",
+    "chance": 49.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8733",
+    "chance": 48.0
+   },
+   {
+    "item": "8744",
+    "chance": 8.1
+   },
+   {
+    "item": "9940",
+    "chance": 2.44
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "crustorail_passaoh": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17130",
+    "chance": 49.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8734",
+    "chance": 48.0
+   },
+   {
+    "item": "8744",
+    "chance": 8.1
+   },
+   {
+    "item": "9940",
+    "chance": 2.44
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "crustorail_morito": [
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17130",
+    "chance": 49.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8735",
+    "chance": 48.0
+   },
+   {
+    "item": "8744",
+    "chance": 8.1
+   },
+   {
+    "item": "9940",
+    "chance": 2.44
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "palmifleur_kouracao": [
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17130",
+    "chance": 48.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8749",
+    "chance": 48.0
+   },
+   {
+    "item": "8745",
+    "chance": 8.08
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "palmifleur_malibout": [
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "8750",
+    "chance": 48.0
+   },
+   {
+    "item": "17130",
+    "chance": 48.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8746",
+    "chance": 8.08
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "palmifleur_passaoh": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "8751",
+    "chance": 48.0
+   },
+   {
+    "item": "17130",
+    "chance": 48.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8747",
+    "chance": 8.08
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "palmifleur_morito": [
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "8752",
+    "chance": 48.0
+   },
+   {
+    "item": "17130",
+    "chance": 48.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "10082",
+    "chance": 40.0,
+    "cond": "quete"
+   },
+   {
+    "item": "8748",
+    "chance": 8.08
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "trukikol": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "16376",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "2607",
+    "chance": 36.0
+   },
+   {
+    "item": "17140",
+    "chance": 36.0,
+    "metier": {
+     "id": 41,
+     "min": 100
+    },
+    "chasse": true
+   },
+   {
+    "item": "17283",
+    "chance": 30.0,
+    "cond": "quete"
+   },
+   {
+    "item": "1018",
+    "chance": 6.04
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   },
+   {
+    "item": "32716",
+    "chance": 1.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "32717",
+    "chance": 0.5,
+    "cond": "evenement"
+   }
+  ],
+  "gloutovore": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "2253",
+    "chance": 36.0
+   },
+   {
+    "item": "17140",
+    "chance": 36.0,
+    "metier": {
+     "id": 41,
+     "min": 100
+    },
+    "chasse": true
+   },
+   {
+    "item": "17283",
+    "chance": 30.0,
+    "cond": "quete"
+   },
+   {
+    "item": "9528",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "1018",
+    "chance": 6.04
+   },
+   {
+    "item": "2632",
+    "chance": 6.0
+   },
+   {
+    "item": "32715",
+    "chance": 1.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   },
+   {
+    "item": "32717",
+    "chance": 0.5,
+    "cond": "evenement"
+   }
+  ],
+  "fourbasse": [
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "16879",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "2254",
+    "chance": 36.0
+   },
+   {
+    "item": "17140",
+    "chance": 36.0,
+    "metier": {
+     "id": 41,
+     "min": 100
+    },
+    "chasse": true
+   },
+   {
+    "item": "17283",
+    "chance": 30.0,
+    "cond": "quete"
+   },
+   {
+    "item": "1018",
+    "chance": 6.04
+   },
+   {
+    "item": "6736",
+    "chance": 6.0
+   },
+   {
+    "item": "32714",
+    "chance": 1.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   },
+   {
+    "item": "32717",
+    "chance": 0.5,
+    "cond": "evenement"
+   }
+  ],
+  "dostrogo": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "21618",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17140",
+    "chance": 36.0,
+    "metier": {
+     "id": 41,
+     "min": 100
+    },
+    "chasse": true
+   },
+   {
+    "item": "2605",
+    "chance": 36.0
+   },
+   {
+    "item": "1018",
+    "chance": 6.04
+   },
+   {
+    "item": "32713",
+    "chance": 1.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   },
+   {
+    "item": "32717",
+    "chance": 0.5,
+    "cond": "evenement"
+   }
+  ],
+  "trukipik": [
+   {
+    "item": "17398",
+    "chance": 100.0,
+    "cond": "evenement"
+   }
+  ],
+  "boomba": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17138",
+    "chance": 39.0,
+    "metier": {
+     "id": 41,
+     "min": 90
+    },
+    "chasse": true
+   },
+   {
+    "item": "998",
+    "chance": 39.0
+   },
+   {
+    "item": "13424",
+    "chance": 12.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17406",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "1009",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "13343",
+    "chance": 6.44
+   },
+   {
+    "item": "10831",
+    "chance": 1.2
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "nakunbra": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "13496",
+    "chance": 39.0
+   },
+   {
+    "item": "17138",
+    "chance": 39.0,
+    "metier": {
+     "id": 41,
+     "min": 90
+    },
+    "chasse": true
+   },
+   {
+    "item": "1009",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "13424",
+    "chance": 12.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "13343",
+    "chance": 6.44
+   },
+   {
+    "item": "10831",
+    "chance": 1.2
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "canondorf": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "2622",
+    "chance": 39.0
+   },
+   {
+    "item": "17138",
+    "chance": 39.0,
+    "metier": {
+     "id": 41,
+     "min": 90
+    },
+    "chasse": true
+   },
+   {
+    "item": "17406",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "13424",
+    "chance": 12.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "1009",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "13343",
+    "chance": 6.44
+   },
+   {
+    "item": "10831",
+    "chance": 1.2
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "ricanif": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17138",
+    "chance": 39.0,
+    "metier": {
+     "id": 41,
+     "min": 90
+    },
+    "chasse": true
+   },
+   {
+    "item": "17075",
+    "chance": 39.0
+   },
+   {
+    "item": "13424",
+    "chance": 12.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "1009",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "17406",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "13343",
+    "chance": 6.44
+   },
+   {
+    "item": "10831",
+    "chance": 1.2
+   },
+   {
+    "item": "16831",
+    "chance": 1.0
+   }
+  ],
+  "degolas": [
+   {
+    "item": "17482",
+    "chance": 100.0,
+    "cond": "evenement"
+   }
+  ],
+  "archi_blop_coco": [
+   {
+    "item": "17132",
+    "chance": 92.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "1770",
+    "chance": 92.0
+   },
+   {
+    "item": "2558",
+    "chance": 7.6
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_blop_indigo": [
+   {
+    "item": "1777",
+    "chance": 92.0
+   },
+   {
+    "item": "17132",
+    "chance": 92.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "2558",
+    "chance": 7.6
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_blop_griotte": [
+   {
+    "item": "17132",
+    "chance": 92.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "1775",
+    "chance": 92.0
+   },
+   {
+    "item": "2558",
+    "chance": 7.6
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_blop_reinette": [
+   {
+    "item": "17132",
+    "chance": 92.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "1773",
+    "chance": 92.0
+   },
+   {
+    "item": "2558",
+    "chance": 7.6
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_souris_verte": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17132",
+    "chance": 91.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "1771",
+    "chance": 91.0
+   },
+   {
+    "item": "2506",
+    "chance": 7.56
+   },
+   {
+    "item": "16832",
+    "chance": 2.0
+   }
+  ],
+  "archi_bourdard": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "648",
+    "chance": 92.0
+   },
+   {
+    "item": "17132",
+    "chance": 92.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "650",
+    "chance": 7.68
+   },
+   {
+    "item": "16832",
+    "chance": 2.0
+   }
+  ],
+  "archi_larve_champetre": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "18187",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "2509",
+    "chance": 90.0
+   },
+   {
+    "item": "17132",
+    "chance": 90.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "2507",
+    "chance": 7.48
+   },
+   {
+    "item": "16832",
+    "chance": 2.0
+   }
+  ],
+  "archi_robot_fleau": [
+   {
+    "item": "17132",
+    "chance": 91.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "2481",
+    "chance": 91.0
+   },
+   {
+    "item": "18213",
+    "chance": 60.0,
+    "cond": "quete"
+   },
+   {
+    "item": "2479",
+    "chance": 7.6
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_malle_outillee": [
+   {
+    "item": "2482",
+    "chance": 89.0
+   },
+   {
+    "item": "17132",
+    "chance": 89.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "18213",
+    "chance": 60.0,
+    "cond": "quete"
+   },
+   {
+    "item": "2483",
+    "chance": 7.44
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_robionicle": [
+   {
+    "item": "17132",
+    "chance": 90.0,
+    "metier": {
+     "id": 41,
+     "min": 60
+    },
+    "chasse": true
+   },
+   {
+    "item": "6476",
+    "chance": 90.0
+   },
+   {
+    "item": "18213",
+    "chance": 60.0,
+    "cond": "quete"
+   },
+   {
+    "item": "480",
+    "chance": 7.52
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_biblop_indigo": [
+   {
+    "item": "17126",
+    "chance": 100.0,
+    "metier": {
+     "id": 41,
+     "min": 30
+    },
+    "chasse": true
+   },
+   {
+    "item": "1777",
+    "chance": 100.0
+   },
+   {
+    "item": "2558",
+    "chance": 8.9
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_biblop_coco": [
+   {
+    "item": "1770",
+    "chance": 100.0
+   },
+   {
+    "item": "17126",
+    "chance": 100.0,
+    "metier": {
+     "id": 41,
+     "min": 30
+    },
+    "chasse": true
+   },
+   {
+    "item": "2558",
+    "chance": 8.9
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_biblop_griotte": [
+   {
+    "item": "17126",
+    "chance": 100.0,
+    "metier": {
+     "id": 41,
+     "min": 30
+    },
+    "chasse": true
+   },
+   {
+    "item": "1775",
+    "chance": 100.0
+   },
+   {
+    "item": "2558",
+    "chance": 8.9
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_biblop_reinette": [
+   {
+    "item": "1773",
+    "chance": 100.0
+   },
+   {
+    "item": "17126",
+    "chance": 100.0,
+    "metier": {
+     "id": 41,
+     "min": 30
+    },
+    "chasse": true
+   },
+   {
+    "item": "2558",
+    "chance": 8.9
+   },
+   {
+    "item": "16827",
+    "chance": 2.0
+   }
+  ],
+  "archi_abraknyde": [
+   {
+    "item": "463",
+    "chance": 96.0
+   },
+   {
+    "item": "435",
+    "chance": 96.0
+   },
+   {
+    "item": "17128",
+    "chance": 96.0,
+    "metier": {
+     "id": 41,
+     "min": 40
+    },
+    "chasse": true
+   },
+   {
+    "item": "464",
+    "chance": 8.04
+   },
+   {
+    "item": "10664",
+    "chance": 2.4
+   },
+   {
+    "item": "16835",
+    "chance": 2.0
+   }
+  ],
+  "archi_tronknyde": [
+   {
+    "item": "2250",
+    "chance": 99.0
+   },
+   {
+    "item": "17128",
+    "chance": 99.0,
+    "metier": {
+     "id": 41,
+     "min": 40
+    },
+    "chasse": true
+   },
+   {
+    "item": "2564",
+    "chance": 8.24
+   },
+   {
+    "item": "16835",
+    "chance": 2.0
+   }
+  ],
+  "archi_abrakne": [
+   {
+    "item": "17128",
+    "chance": 96.0,
+    "metier": {
+     "id": 41,
+     "min": 40
+    },
+    "chasse": true
+   },
+   {
+    "item": "463",
+    "chance": 96.0
+   },
+   {
+    "item": "16148",
+    "chance": 48.0
+   },
+   {
+    "item": "16149",
+    "chance": 8.04
+   },
+   {
+    "item": "16835",
+    "chance": 2.0
+   }
+  ],
+  "archi_corailleur": [
+   {
+    "item": "17130",
+    "chance": 96.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8730",
+    "chance": 96.0
+   },
+   {
+    "item": "9940",
+    "chance": 8.04
+   },
+   {
+    "item": "8729",
+    "chance": 8.04
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_crustorail_kouracao": [
+   {
+    "item": "17130",
+    "chance": 97.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8732",
+    "chance": 97.0
+   },
+   {
+    "item": "8744",
+    "chance": 16.0
+   },
+   {
+    "item": "9940",
+    "chance": 8.12
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_crustorail_malibout": [
+   {
+    "item": "8733",
+    "chance": 97.0
+   },
+   {
+    "item": "17130",
+    "chance": 97.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8744",
+    "chance": 16.0
+   },
+   {
+    "item": "9940",
+    "chance": 8.12
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_crustorail_passaoh": [
+   {
+    "item": "8734",
+    "chance": 97.0
+   },
+   {
+    "item": "17130",
+    "chance": 97.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8744",
+    "chance": 16.0
+   },
+   {
+    "item": "9940",
+    "chance": 8.12
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_crustorail_morito": [
+   {
+    "item": "17130",
+    "chance": 97.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8735",
+    "chance": 97.0
+   },
+   {
+    "item": "8744",
+    "chance": 16.0
+   },
+   {
+    "item": "9940",
+    "chance": 8.12
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_palmifleur_kouracao": [
+   {
+    "item": "17130",
+    "chance": 97.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8749",
+    "chance": 97.0
+   },
+   {
+    "item": "8745",
+    "chance": 8.08
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_palmifleur_malibout": [
+   {
+    "item": "17130",
+    "chance": 97.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8750",
+    "chance": 97.0
+   },
+   {
+    "item": "8746",
+    "chance": 8.08
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_palmifleur_passaoh": [
+   {
+    "item": "17130",
+    "chance": 97.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8751",
+    "chance": 97.0
+   },
+   {
+    "item": "8747",
+    "chance": 8.08
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_palmifleur_morito": [
+   {
+    "item": "17130",
+    "chance": 97.0,
+    "metier": {
+     "id": 41,
+     "min": 50
+    },
+    "chasse": true
+   },
+   {
+    "item": "8752",
+    "chance": 97.0
+   },
+   {
+    "item": "8748",
+    "chance": 8.08
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_trukikol": [
+   {
+    "item": "16376",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "17140",
+    "chance": 72.0,
+    "metier": {
+     "id": 41,
+     "min": 100
+    },
+    "chasse": true
+   },
+   {
+    "item": "2607",
+    "chance": 72.0
+   },
+   {
+    "item": "17283",
+    "chance": 60.0,
+    "cond": "quete"
+   },
+   {
+    "item": "1018",
+    "chance": 6.04
+   },
+   {
+    "item": "16835",
+    "chance": 2.0
+   }
+  ],
+  "archi_gloutovore": [
+   {
+    "item": "2253",
+    "chance": 72.0
+   },
+   {
+    "item": "17140",
+    "chance": 72.0,
+    "metier": {
+     "id": 41,
+     "min": 100
+    },
+    "chasse": true
+   },
+   {
+    "item": "17283",
+    "chance": 60.0,
+    "cond": "quete"
+   },
+   {
+    "item": "9528",
+    "chance": 50.0,
+    "cond": "quete"
+   },
+   {
+    "item": "2632",
+    "chance": 12.0
+   },
+   {
+    "item": "1018",
+    "chance": 6.04
+   },
+   {
+    "item": "16835",
+    "chance": 2.0
+   }
+  ],
+  "archi_fourbasse": [
+   {
+    "item": "16879",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "17140",
+    "chance": 72.0,
+    "metier": {
+     "id": 41,
+     "min": 100
+    },
+    "chasse": true
+   },
+   {
+    "item": "2254",
+    "chance": 72.0
+   },
+   {
+    "item": "17283",
+    "chance": 60.0,
+    "cond": "quete"
+   },
+   {
+    "item": "1018",
+    "chance": 6.04
+   },
+   {
+    "item": "16835",
+    "chance": 2.0
+   }
+  ],
+  "archi_boomba": [
+   {
+    "item": "17138",
+    "chance": 77.0,
+    "metier": {
+     "id": 41,
+     "min": 90
+    },
+    "chasse": true
+   },
+   {
+    "item": "998",
+    "chance": 77.0
+   },
+   {
+    "item": "17406",
+    "chance": 24.0,
+    "cond": "quete"
+   },
+   {
+    "item": "1009",
+    "chance": 24.0,
+    "cond": "quete"
+   },
+   {
+    "item": "13424",
+    "chance": 20.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "13343",
+    "chance": 6.44
+   },
+   {
+    "item": "10831",
+    "chance": 2.4
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_nakunbra": [
+   {
+    "item": "17138",
+    "chance": 77.0,
+    "metier": {
+     "id": 41,
+     "min": 90
+    },
+    "chasse": true
+   },
+   {
+    "item": "13496",
+    "chance": 77.0
+   },
+   {
+    "item": "1009",
+    "chance": 24.0,
+    "cond": "quete"
+   },
+   {
+    "item": "13424",
+    "chance": 20.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "13343",
+    "chance": 6.44
+   },
+   {
+    "item": "10831",
+    "chance": 2.4
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
+   }
+  ],
+  "archi_canondorf": [
+   {
+    "item": "17138",
+    "chance": 77.0,
+    "metier": {
+     "id": 41,
+     "min": 90
+    },
+    "chasse": true
+   },
+   {
+    "item": "2622",
+    "chance": 77.0
+   },
+   {
+    "item": "17406",
+    "chance": 24.0,
+    "cond": "quete"
+   },
+   {
+    "item": "1009",
+    "chance": 24.0,
+    "cond": "quete"
+   },
+   {
+    "item": "13424",
+    "chance": 20.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "13343",
+    "chance": 6.44
+   },
+   {
+    "item": "10831",
+    "chance": 2.4
+   },
+   {
+    "item": "16831",
+    "chance": 2.0
    }
   ]
  },
