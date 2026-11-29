@@ -3773,7 +3773,11 @@
 "muldo": "mont_3588"
 },
 "zones": {
-"dragodinde": "mont_639_zones.4774358d.webp",
-"muldo": "mont_3588_zones.b6522a73.webp"
+"dragodinde": "mont_639_zones.e2769e14.webp",
+"muldo": "mont_3588_zones.6dffb05e.webp"
+},
+"zonesDessus": {
+"dragodinde": "mont_639_dessus_zones.8324d816.webp",
+"muldo": "mont_3588_dessus_zones.e0647769.webp"
 }
 }
