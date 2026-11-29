@@ -875,3 +875,22 @@ Toutes sont refaites avec `HD=2` : planche dessinée 2 fois plus grand, `meta.hd
   monture sont coupées à ce nœud (`COUPE=carried_2_0 COTE=dessous|dessus` de build_scene.py / build_char.py) : `mont_639` sous le
   cavalier, `mont_639_dessus` devant lui. Squelettes 2, 639 et 3588 gardés dans `cache-dofus/montures/`. Après un nouvel export
   de classe (squelette_export.py), relancer cavalier_export.py.
+
+## Trous de la carte (29 nov. 2026, choix « Trous des régions en jeu, ≤ niv 90 »)
+- Audit : cartes du dehors officielles (mapsinformation, worldMap 1, une par coordonnée) contre `monde.json` ; détail par région dans
+  `/mnt/project-files/cartes-manquantes/audit.md`. Restent pour leur version : Dents de Pierre, Landes de Cania, Village des Kanigs
+  (140-150), Jungle obscure, labos des Wabbits, milieu de Frigost, Bonta, Brâkmar, Sidimote, Forêt Maléfique et les îles.
+- `trous/liste.json` : 749 cartes de 10 sous-zones (Champs 68, Massif 54, Lac 56 de Cania ; Orée des Abraknydes 169 ; Marécages
+  nauséabonds 232 et Village des Éleveurs 182 ; Jungle Interdite 165 et Chemin du Crâne 167 à Moon ; Plage de Corail 453 et Village
+  des Plaines herbeuses 465 à Otomaï), toutes reliées à pied au monde. Drapeau `v06` (public), `v07` pour Otomaï (`trous/drapeaux.py`).
+- Textures : `trous/tex.py <map_*.json> <textures-1x> <sortie>` sort chaque gfx par son nom de Texture2D (trouve aussi les petits sols).
+- Chaîne : `map_dump.py`, `FOND_COULEUR=1 PARTAGE=1 world_export.py`, `bords_fondu.py`, `COURANTE=1 batiments.py`, `decor_par_carte.py`
+  (plus de 30 min : à lancer en arrière-plan sans limite), `regions_monde.py joindre`, `monde_continent.py fusion`, `trous/drapeaux.py`,
+  `particules.py` (dossier `particles/` de `cache-dofus/particules.tar.gz`) + `particules_amakna.py` (particules.webp repris sur R2),
+  `reperes.py`, `raccord_doubles.py`, `regions07/doubles07.py`, `zaaps_amakna.py` (Zaaps Champs et Lac de Cania),
+  `regions_monde.py scinder`, `mer.py` (cartes neuves au bord du monde), `trous/recoltes.py`, `trous/carte.py` (APRÈS scinder,
+  carte.webp repris sur R2), `plan_carte.py`, `envoi.mjs`.
+- Contenu (`trous/contenu.sh`, à relancer tel quel sur un main plus récent) : relevés `trous/releves.py`, monstres (squelettes du PC
+  dans `cache-dofus/bones-trous/`, planches SCALE 2.5 ; 1.6 Bourdard, Corailleur, Gloutovore ; 1.2 Degolas ; 0.8 Fourbasse),
+  archimonstres (Blops du Lac compris), butin, âmes, quête de l'Ocre, XP, sous-zones (`trous/sous_zones.py`), musiques (`trous/sons.py` :
+  chaque sous-zone reprend celles d'une voisine de sa région).

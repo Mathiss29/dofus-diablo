@@ -1025,7 +1025,8 @@
     454,
     457,
     471,
-    468
+    468,
+    453
    ],
    "discussion": [
     {
@@ -14095,6 +14096,20 @@
     [
      "Glace et marée",
      "Les Bakazakos et les Tsume-bozus gèlent et noient les pèlerins. Arrête-les."
+    ]
+   ],
+   "453": [
+    [
+     "Plage rouge",
+     "Les Crustorails ont envahi la Plage de Corail. Rends le sable aux baigneurs."
+    ],
+    [
+     "Fleurs carnivores",
+     "Les Palmifleurs mordent tout ce qui passe sur la plage. Taille-les."
+    ],
+    [
+     "Récif hanté",
+     "Les Corailleurs sortent du récif à chaque marée. Renvoie-les au fond."
     ]
    ]
   }

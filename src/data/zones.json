@@ -3229,6 +3229,54 @@
       101420.0
      ],
      "sub": 951
+    },
+    {
+     "name": "Zaap Massif de Cania",
+     "map": [
+      -13,
+      -28
+     ],
+     "zaap": [
+      -10596,
+      5143.0
+     ],
+     "sub": 54
+    },
+    {
+     "name": "Zaap Village des Éleveurs",
+     "map": [
+      -16,
+      1
+     ],
+     "zaap": [
+      -14423,
+      30061.5
+     ],
+     "sub": 182
+    },
+    {
+     "name": "Zaap Champs de Cania",
+     "map": [
+      -27,
+      -36
+     ],
+     "zaap": [
+      -27753,
+      -1715.5
+     ],
+     "sub": 68
+    },
+    {
+     "name": "Zaap Lac de Cania",
+     "map": [
+      -3,
+      -42
+     ],
+     "zaap": [
+      1616,
+      -7069.0
+     ],
+     "sub": 56
     }
    ],
    "portes": [

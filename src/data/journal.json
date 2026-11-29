@@ -2472,6 +2472,20 @@
             "details": "52 cartes et 8 monstres officiels de niveau 150 à 160, archimonstres et récoltes compris.",
             "icone": "carte",
             "etiquettes": ["Île de Grobe", "Niveau 150", "Partie de test"]
+          },
+          {
+            "titre": "Plus de trous sur la carte",
+            "phrase": "Massif, Lac et Champs de Cania, Orée des Abraknydes et Marécages nauséabonds ouvrent enfin.",
+            "details": "431 cartes à Cania, 59 aux Abraknydes et 83 chez les Koalaks, avec 17 monstres officiels, leurs archimonstres et leurs récoltes. Deux Zaaps de plus : Champs de Cania et Lac de Cania.",
+            "icone": "carte",
+            "etiquettes": ["Cania", "Niveau 50"]
+          },
+          {
+            "titre": "La Plage de Corail et Moon",
+            "phrase": "Le cœur de l'Île de Moon et la Plage de Corail d'Otomaï se visitent enfin.",
+            "details": "Boombas, Canondorfs et Trukikols à Moon jusqu'au niveau 90. Crustorails, Palmifleurs et Corailleurs à Otomaï, en partie de test.",
+            "icone": "carte",
+            "etiquettes": ["Île de Moon", "Otomaï"]
           }
         ],
         "Corrections": [
