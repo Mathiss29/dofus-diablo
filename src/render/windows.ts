@@ -166,6 +166,23 @@ export const SUCCES_CATS = [
 ];
 /** Entrée « Titres et ornements » de la colonne des succès (9C). */
 const TITRES = '__titres';
+/** Défilement des listes d'une fenêtre (repérées par leur classe et leur rang), à remettre après un redessin. */
+function positionsDefilement(w: HTMLElement): [string, number, number][] {
+  const r: [string, number, number][] = [];
+  for (const e of Array.from(w.querySelectorAll<HTMLElement>('*'))) {
+    if (!e.scrollTop) continue;
+    const cle = `${e.tagName}.${e.className}`, i = Array.from(w.querySelectorAll<HTMLElement>(e.tagName)).filter(x => x.className === e.className).indexOf(e);
+    r.push([cle, i, e.scrollTop]);
+  }
+  return r;
+}
+function remettreDefilement(w: HTMLElement, pos: [string, number, number][]) {
+  for (const [cle, i, top] of pos) {
+    const [tag, ...cls] = cle.split('.'), nom = cls.join('.');
+    const e = Array.from(w.querySelectorAll<HTMLElement>(tag)).filter(x => x.className === nom)[i];
+    if (e) e.scrollTop = top;
+  }
+}
 const CADENAS_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path fill="none" stroke="#a9a48b" stroke-width="2" d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2" fill="#a9a48b"/></svg>';
 import { LADDER_CSS, VueLadder, chargerLadder, idDuPerso, ladderCharge } from './ladder';
 import { HDV_CSS, VueHdv } from './hdvVue';
@@ -1332,7 +1349,15 @@ export class Windows {
   /** Redessine si la fenêtre est ouverte (après un ramassage, un niveau...). */
   refresh() { if (this.win) this.render(); }
 
+  /** Fenêtre et onglet du dernier dessin : un redessin du même écran (cadenas, équiper...) garde la position de défilement. */
+  private dessine = '';
   private render() {
+    const ecran = `${this.mode}|${this.tab}|${this.kind}`, defil = this.win && this.dessine === ecran ? positionsDefilement(this.win) : null;
+    this.dessine = ecran;
+    this.renderEcran();
+    if (defil) remettreDefilement(this.win!, defil);
+  }
+  private renderEcran() {
     if (this.mode === 'guide') this.renderGuide();
     else if (this.mode === 'car') this.renderCarac(); else if (this.mode === 'job') this.renderJob(); else if (this.mode === 'art') this.renderArt(); else if (this.mode === 'opt') this.renderOpt();
     else if (this.mode === 'sorts') this.renderSorts(); else if (this.mode === 'quetes') this.renderQuetes();
@@ -1383,8 +1408,10 @@ export class Windows {
               <span class="k">${p.kamas.toLocaleString('fr-FR')} <img src="${INV}/kamas.png" alt="" title="Kamas"></span></div>
             <div class="foot"><span>Butin affiché au sol</span>
               <select data-filter style="width:auto">${['Tout', 'Rare et plus', 'Épique et plus'].map((n, i) => `<option value="${i}" ${p.lootFilter === i ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-            <div class="foot" title="Les objets ramassés sont défaits tout de suite : runes (et kamas sans l'Hôtel de Vente) dans le sac, une coiffe, cape ou bouclier inconnu rejoint ta collection. Jamais un objet meilleur que celui que tu portes, ni un objet sous cadenas (panoplies et Légendaires en ont un tout seuls)."><span>Défaire au ramassage</span>
+            <div class="foot" title="Les objets ramassés sont défaits tout de suite : runes (et kamas sans l'Hôtel de Vente) dans le sac, une coiffe, cape ou bouclier inconnu rejoint ta collection. Jamais un objet meilleur que celui que tu portes, ni un objet sous cadenas (panoplies et Légendaires en ont un tout seuls, voir « Cadenas tout seul »)."><span>Défaire au ramassage</span>
               <select data-autodef style="width:auto">${([['', 'Jamais'], ['commun', 'Les Communs'], ['rare', 'Communs et Rares']] as const).map(([k, n]) => `<option value="${k}" ${(p.autoDefaire ?? '') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+            <div class="foot" title="Au ramassage, les objets de panoplie et les Légendaires (ou mieux) reçoivent un cadenas tout seuls, pour ne jamais les défaire par erreur. Ctrl + clic l'ôte."><span>Cadenas tout seul</span>
+              <select data-cadauto style="width:auto"><option value="1" ${p.cadenasAuto ? 'selected' : ''}>Panoplies et Légendaires</option><option value="0" ${p.cadenasAuto ? '' : 'selected'}>Jamais</option></select></div>
           </div>
         </div>
       </div>`;
@@ -1401,6 +1428,7 @@ export class Windows {
     w.querySelector<HTMLSelectElement>('[data-kind]')!.addEventListener('change', e => { this.kind = (e.target as HTMLSelectElement).value; this.render(); });
     w.querySelector<HTMLSelectElement>('[data-filter]')!.addEventListener('change', e => { p.lootFilter = +(e.target as HTMLSelectElement).value; this.render(); });
     w.querySelector<HTMLSelectElement>('[data-autodef]')!.addEventListener('change', e => { const v = (e.target as HTMLSelectElement).value; p.autoDefaire = v === 'commun' || v === 'rare' ? v : null; this.changed(); });
+    w.querySelector<HTMLSelectElement>('[data-cadauto]')!.addEventListener('change', e => { p.cadenasAuto = (e.target as HTMLSelectElement).value === '1'; this.changed(); });
     w.querySelectorAll('select').forEach(s => s.addEventListener('keydown', e => e.stopPropagation()));
     const inp = w.querySelector<HTMLInputElement>('[data-search]')!;
     inp.addEventListener('input', () => { this.search = inp.value; this.render(); const m = this.win!.querySelector<HTMLInputElement>('[data-search]')!; m.focus(); m.setSelectionRange(m.value.length, m.value.length); });

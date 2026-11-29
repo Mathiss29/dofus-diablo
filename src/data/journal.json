@@ -2468,6 +2468,8 @@
           }
         ],
         "Corrections": [
+          "Sac : ôter ou poser un cadenas garde ta place dans la liste, elle ne remonte plus tout en haut.",
+          "Sac : nouveau réglage « Cadenas tout seul » pour ne plus verrouiller d'office panoplies et Légendaires.",
           "Sufokia : les blocs immergés ne passent plus en cubes turquoise par-dessus les quais et les passerelles.",
           "Carte du monde : la baie de Sufokia est redessinée et le trajet de quête n'empile plus de gros carrés.",
           "Sufokia : on marche sur les passerelles d'en bas et les escaliers, plus sur l'eau ni derrière les marches.",

@@ -93,6 +93,17 @@ describe('Défaire au ramassage (Magasin 10A, 10C, 10D)', () => {
     expect(ip.cadenas).toBe(true);
     expect(p.bag).toContain(ip);
   });
+  it('« Cadenas tout seul : Jamais » : le Légendaire ramassé reste sans cadenas, et le choix est gardé dans la sauvegarde', () => {
+    const w = monde(), p = w.player, cape = capeSeule();
+    p.level = 30; p.cadenasAuto = false;
+    const leg = poser(w, cape, 'legendaire');
+    expect(leg.cadenas).toBeUndefined();
+    expect(p.bag).toContain(leg);
+    const w2 = monde(); restaurerJoueur(w2, exporterJoueur(w));
+    expect(w2.player.cadenasAuto).toBe(false);
+    const w3 = monde(), s = exporterJoueur(w); delete s.cadenasAuto; restaurerJoueur(w3, s);
+    expect(w3.player.cadenasAuto).toBe(true);
+  });
   it('anciennes sauvegardes : « Briser les Communs » coché devient « Défaire les Communs »', () => {
     const w = monde(), s = exporterJoueur(w) as unknown as Record<string, unknown>;
     delete s.autoDefaire; s.autoBrisage = true;
