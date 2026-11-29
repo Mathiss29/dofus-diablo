@@ -485,11 +485,24 @@ export class WorldView {
     for (const m of w.maps) if (!m.inside && !m.rivage) { const c = cadre(m); poser(c.x, c.y, Math.ceil(Wm / K), Math.ceil(Hm / K), () => 1); }
     cotes.forEach((m, n) => { const r = m.rivage!; poser(cs[n].x, cs[n].y, r.w, r.h, (i, j) => r.d.charCodeAt(j * r.w + i) === 49 ? 1 : 0); });
     flou(terre, L, H, 8);
+    // couleur de la mer de chaque côte autour d'elle (une par région depuis Sufokia, 29 nov. 2026 : turquoise ≠ mer d'Astrub)
+    const r = new Float32Array(L * H).fill(mer >> 16), v = new Float32Array(L * H).fill(mer >> 8 & 255), b = new Float32Array(L * H).fill(mer & 255);
+    const unie = cotes.every(m => m.mer === mer);
+    if (!unie) {
+      const mw = Math.ceil(Wm / K), mh = Math.ceil(Hm / K);
+      cotes.forEach((m, n) => {
+        const i0 = Math.round((cs[n].x - bx) / K) - mw, j0 = Math.round((cs[n].y - by) / K) - mh, col = [m.mer! >> 16, m.mer! >> 8 & 255, m.mer! & 255];
+        for (let j = Math.max(0, j0); j < Math.min(H, j0 + 3 * mh); j++) for (let i = Math.max(0, i0); i < Math.min(L, i0 + 3 * mw); i++) {
+          const q = j * L + i; r[q] = col[0]; v[q] = col[1]; b[q] = col[2];
+        }
+      });
+      for (const c of [r, v, b]) flou(c, L, H, 8);
+    }
     const cv = document.createElement('canvas'); cv.width = L; cv.height = H;
     const ctx = cv.getContext('2d')!, img = ctx.createImageData(L, H), d = img.data;
     for (let i = 0; i < L * H; i++) {
       // 0,5 = la côte ; l'eau officielle se voit sur ~1 case, puis la mer unie à ~2 cases
-      d[4 * i] = mer >> 16; d[4 * i + 1] = mer >> 8 & 255; d[4 * i + 2] = mer & 255; d[4 * i + 3] = Math.round(lisse((0.45 - terre[i]) / 0.35) * 255);
+      d[4 * i] = r[i]; d[4 * i + 1] = v[i]; d[4 * i + 2] = b[i]; d[4 * i + 3] = Math.round(lisse((0.45 - terre[i]) / 0.35) * 255);
     }
     ctx.putImageData(img, 0, 0);
     const cle = this.k('rivage');
