@@ -12,6 +12,7 @@ import carteData from '../data/carte.json';
 import { bossAnnonce } from '../sim/mondeVivant';
 import { apparatsDeZone } from '../sim/apparats';
 import MV from '../data/monde_vivant.json';
+import { SAUVAGES } from '../sim/montures';
 
 /** Carte du monde (touche M), maquette « Carte : » et « Carte suite : » du 2026-11-10 (tout d'un bloc, 12A).
  *  Repère commun : la case [x, y] du Monde des Douze couvre [x, x+1] × [y, y+1] en « unités de carte » ; carte.webp d'un monde
@@ -37,7 +38,7 @@ const CD = carteData as unknown as { peintes: Record<string, Peinte>; mondes: Re
 /** « Montrer sur la carte » (Métiers UI 8B, 11B) : où trouver une ressource (cartes entières et points précis). */
 export interface MarqueCarte { titre: string; icone: number; tags: string[]; points: { x: number; y: number }[]; /** Image à la place de l'icône d'objet (succès). */ img?: string }
 /** Geste de la carte vers la partie (entrée du joueur). */
-export interface GesteCarte { drapeaux?: Drapeau[]; signal?: { x: number; y: number } }
+export interface GesteCarte { drapeaux?: Drapeau[]; signal?: { x: number; y: number }; /** « Montures : » 10A : monté, clic = la monture y court */ course?: { x: number; y: number } }
 
 type Filtre = Famille | 'quetes' | 'recoltes' | 'groupe' | 'drapeaux' | 'danger' | 'archis' | 'vivant';
 const FILTRES: [Filtre, string][] = [['zaap', 'Zaaps'], ['transport', 'Transports'], ['atelier', 'Ateliers'], ['service', 'Services'], ['donjon', 'Donjons'],
@@ -96,6 +97,7 @@ const CSS = `
 .cm .rp.rc .ic{width:22px;height:22px}
 .cm .gd{width:26px;height:26px;pointer-events:auto;cursor:help;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 4px #f2d36b)}
 .cm .gd .ic{width:26px;height:26px}
+.cm .mo{width:26px;height:28px;pointer-events:auto;cursor:help;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 4px #ffe08a)}.cm .mo img{width:26px;height:28px;object-fit:contain}
 .cm .ar{width:24px;height:24px;pointer-events:auto;cursor:help;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 5px #ffc844)}.cm .ar .ic{width:24px;height:24px}
 .cm .vd{pointer-events:auto;cursor:help;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #f2d36b;background:#000a;box-shadow:0 0 0 4px #f2d36b55,0 0 14px #f2d36b;animation:cmvd 1.2s ease-in-out infinite alternate}
 .cm .vd .ic{width:22px;height:22px}
@@ -287,7 +289,7 @@ export class CarteMonde {
       <div class="panneau"><input type="text" placeholder="Chercher un lieu, un monstre, une ressource, un PNJ…" spellcheck="false"><div class="res"></div>
       <h5>Afficher</h5>${FILTRES.map(([f, n]) => `<label class="ck"><input type="checkbox" data-f="${f}" ${this.filtres[f] ? 'checked' : ''}>${n}</label>`).join('')}
       <label class="ck off" title="Fin de jeu"><input type="checkbox" disabled>Entrées des Enfers · bientôt</label>
-      <div class="aide">Clic droit : poser un drapeau (5 au plus, clic dessus pour une note ou le suivre)<br>Alt + clic : signal au groupe<br>Molette ou + / − : zoom · Espace : me recentrer</div></div></div></div>`;
+      <div class="aide">Clic droit : poser un drapeau (5 au plus, clic dessus pour une note ou le suivre)<br>Alt + clic : signal au groupe<br>${this.world.player.monte ? 'Clic : ta monture y court toute seule<br>' : ''}Molette ou + / − : zoom · Espace : me recentrer</div></div></div></div>`;
     root.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target === root) this.fermer(); });
     root.addEventListener('contextmenu', e => e.preventDefault());
     root.querySelector('.x')!.addEventListener('click', () => this.fermer());
@@ -327,20 +329,27 @@ export class CarteMonde {
 
   private ecouterVue() {
     const vue = this.vue;
-    let drag: { x: number; y: number; bouge: boolean } | null = null;
+    let drag: { x: number; y: number; bouge: boolean; u: { x: number; y: number } | null } | null = null;
     vue.addEventListener('pointerdown', e => {
       if ((e.target as HTMLElement).closest('.edit, .zb, .dr')) return;
       this.fermerEdit();
       const r = vue.getBoundingClientRect(), u = this.P ? this.p2u((e.clientX - r.left - this.pos.x) / this.zoom, (e.clientY - r.top - this.pos.y) / this.zoom) : null;
       if (u && e.button === 2 && this.estIci()) { this.poserDrapeau(u.x, u.y); return; }
       if (u && e.button === 0 && e.altKey && this.estIci()) { const q = this.versJeu(u.x, u.y); if (q) this.onGeste({ signal: q }); return; }
-      drag = { x: e.clientX - this.pos.x, y: e.clientY - this.pos.y, bouge: false }; vue.classList.add('drag'); vue.setPointerCapture(e.pointerId);
+      drag = { x: e.clientX - this.pos.x, y: e.clientY - this.pos.y, bouge: false, u: e.button === 0 ? u : null }; vue.classList.add('drag'); vue.setPointerCapture(e.pointerId);
     });
     vue.addEventListener('pointermove', e => {
       if (drag) { this.pos = { x: e.clientX - drag.x, y: e.clientY - drag.y }; drag.bouge = true; this.appliquer(); return; }
       this.survoler(e);
     });
-    vue.addEventListener('pointerup', () => { drag = null; vue.classList.remove('drag'); });
+    vue.addEventListener('pointerup', () => {
+      // « Montures : » 10A : monté, un clic (sans glisser) sur la carte = la monture y court toute seule
+      const d = drag; drag = null; vue.classList.remove('drag');
+      if (d?.u && !d.bouge && this.world.player.monte && this.estIci()) {
+        const q = this.versJeu(d.u.x, d.u.y);
+        if (q) { this.onGeste({ course: q }); this.fermer(); }
+      }
+    });
     vue.addEventListener('pointerleave', () => { this.survol = -1; this.root?.querySelector('.bulle')?.remove(); if (this.surCanvas) this.surCanvas.style.display = 'none'; });
     vue.addEventListener('wheel', e => {
       e.preventDefault(); e.stopPropagation();
@@ -442,6 +451,14 @@ export class CarteMonde {
         el.title = `Archimonstre${reste.length > 1 ? 's' : ''} à capturer : ${reste.map(x => x.name).join(', ')}`;
         this.marques.push({ el, x: q.x, y: q.y, f: 'archis' });
       }
+    }
+    // « Montures : » 8A : les deux lieux de capture (bêtes sauvages) marqués de l'icône officielle des montures
+    if (this.filtres.lieu && !douze && p.v07) for (const [sub, a] of parSz) {
+      const d = subs[String(sub)]; if (!d || a.essai || !d.monsters.some(m => SAUVAGES[m])) continue;
+      const q = this.u2p(a.x / a.n, a.y / a.n - 0.5), el = this.marque('mk mo', q.x, q.y);
+      el.innerHTML = '<img src="assets/ui/menu/mount.png" alt="">';
+      el.title = `${d.name} : montures sauvages à capturer (Filet de capture équipé)`;
+      this.marques.push({ el, x: q.x, y: q.y, f: 'lieu' });
     }
     if (!test && !douze) {
       const es = P.maps.filter(m => m[3] === 1);

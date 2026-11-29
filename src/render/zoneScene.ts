@@ -1,4 +1,5 @@
 import { noterMemoire } from './diagGpu';
+import { RACES } from '../sim/montures';
 import * as Masques from './masques';
 import { PORTABLE, TROPHEES } from '../sim/dofus';
 import { infoAutel } from '../sim/autels';
@@ -228,6 +229,8 @@ export class ZoneScene extends Phaser.Scene {
   private boisson = false;
   /** 0.7 (17A) : monter sur sa monture ou en descendre à la prochaine image. */
   private montureT = false;
+  /** « Montures : » 6C Galop, 10A-B course automatique (carte M, quête suivie). */
+  private galopT = false; private courseVoulue: { x: number; y: number } | 'quete' | null = null;
   private hitstop = 0;
   private windows: Windows | null = null;
   /** Carte du monde (touche M, 0.2 18A). */
@@ -635,7 +638,7 @@ export class ZoneScene extends Phaser.Scene {
     this.carte?.destroy();
     this.carte = zone.open ? new CarteMonde(this.world, worldDir, `${ASSETS}/ui/reperes`, `${this.slot}_${this.world.player.nom}`) : null;
     // drapeaux et signal posés depuis la carte (9A, 14B) : partent dans l'entrée du joueur
-    if (this.carte) this.carte.onGeste = g => { this.carteGeste = { ...this.carteGeste, ...g }; };
+    if (this.carte) this.carte.onGeste = g => { if (g.course) { this.courseVoulue = g.course; return; } this.carteGeste = { ...this.carteGeste, ...g }; };   // « Montures : » 10A
     this.events.once('shutdown', () => { this.windows?.destroy(); this.windows = null; this.carte?.destroy(); this.carte = null; });
     this.hud.onSlotHover = (id, x, y) => {
       this.hoverId = id;
@@ -662,9 +665,11 @@ export class ZoneScene extends Phaser.Scene {
       else if (name === 'Carnet des Fêlures' && this.world.quetes?.campagneOuverte) this.windows!.toggle('campagne');
       else if (name === 'Carte du monde') this.basculerCarte();
       else if (name === 'Bestiaire') this.windows!.toggle('bestiaire');
+      else if (name === 'Montures' && this.world.player.v07) this.windows!.toggle('elevage');   // « Montures : » 7A
       else this.hud.toast(`${name} : arrive dans une prochaine version`);
     };
     this.hud.onPasser = id => this.world.quetes?.passer(id);
+    this.hud.onMonture = () => { this.montureT = true; };   // « Montures : » 4A
     this.hud.onSucces = id => this.windows?.ouvrirSucces(id);
     this.hud.onCarteQuete = () => { if (this.carte?.dispo) this.carte.montrerQuete(); };
     this.hud.onMini = () => this.basculerCarte();   // 11A : clic sur la mini-carte
@@ -844,6 +849,7 @@ export class ZoneScene extends Phaser.Scene {
   private menusBas(): [string, string][] {
     const p = this.world.player, q = this.world.quetes;
     const l: [string, string][] = [['bestiaire', 'Bestiaire']];
+    if (p.v07) l.push(['elevage', 'Montures']);
     if (p.v03) l.push(['dofus', 'Dofus']);
     if (q?.campagneOuverte) l.push(['campagne', 'Carnet']);
     if (p.v06) l.push(['idoles', 'Idoles']);
@@ -1641,6 +1647,8 @@ export class ZoneScene extends Phaser.Scene {
       case 'potion': this.potion = true; break;
       case 'boisson': this.boisson = true; break;
       case 'monture': this.montureT = true; break;
+      case 'galop': this.galopT = true; break;
+      case 'courseQuete': this.courseVoulue = 'quete'; break;
       case 'elevage': w?.toggle('elevage'); break;
       case 'inventaire': w?.toggle('inv'); break;
       case 'caracs': w?.toggle('car'); break;
@@ -1690,7 +1698,7 @@ export class ZoneScene extends Phaser.Scene {
   private readInput(): PlayerInput {
     const ptr = this.input.activePointer, wp = ptr.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
     const aim = ISO.toWorld(wp.x, wp.y), held = this.holding && (this.reglages.deplacement === 'droit' ? ptr.rightButtonDown() : ptr.leftButtonDown()) && !this.uiClick;
-    const input: PlayerInput = { move: { x: 0, y: 0 }, aim, pressed: this.pressed, potion: this.potion, boisson: this.boisson, monture: this.montureT,
+    const input: PlayerInput = { move: { x: 0, y: 0 }, aim, pressed: this.pressed, potion: this.potion, boisson: this.boisson, monture: this.montureT, galop: this.galopT, course: this.courseVoulue,
       holdAttack: (held && this.clickMode === 'place') || this.attaqueSouris, pickup: this.pickClick, approach: this.reglages.approche,
       castOn: null };
     // un sort lancé sur un monstre vise le monstre (comme l'aperçu), pas le sol derrière son sprite
@@ -1742,7 +1750,7 @@ export class ZoneScene extends Phaser.Scene {
     // « Idées Thor : » 5A : allié touché sur l'écran du bas, les sorts de l'Eniripsa partent sur lui
     const av = this.allieVise && input.pressed && input.pressed !== 'attaque' && moi.cls.eniripsa ? this.world.players.find(o => o.id === this.allieVise!.id && !o.dead) : null;
     if (av) { input.castOn = null; input.aim = { x: av.x, y: av.y }; }
-    this.pressed = null; this.potion = false; this.boisson = false; this.montureT = false;
+    this.pressed = null; this.potion = false; this.boisson = false; this.montureT = false; this.galopT = false; this.courseVoulue = null;
     // curseur : une épée sur un monstre
     const surPnj = this.questView?.pnjUnder(ptr, this.cameras.main) ?? null;
     if (this.questView) this.questView.survole = surPnj;
@@ -2241,6 +2249,11 @@ export class ZoneScene extends Phaser.Scene {
         }
         case 'campagneBoss': this.sceneBoss(e.x, e.y, e.nom); break;   // 10A
         case 'queteInfo': this.hud.toast(e.texte); break;
+        // « Montures : » 2B : bandeau de capture ; 3C + 7C : bulles d'aide ; 12A : sauvage rare (son)
+        case 'montureCapturee': if (e.joueur === this.world.player.id) { this.hud.loot(`${e.rare ? 'Rare ! ' : ''}${e.nom} capturée !`, '#f2c45a'); Son.jouer(MANIFESTE.ui.succes, 'interface'); this.windows?.refresh(); } break;
+        case 'filetCede': if (e.joueur === this.world.player.id) { this.hud.loot(`Le filet a cédé (${e.nom})`, '#e07a5a'); this.windows?.refresh(); } break;
+        case 'aideMonture': if (e.joueur === this.world.player.id) this.hud.toast(e.texte, 5000); break;
+        case 'sauvageRare': if (Math.hypot(e.x - this.world.player.x, e.y - this.world.player.y) < 1500) { this.hud.toast(`Une ${RACES[e.race]?.nom ?? 'monture rare'} sauvage rôde près d'ici !`, 3500); Son.jouer(MANIFESTE.ui.objectif, 'interface'); } break;
         case 'sacQuete': { const it = ITEMS.equipment[e.id]; if (it) this.hud.loot(`Sac de quête : ${it.name}`, RARITY_COLORS[e.rarity]); break; }
         case 'objetQuete': this.hud.loot(`${e.nom}  ${e.n}/${e.sur}`, '#9ad15a'); break;
         case 'succes': {
@@ -2800,7 +2813,7 @@ export class ZoneScene extends Phaser.Scene {
     // Bastion partagé : les autres joueurs en ligne s'y promènent ; on donne aussi sa position
     if (EnLigne.connecte && !this.vitrine) {
       const p = w.player;
-      EnLigne.position(this.miroir ? Coop.zoneMonde ?? '__groupe' : this.zoneId, p.x, p.y, p.facing, p.anim === 'run' ? 'run' : 'idle', this.time.now, this.lieuPartage());
+      EnLigne.position(this.miroir ? Coop.zoneMonde ?? '__groupe' : this.zoneId, p.x, p.y, p.facing, p.anim === 'run' ? 'run' : 'idle', this.time.now, this.lieuPartage(), p.montee);
     }
     // « En ligne : » 1C : aussi dans la Cité d'Astrub et aux abords des Zaaps ; les membres de son groupe y sont déjà en vrai (miroir)
     const lieu = !this.vitrine && (w.dansBastion && !this.miroir || !!this.lieuPartage());
@@ -2814,7 +2827,7 @@ export class ZoneScene extends Phaser.Scene {
     this.dessinerLances();
     this.oublierPlanches();
     if (!this.vitrine) this.familierView?.maj(w, this.game.loop.delta / 1000);
-    if (!this.vitrine) this.montureView?.maj(w, this.game.loop.delta / 1000, p => p === w.player || alive.has(p.id));
+    if (!this.vitrine) this.montureView?.maj(w, this.game.loop.delta / 1000, p => p === w.player || alive.has(p.id), lieu ? this.passantsEnLigne?.montes() ?? [] : []);   // 14A : joueurs en ligne montés
     Mesure.debut('sil');
     if (this.transparence) {
       const caches: Cache[] = [];

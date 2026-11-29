@@ -208,7 +208,13 @@ export type SimEvent =
   | { k: 'apparence'; id: string; /** « Apparats : » 3A */ rarete?: Rarity }
   /** 0.7 (17A, Élevage) : monté / descendu, capture, naissance, retour d'expédition. */
   | { k: 'monture'; joueur: number; monte: boolean; race: string }
-  | { k: 'montureCapturee'; joueur: number; race: string; nom: string }
+  | { k: 'montureCapturee'; joueur: number; race: string; nom: string; rare?: boolean }
+  /** « Montures : » 2B : le filet a cédé ; 3C / 7C : bulle d'aide ; 6C : Galop ; 5B : Charge ; 12A : sauvage rare apparue. */
+  | { k: 'filetCede'; joueur: number; nom: string }
+  | { k: 'aideMonture'; joueur: number; cle: string; texte: string; x: number; y: number }
+  | { k: 'galop'; joueur: number; t: number }
+  | { k: 'chargeMonture'; joueur: number; x: number; y: number; tx: number; ty: number }
+  | { k: 'sauvageRare'; x: number; y: number; race: string }
   | { k: 'montureNee'; joueur: number; race: string; nom: string; gen: number }
   | { k: 'montureExpedition'; joueur: number; nom: string; butin: Record<string, number>; blessee: boolean }
   /** « Familiers : » 6A : nouveau familier dans la Ménagerie (n = combien en tout). */

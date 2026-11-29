@@ -693,6 +693,10 @@
     {
      "texte": "Voir mes montures et l'enclos d'Amakna.",
      "service": "elevage"
+    },
+    {
+     "texte": "Acheter des Filets de capture.",
+     "service": "boutique"
     }
    ],
    "discussion": [
@@ -4936,6 +4940,53 @@
     "kamas": 4000,
     "pepites": 40,
     "sac": "epique"
+   }
+  },
+  "eleveur_premiere": {
+   "type": "secondaire",
+   "pnj": "eleveur",
+   "rendre": "eleveur",
+   "serie": "Montures",
+   "nom": "Ma première monture",
+   "niveau": 60,
+   "requiert": [],
+   "v07": true,
+   "texte": "L'Éleveur de dragodindes du Village d'Amakna te confie un Filet de capture. Mets-le dans ton emplacement Capture, bats une Dragodinde sauvage chez les Koalaks (ou un Muldo au Bassin des Muldos) : la bête est capturée en tombant. Reviens ensuite lui montrer ta monture.",
+   "etapes": [
+    {
+     "nom": "Un filet et du flair",
+     "donner": "32521",
+     "bulle": "Tiens, un Filet de capture. Pose-le dans ton emplacement Capture, à côté du familier. Les Dragodindes sauvages broutent sur la Montagne des Koalaks : bats-en une, le filet fera le reste. La première, c'est cadeau, elle ne s'échappe jamais.",
+     "objectifs": [
+      {
+       "t": "monture",
+       "texte": "Capturer une Dragodinde ou un Muldo sauvage",
+       "sousZone": 235
+      }
+     ]
+    },
+    {
+     "nom": "En selle",
+     "bulle": "Elle est à toi ! Viens me la montrer, que je t'explique deux ou trois choses.",
+     "objectifs": [
+      {
+       "t": "parler",
+       "texte": "Revenir voir l'Éleveur de dragodindes",
+       "pnj": "eleveur"
+      }
+     ]
+    }
+   ],
+   "merci": "Belle bête ! Touche 7 ou le bouton de ta barre pour monter, elle remonte seule quand tu cours hors combat. Ta première attaque depuis la selle est une Charge, et le Galop (touche 9) te pousse encore plus vite. Dans ta fenêtre Montures (touche 8), choisis la part de ton XP qu'elle prend, range-la à l'enclos et fais-la se croiser. Prends ces filets pour les suivantes.",
+   "recompense": {
+    "xp": 20000,
+    "kamas": 3000,
+    "objets": [
+     [
+      "32521",
+      5
+     ]
+    ]
    }
   },
   "otomai_passage": {
@@ -12546,6 +12597,207 @@
     "titre": "Chef de meute"
    },
    "test": true
+  },
+  "montures_prelevement_dragodinde": {
+   "nom": "Ce n'est qu'un prélèvement",
+   "dofusId": 95,
+   "description": "Capturer les Dragodindes sauvages (Amande, Rousse et Dorée).",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 187,
+   "objectifs": [
+    {
+     "nom": "Les trois Dragodindes sauvages",
+     "compteur": "prelevementDragodinde",
+     "n": 1
+    }
+   ],
+   "recompense": {
+    "xp": 2000
+   },
+   "v07": true
+  },
+  "montures_prelevement_muldo": {
+   "nom": "Prélèvement marin",
+   "dofusId": 1488,
+   "description": "Capturer les Muldos sauvages (Indigo, Ébène, Orchidée, Pourpre et Doré).",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 326,
+   "objectifs": [
+    {
+     "nom": "Les cinq Muldos sauvages",
+     "compteur": "prelevementMuldo",
+     "n": 1
+    }
+   ],
+   "recompense": {
+    "xp": 2000
+   },
+   "v07": true
+  },
+  "montures_naissance_1": {
+   "nom": "Elle a peut-être trop mangé ?",
+   "dofusId": 107,
+   "description": "Faire naître 1 monture.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 1,
+   "icone": 177,
+   "objectifs": [
+    {
+     "nom": "1 naissance",
+     "compteur": "naissancesMontures",
+     "n": 1
+    }
+   ],
+   "recompense": {
+    "xp": 500
+   },
+   "v07": true
+  },
+  "montures_naissance_10": {
+   "nom": "Matrone",
+   "dofusId": 106,
+   "description": "Faire naître 10 montures.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 178,
+   "objectifs": [
+    {
+     "nom": "10 naissances",
+     "compteur": "naissancesMontures",
+     "n": 10
+    }
+   ],
+   "recompense": {
+    "xp": 2000
+   },
+   "v07": true
+  },
+  "montures_naissance_100": {
+   "nom": "Sage-femme",
+   "dofusId": 108,
+   "description": "Faire naître 100 montures.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 20,
+   "icone": 179,
+   "objectifs": [
+    {
+     "nom": "100 naissances",
+     "compteur": "naissancesMontures",
+     "n": 100
+    }
+   ],
+   "recompense": {
+    "xp": 6000
+   },
+   "v07": true
+  },
+  "montures_naissance_1000": {
+   "nom": "Allez on pousse !",
+   "dofusId": 109,
+   "description": "Faire naître 1000 montures.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 30,
+   "icone": 180,
+   "objectifs": [
+    {
+     "nom": "1000 naissances",
+     "compteur": "naissancesMontures",
+     "n": 1000
+    }
+   ],
+   "recompense": {
+    "xp": 15000,
+    "titre": "Accoucheur survolté"
+   },
+   "v07": true
+  },
+  "montures_carnet_10": {
+   "nom": "Carnet des races : 10",
+   "dofusId": 0,
+   "description": "Avoir obtenu 10 races de montures différentes (carnet de la fenêtre des montures).",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 10,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "10 races",
+     "compteur": "racesMontures",
+     "n": 10
+    }
+   ],
+   "recompense": {
+    "xp": 2000
+   },
+   "v07": true
+  },
+  "montures_carnet_25": {
+   "nom": "Carnet des races : 25",
+   "dofusId": 0,
+   "description": "Avoir obtenu 25 races de montures différentes.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 15,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "25 races",
+     "compteur": "racesMontures",
+     "n": 25
+    }
+   ],
+   "recompense": {
+    "xp": 5000
+   },
+   "v07": true
+  },
+  "montures_carnet_50": {
+   "nom": "Carnet des races : 50",
+   "dofusId": 0,
+   "description": "Avoir obtenu 50 races de montures différentes.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 20,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "50 races",
+     "compteur": "racesMontures",
+     "n": 50
+    }
+   ],
+   "recompense": {
+    "xp": 10000
+   },
+   "v07": true
+  },
+  "montures_carnet_132": {
+   "nom": "Carnet des races complet",
+   "dofusId": 0,
+   "description": "Avoir obtenu les 132 races officielles de Dragodindes et de Muldos.",
+   "categorie": "Général",
+   "sousCategorie": "Élevage",
+   "points": 50,
+   "icone": 82,
+   "objectifs": [
+    {
+     "nom": "132 races",
+     "compteur": "racesMontures",
+     "n": 132
+    }
+   ],
+   "recompense": {
+    "xp": 30000
+   },
+   "v07": true
   },
   "elevage_dragodinde_2": {
    "nom": "Dragodindes : génération 2",

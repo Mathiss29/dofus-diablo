@@ -8,7 +8,7 @@ import type { SorteInfo } from './chatOutils';
 
 export interface Profil { id: number; nom: string; classe: string; sexe: 'm' | 'f'; niveau: number; apparence: Apparence | null; objets: string[]; titre?: string; ornement?: number }
 /** Un joueur du Bastion vu ici : sa position reçue (tx, ty) et celle affichée (x, y), qui la rejoint en douceur. */
-export interface Passant { id: number; profil: Profil | null; x: number; y: number; tx: number; ty: number; f: number; a: string; vu: number; age: number }
+export interface Passant { id: number; profil: Profil | null; x: number; y: number; tx: number; ty: number; f: number; a: string; vu: number; age: number; /** « Montures : » 14A : race de la monture montée ('' à pied) */ mo: string }
 export type Canal = 'tout' | 'groupe' | 'bastion' | 'prive' | 'infos';
 /** Un message du chat (« Social : » 4A) : reçu du serveur, ou une info du jeu (canal Infos). */
 export interface MessageChat {
@@ -50,7 +50,7 @@ class Presence {
   private ws: WebSocket | null = null;
   private voulu: { emplacement: number; zone: string; x: number; y: number; objets: string[]; titre: string; ornement: number } | null = null;
   private relance = 0;
-  private dernier: { t: number; zone: string; x: number; y: number; a: string; lieu?: string | null } = { t: 0, zone: '', x: 0, y: 0, a: '' };
+  private dernier: { t: number; zone: string; x: number; y: number; a: string; lieu?: string | null; mo?: string } = { t: 0, zone: '', x: 0, y: 0, a: '' };
   private ecouteurs = new Set<() => void>();
   /** Invitation reçue (« Social : » 7A) et petits messages du serveur. */
   onInvitation: (de: string, groupe: number) => void = () => {};
@@ -119,13 +119,13 @@ class Presence {
 
   /** Position du perso, au plus 10 fois par seconde (tout de suite quand la zone change). */
   /** lieu (« En ligne : » 1C) : lieu partagé hors du Bastion (Cité d'Astrub, abords d'un Zaap), où l'on voit les autres passer. */
-  position(zone: string, x: number, y: number, f: number, a: string, now: number, lieu: string | null = null) {
+  position(zone: string, x: number, y: number, f: number, a: string, now: number, lieu: string | null = null, mo = '') {
     if (this.voulu) { this.voulu.zone = zone; this.voulu.x = x; this.voulu.y = y; }
     const d = this.dernier, change = zone !== d.zone || lieu !== (d.lieu ?? null);
     if (change) this.passants.clear();
-    if (!this.connecte || (!change && now - d.t < 100) || (!change && x === d.x && y === d.y && a === d.a && now - d.t < 2000)) return;
-    Object.assign(d, { t: now, zone, x, y, a, lieu });
-    this.envoyer({ k: 'pos', zone, x: Math.round(x), y: Math.round(y), f: +f.toFixed(2), a, ...(lieu ? { l: lieu } : {}) });
+    if (!this.connecte || (!change && now - d.t < 100) || (!change && x === d.x && y === d.y && a === d.a && mo === (d.mo ?? '') && now - d.t < 2000)) return;
+    Object.assign(d, { t: now, zone, x, y, a, lieu, mo });
+    this.envoyer({ k: 'pos', zone, x: Math.round(x), y: Math.round(y), f: +f.toFixed(2), a, ...(lieu ? { l: lieu } : {}), ...(mo ? { mo } : {}) });
   }
   demanderEnLigne() { this.envoyer({ k: 'enligne' }); }
   demanderAmis() { this.envoyer({ k: 'amis' }); }
@@ -154,11 +154,11 @@ class Presence {
     } else if (m.k === 'autres') {
       for (const p of (m.profils as Profil[] | undefined) ?? []) this.profils.set(p.id, p);
       const vus = new Set<number>(), t = performance.now();
-      for (const [id, x, y, f, a] of m.l as [number, number, number, number, string][]) {
+      for (const [id, x, y, f, a, mo0] of m.l as [number, number, number, number, string, string?][]) {
         vus.add(id);
-        const p = this.passants.get(id);
-        if (p) { p.tx = x; p.ty = y; p.f = f; p.a = a; p.vu = t; p.profil ??= this.profils.get(id) ?? null; }
-        else this.passants.set(id, { id, profil: this.profils.get(id) ?? null, x, y, tx: x, ty: y, f, a, vu: t, age: 0 });
+        const p = this.passants.get(id), mo = typeof mo0 === 'string' ? mo0 : '';
+        if (p) { p.tx = x; p.ty = y; p.f = f; p.a = a; p.mo = mo; p.vu = t; p.profil ??= this.profils.get(id) ?? null; }
+        else this.passants.set(id, { id, profil: this.profils.get(id) ?? null, x, y, tx: x, ty: y, f, a, vu: t, age: 0, mo });
       }
       for (const id of [...this.passants.keys()]) if (!vus.has(id)) this.passants.delete(id);
     } else if (m.k === 'enligne') { this.enLigne = m.l as JoueurEnLigne[]; this.changer(); }

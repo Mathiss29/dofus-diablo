@@ -21,6 +21,9 @@ export function selle(race: string): { haut: number; jambes: number } | null {
   return r ? { haut: SELLE[r.famille] * ECHELLE_MONTURE, jambes: 0.4 } : null;
 }
 
+/** Ce que MontureView lit d'un cavalier : un joueur de la partie, ou un joueur en ligne du Bastion (14A). */
+export interface Cavalier { id: number; x: number; y: number; facing: number; anim: string; montee: string; dead?: boolean }
+
 interface Vue { sprite: Phaser.GameObjects.Sprite; ombre: Phaser.GameObjects.Image; cle: string; counts: Record<string, number>; t: number }
 
 export class MontureView {
@@ -29,11 +32,11 @@ export class MontureView {
 
   constructor(private scene: Phaser.Scene, private charger: (atlas: string) => boolean) {}
 
-  maj(w: World, dt: number, visible: (p: Player) => boolean) {
+  maj(w: World, dt: number, visible: (p: Player) => boolean, autres: Cavalier[] = []) {
     const vus = new Set<number>();
-    for (const p of w.players) {
+    for (const p of [...w.players.filter(visible) as Cavalier[], ...autres]) {
       const race = p.montee, r = race && RACES[race];
-      if (!r || p.dead || !visible(p)) continue;
+      if (!r || p.dead) continue;
       const planche = PLANCHES[r.famille];
       if (!this.charger(planche)) continue;
       const cle = this.texture(planche, r.famille, race);

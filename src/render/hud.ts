@@ -28,6 +28,7 @@ import type { Reglages } from './ambiance';
 import * as Touches from './touches';
 import { modeConsole, echelleInterface } from './console';
 import { famille, secret } from '../sim/carte';
+import { MONTURE, RACES, monture as montureActive, xpNiveau, type Monture } from '../sim/montures';
 
 const FONT = 'Lexend, Verdana, sans-serif';
 const STYLE = { fontFamily: FONT, fontSize: '14px', color: '#e8e2d4', stroke: '#000', strokeThickness: 3 };
@@ -48,14 +49,14 @@ const HEADS: Record<string, string> = { iop: 'tete_iop', cra: 'tete_cra', iop_f:
 /** Nom court d'une touche pour le coin d'un emplacement (« Espace » ne tient pas). */
 const court = (t: string) => t === 'Espace' ? 'Esp.' : t;
 /** Action (render/touches.ts) de chaque menu de la colonne, pour son raccourci dans l'infobulle. */
-const ACTION_MENU: Record<string, string> = { Inventaire: 'inventaire', 'Caractéristiques': 'caracs', 'Métiers': 'metiers', Sorts: 'sorts', 'Carte du monde': 'carte', Bestiaire: 'bestiaire', 'Succès': 'succes', 'Havre-Sac': 'havresac', Social: 'social', Classement: 'ladder', Guide: 'guide', Boutique: 'boutique', 'Hôtel de Vente': 'hdv', 'Réglages': 'options', 'Carnet des Fêlures': 'campagne' };
+const ACTION_MENU: Record<string, string> = { Inventaire: 'inventaire', 'Caractéristiques': 'caracs', 'Métiers': 'metiers', Sorts: 'sorts', 'Carte du monde': 'carte', Bestiaire: 'bestiaire', 'Succès': 'succes', 'Havre-Sac': 'havresac', Social: 'social', Classement: 'ladder', Guide: 'guide', Boutique: 'boutique', 'Hôtel de Vente': 'hdv', 'Réglages': 'options', 'Carnet des Fêlures': 'campagne', Montures: 'elevage' };
 /** Modules de l'interface qu'on peut déplacer (Réglages 6A), avec leur nom affiché pendant le déplacement. */
 const MODULES: Record<string, string> = { perso: 'Cadre du perso', mini: 'Mini-carte', suivi: 'Suivi de quête', dps: 'Dégâts par seconde' };
 /** Colonne de menus avec les icônes officielles en couleur de Dofus 3 (uiassets_2x) : icône, nom, raccourci (vide si aucun).
  *  Seulement les menus utiles au jeu ; les autres (guilde, montures...) viendront avec leur fonctionnalité. */
 const MENUS: [string, string, string][] = [
   ['inventory', 'Inventaire', 'I'], ['characteristic', 'Caractéristiques', 'C'], ['job', 'Métiers', 'J'], ['spells', 'Sorts', 'S'], ['quest', 'Quêtes', ''],
-  ['map', 'Carte du monde', ''], ['bestiary', 'Bestiaire', 'B'], ['success', 'Succès', 'U'], ['breach', 'Failles', ''],
+  ['map', 'Carte du monde', ''], ['bestiary', 'Bestiaire', 'B'], ['mount', 'Montures', ''], ['success', 'Succès', 'U'], ['breach', 'Failles', ''],
   ['home', 'Havre-Sac', 'H'], ['social', 'Social', 'P'], ['ladder', 'Classement', 'L'], ['guide', 'Guide', 'G'], ['shop', 'Boutique', ''], ['hdv', 'Hôtel de Vente', ''], ['options', 'Réglages', 'O'],
   // Campagne 1A : le Carnet des Fêlures, une case de plus au bout de la colonne (sous Réglages, sans recouvrir un autre bouton)
   ['campagne', 'Carnet des Fêlures', 'W'],
@@ -103,6 +104,11 @@ export class Hud {
 
   /** Clic sur une icône de la colonne de menus (le jeu ne se met pas en pause : multijoueur prévu). */
   onMenu: (name: string) => void = () => {};
+  /** « Montures : » 4A : clic sur le bouton de la monture (monter / descendre). */
+  onMonture: () => void = () => {};
+  private monBtn: Phaser.GameObjects.Zone | null = null;
+  private monKey: Phaser.GameObjects.Text | null = null;
+  private monUi: { nom: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text } | null = null;
   /** Survol d'un emplacement de sort (id du sort, centre haut de l'emplacement à l'écran) ; null quand on le quitte. */
   onSlotHover: (id: string | null, x: number, y: number) => void = () => {};
   /** Menu sorts 10D : clic sur une case de la barre = fiche du sort. */
@@ -341,6 +347,58 @@ export class Hud {
         if (!p.dead) u.info.setText(`${pal >= 0 ? `Coffre ${nomsCoffre(CF)[pal]}` : 'Coffre'} · niv. ${p.level}`).setColor(couleurCoffre(pal));
       }
     });
+  }
+  /** Pastille aux couleurs officielles de la race (trois parts, comme la fenêtre des montures). */
+  private pastilleMonture(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, race: string) {
+    const t = RACES[race]?.teinte ?? [0x888888], c = [t[0], t[1] || t[0], t[3] || t[2] || t[0]];
+    const parts: [number, number, number][] = [[-Math.PI / 2, Math.PI / 2, c[0]], [Math.PI / 2, Math.PI, c[1]], [Math.PI, Math.PI * 1.5, c[2]]];
+    for (const [a0, a1, col] of parts) { g.fillStyle(col & 0xffffff, 1); g.slice(x, y, r, a0, a1, false); g.fillPath(); }
+  }
+  /** « Montures : » 4A : case de la monture au-dessus du déplacement : sa pastille, liseré doré une fois montée, la touche,
+   *  et la recharge du Galop (6C). Clic : monter ou descendre. */
+  private boutonMonture(g: Phaser.GameObjects.Graphics, x: number, y: number) {
+    const p = this.world.player, mo: Monture | undefined = p.v07 ? montureActive(p) : undefined, on = !!mo && !mo.expedition;
+    if (!this.monBtn && on) {
+      this.monBtn = this.fixed(this.scene.add.zone(0, 0, 34, 34).setInteractive({ useHandCursor: true }), 4);
+      this.monBtn.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => { ev.stopPropagation(); this.onMonture(); });
+      this.monBtn.on('pointerover', () => { const m = montureActive(this.world.player); if (m) this.menuTip.setText(`${m.nom} · niv. ${m.niveau} (${Touches.nomAction('monture')}) · Galop : ${Touches.nomAction('galop')}`).setVisible(true).setPosition(this.monBtn!.x - 20, this.monBtn!.y); });
+      this.monBtn.on('pointerout', () => this.menuTip.setVisible(false));
+      this.monKey = this.fixed(this.scene.add.text(0, 0, '', { ...STYLE, fontSize: '10px', fontStyle: 'bold', strokeThickness: 3 }).setOrigin(0, 0), 6);
+    }
+    this.monBtn?.setVisible(on).setPosition(x, y); this.monKey?.setVisible(on);
+    if (!on || !mo) return;
+    this.rects.push([x - 17, y - 17, 34, 34]);
+    g.fillStyle(0x08080a, 0.85); g.fillCircle(x, y, 17);
+    this.pastilleMonture(g, x, y, 12, mo.race);
+    const k = 0.5 + 0.5 * Math.sin(this.world.time * 6);
+    g.lineStyle(2, p.monte ? (p.galopT > 0 ? Phaser.Display.Color.GetColor(255, 220, Math.round(120 * k)) : 0xffd86a) : 0x8c8c86, 1); g.strokeCircle(x, y, 15);
+    if (p.monte && p.galopCd > 0) horloge(this.gSlots, x, y, 12, Math.min(1, p.galopCd / MONTURE.galopRecharge));
+    this.monKey!.setPosition(x - 17, y - 19).setText(court(Touches.nomAction('monture')));
+  }
+  /** « Montures : » 7B : la monture équipée sous le cadre du perso : pastille, nom, niveau et barre d'XP. Renvoie la hauteur prise. */
+  private cadreMonture(g: Phaser.GameObjects.Graphics, x0: number, y0: number): number {
+    const p = this.world.player, mo = p.v07 ? montureActive(p) : undefined;
+    if (!this.monUi && mo) {
+      const st = { ...STYLE, fontStyle: 'bold', strokeThickness: 0 };
+      this.monUi = { nom: this.fixed(this.scene.add.text(0, 0, '', { ...st, fontSize: '12px', color: '#ffffff' }).setOrigin(0, 0.5), 5),
+        info: this.fixed(this.scene.add.text(0, 0, '', { ...st, fontSize: '11px', color: '#c9c4ab' }).setOrigin(1, 0.5), 5) };
+    }
+    this.monUi?.nom.setVisible(!!mo); this.monUi?.info.setVisible(!!mo);
+    if (!mo || !this.monUi) return 0;
+    const W = 236, H = 34;
+    this.rects.push([x0, y0, W, H]);
+    g.fillStyle(0x08080a, 0.78); g.fillRoundedRect(x0, y0, W, H, 8);
+    this.pastilleMonture(g, x0 + 18, y0 + H / 2, 11, mo.race);
+    g.lineStyle(2, p.monte ? 0xffd86a : 0x8c8c86, 1); g.strokeCircle(x0 + 18, y0 + H / 2, 13);
+    this.monUi.info.setPosition(x0 + W - 8, y0 + 11).setText(mo.expedition ? 'Expédition' : `niv. ${mo.niveau}${p.ecurie.partXp ? ` · ${p.ecurie.partXp} %` : ''}`);
+    // le nom se coupe avant le texte de droite (jamais l'un sur l'autre)
+    const place = W - 46 - this.monUi.info.width - 10;
+    let n = mo.nom; this.monUi.nom.setPosition(x0 + 38, y0 + 11).setText(n);
+    while (n.length > 3 && this.monUi.nom.width > place) { n = n.slice(0, -1); this.monUi.nom.setText(`${n.trimEnd()}…`); }
+    const r = mo.niveau >= MONTURE.niveauMax ? 1 : mo.xp / xpNiveau(mo.niveau);
+    g.fillStyle(0x2b2b2e, 1); g.fillRoundedRect(x0 + 38, y0 + 23, W - 46, 5, 2);
+    g.fillStyle(0xb9e54b, 1); g.fillRoundedRect(x0 + 38, y0 + 23, Math.max(4, (W - 46) * Math.min(1, r)), 5, 2);
+    return H + 5;
   }
   private cadresBetes(g: Phaser.GameObjects.Graphics, x0: number, y0: number, juice: boolean): number {
     const L = this.world.betes.filter(b => !b.dead).slice(0, 6), W = 236, H = 50, gap = 5;
@@ -654,7 +712,8 @@ export class Hud {
     this.pastilleSucces = txt(10, { ...bold, color: '#ffffff', backgroundColor: '#d8402f', padding: { x: 4, y: 1 }, strokeThickness: 0 }, 6).setOrigin(0.5).setVisible(false);
     for (const [icon, label, key] of MENUS) {
       if (icon === 'campagne' && !world.quetes?.campagneOuverte) continue;
-      if (icon === 'hdv' && !world.opts.hdv) continue;   // « HDV : » 9A : avec la MAJ en ligne   // campagne cachée hors partie de test (11B)
+      if (icon === 'hdv' && !world.opts.hdv) continue;
+      if (icon === 'mount' && !world.player.v07) continue;   // « Montures : » 7A : avec la 0.7   // « HDV : » 9A : avec la MAJ en ligne   // campagne cachée hors partie de test (11B)
       const ic = img(`menu_${icon}`, 4);
       const zone = fixed(scene.add.zone(0, 0, 30, 30).setInteractive({ useHandCursor: true }), 4);
       zone.on('pointerover', () => { const t = ACTION_MENU[label] ? Touches.nomAction(ACTION_MENU[label]) : key; this.menuTip.setText(t ? `${label} (${t})` : label).setVisible(true).setPosition(zone.x - 22, zone.y); });
@@ -1039,8 +1098,9 @@ export class Hud {
     barre(bx, ry2 - 5, bw, p.pm / p.pmMax, blink(this.shortOf.pm) ? 0xff5040 : C.pm, Math.round(p.pmMax));
     this.pmText.setPosition(tx, ry2).setText(`${Math.floor(p.pm)} / ${Math.round(p.pmMax)}`);
     this.pmLab.setPosition(tx - this.pmText.width - 4, ry2 + 1);
-    const nbBetes = this.cadresBetes(g, fx, fy + fh + 6, juice);
-    this.cadresGroupe(g, fx, fy + fh + 6 + nbBetes * 55, juice);
+    const hMont = this.cadreMonture(g, fx, fy + fh + 6);   // « Montures : » 7B
+    const nbBetes = this.cadresBetes(g, fx, fy + fh + 6 + hMont, juice);
+    this.cadresGroupe(g, fx, fy + fh + 6 + hMont + nbBetes * 55, juice);
 
     // --- Fiche de la cible (à côté), même style (9A) : le dernier monstre touché, ou le PNJ pendant un dialogue ---
     this.targetT -= dt;
@@ -1068,7 +1128,7 @@ export class Hud {
       this.targetTrail = r >= this.targetTrail ? r : Math.max(r, this.targetTrail - dt * 0.8);
       cadre(tx0, fy, tw, th, hd);
       const aff = [...(tgt.champion ? ['Champion'] : []), ...tgt.affixes.map(nomAffixe)];   // 0.6 : affixes des élites, Champion des idoles
-      this.targetName.setPosition(tx0 + 10, fy + hd / 2).setText(aff.length ? `${tgt.def.name}  ·  ${aff.join(', ')}` : `${tgt.def.name}  ·  niv. ${this.world.monsterLevel(tgt)}`);
+      this.targetName.setPosition(tx0 + 10, fy + hd / 2).setText(aff.length ? `${tgt.def.name}  ·  ${aff.join(', ')}` : `${tgt.raceRare ? `${RACES[tgt.raceRare]?.nom ?? tgt.def.name} sauvage (rare)` : tgt.def.name}  ·  niv. ${this.world.monsterLevel(tgt)}`);   // « Montures : » 12A
       const ty = fy + hd + 15, ttx = tx0 + tw - 10;
       this.targetIco.setPosition(tx0 + 19, ty).setDisplaySize(18, 18);
       this.targetHp.setPosition(ttx, ty).setText(`${Math.max(0, Math.ceil(tgt.hp))} / ${tgt.maxHp}`);
@@ -1373,6 +1433,7 @@ export class Hud {
       bo.n.setPosition(pox + 15, by + 15).setText(String(bn));
       if (p.boissonCd > 0) horloge(this.gSlots, pox, by, 13, Math.min(1, p.boissonCd / CONSO.boisson.recharge));
     }
+    this.boutonMonture(g, mvx, sy - slot / 2 - 20);   // « Montures : » 4A
     // Rage : jauge verticale qui clignote une fois pleine (Enutrof : le médaillon du coffre au trésor)
     const rx = pox + slot / 2 + 30, rh = slot - 14, ry = sy - slot / 2 + 2;
     const pk = cls.poker;
