@@ -17,7 +17,7 @@ par_id = {}
 for k, v in M.items():
     if v.get('dofusId') and not v.get('archiDe') and not v.get('boss') and not k.startswith('archi_'): par_id.setdefault(v['dofusId'], k)
 REGIONS = {454: "Île d'Otomaï", 457: "Île d'Otomaï", 471: "Île d'Otomaï", 468: "Île d'Otomaï", 466: "Île d'Otomaï", 55: 'Cania', 69: 'Cania', 523: 'Cania',
-           230: 'Montagne des Koalaks', 275: 'Montagne des Koalaks', 942: 'Île de Pandala', 941: 'Île de Pandala', 944: 'Île de Pandala', 951: 'Île de Pandala', 943: 'Île de Pandala', 945: 'Île de Pandala', 960: 'Île de Pandala', 602: 'Frigost'}
+           230: 'Montagne des Koalaks', 275: 'Montagne des Koalaks', 942: 'Île de Pandala', 941: 'Île de Pandala', 944: 'Île de Pandala', 951: 'Île de Pandala', 943: 'Île de Pandala', 945: 'Île de Pandala', 960: 'Île de Pandala', 952: 'Île de Grobe', 955: 'Île de Grobe', 602: 'Frigost'}
 SOUS_ZONES = tuple(REGIONS)
 EXCLUS = {'gobrechaun', 'boufmouth_legendaire'}   # lutin au trésor (15A) et boss du monde (10B) : apparitions à part, pas dans les groupes
 Z = json.load(open(f'{R}/src/data/zones.json')); subs = Z['astrub']['open']['subareas']

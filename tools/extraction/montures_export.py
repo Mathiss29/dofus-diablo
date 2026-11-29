@@ -1,7 +1,8 @@
 """Montures officielles (0.7, lignes « 17A+17C » et « Élevage : ») : src/data/montures.json + planches.
 
 python montures_export.py <tables> <fr.bin> [dossier Bones] [sortie sprites]
-  tables : mounts, mountbehaviors, effects (data_dump.py)
+  tables : mounts, mountbehaviors, effects, items (data_dump.py ; items = icône du certificat de chaque race,
+           à ajouter ensuite avec icones_ajout.py)
   Bones  : bones_assets_bone_639.bundle (Dragodinde) et bone_3588.bundle (Muldo), copiés depuis Characters/Bones du PC.
            Sans dossier Bones : seulement le JSON.
 
@@ -35,6 +36,7 @@ if tables == '-':   # planches seules : on garde montures.json, ses cartes des z
     planches = doc['planches']
 else:
     M, MR = table('mounts')
+    ITEMS = table('items')[0] if os.path.exists(os.path.join(tables, 'items.json')) else {}   # icône du certificat de la race
     B, _ = table('mountbehaviors')
     # effectId officiel -> caractéristique du jeu (220 Dommages renvoyés : pas de caractéristique chez nous)
     EFFET = {115: 'critique', 117: 'portee', 118: 'force', 119: 'agilite', 123: 'chance', 125: 'vitalite', 126: 'intelligence',
@@ -75,7 +77,8 @@ else:
         for e in m['effects'] or []:
             ef = MR[e['rid']]; s = EFFET.get(int(ef['effectId']))
             if s and int(ef['diceSide']) > 0: st.append([s, int(ef['diceSide'])])
-        races[str(i)] = {'nom': nom, 'famille': fam, 'gen': g, 'couleurs': cs, 'teinte': couleurs(m['look']), 'stats': st}
+        races[str(i)] = {'nom': nom, 'famille': fam, 'gen': g, 'couleurs': cs, 'teinte': couleurs(m['look']), 'stats': st,
+                          **({'icone': int(ITEMS[int(m['certificateId'])]['iconId'])} if int(m.get('certificateId') or 0) in ITEMS else {})}
     par_nom = {(r['famille'], tuple(sorted(r['couleurs']))): k for k, r in races.items()}
     sauvages = {}
     for mon, c in SAUVAGES.items():
@@ -105,7 +108,7 @@ ZONES_RVB = [0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 0xff00ff, 0x00ffff]
 
 def lancer(b, nom, **env):
     r = subprocess.run([sys.executable, os.path.join(HERE, 'monster_planche.py'), str(b), nom, bones, out, 'x'],
-                       env={**os.environ, 'ANIMS': ANIMS, 'COUPE': 'carried_2_0', 'COTE': 'dessus' if '_dessus' in nom else 'dessous', 'SCALE': os.environ.get('SCALE', '1.4'), **env}, capture_output=True, text=True)
+                       env={**os.environ, 'ANIMS': ANIMS, 'COUPE': 'carried_2_0', 'COTE': 'dessus' if '_dessus' in nom else 'dessous', 'SCALE': os.environ.get('SCALE', '2.8'), **env}, capture_output=True, text=True)
     print(nom, (r.stdout.strip() or r.stderr[-300:]).splitlines()[-1:], flush=True)
 
 

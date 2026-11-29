@@ -2465,6 +2465,13 @@
             "details": "La Taverne interdite en plus, archimonstres et récoltes compris. La mer borde maintenant l'île.",
             "icone": "carte",
             "etiquettes": ["Pandala", "Niveau 130", "Partie de test"]
+          },
+          {
+            "titre": "Cap sur l'Île de Grobe",
+            "phrase": "Un bateau part de l'est de Pandala vers l'Île de Grobe, son cimetière et le Mont des Tombeaux.",
+            "details": "52 cartes et 8 monstres officiels de niveau 150 à 160, archimonstres et récoltes compris.",
+            "icone": "carte",
+            "etiquettes": ["Île de Grobe", "Niveau 150", "Partie de test"]
           }
         ],
         "Corrections": [
@@ -2490,6 +2497,7 @@
           "Panneau de test : Blop et dalas forcés, campagne au chapitre voulu, sorts 91-120 sous leur niveau.",
           "Panneau de test : vue « joueur public » et liste d'essai de toute la 0.7 avant la sortie.",
           "Panneau de test : un pilote qui joue ton perso seul, premier pas du jeu « Diablofus en ordres ».",
+          "Diablofus en ordres : première page d'essai sur diablofus.com/ordres, avec ses persos à part et Ganymède.",
         "Discord : les posts des forums bugs et idées ont un statut Ouvert, En cours ou Fermé, à changer soi-même.",
           "Garde automatique : un sort de monstre sans son geste ou son effet officiel bloque la mise à jour."
         ]
