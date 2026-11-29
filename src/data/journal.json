@@ -2458,6 +2458,15 @@
             "etiquettes": ["Touche 7", "Touche 9", "Partie de test"]
           }
         ],
+        "Le monde": [
+          {
+            "titre": "Pandala s'agrandit",
+            "phrase": "Feudala et Aerdala ouvrent au nord-ouest du Village de Pandala, avec leurs 8 monstres officiels.",
+            "details": "La Taverne interdite en plus, archimonstres et récoltes compris. La mer borde maintenant l'île.",
+            "icone": "carte",
+            "etiquettes": ["Pandala", "Niveau 130", "Partie de test"]
+          }
+        ],
         "Corrections": [
           "Sufokia : les blocs immergés ne passent plus en cubes turquoise par-dessus les quais et les passerelles.",
           "Carte du monde : la baie de Sufokia est redessinée et le trajet de quête n'empile plus de gros carrés.",

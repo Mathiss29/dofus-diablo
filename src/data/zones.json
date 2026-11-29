@@ -2716,6 +2716,52 @@
      ],
      "v07": true,
      "region": "Île d'Otomaï"
+    },
+    "943": {
+     "name": "Feudala",
+     "level": 130,
+     "monsters": [
+      "crachefoux",
+      "rouquette",
+      "boumbardier",
+      "petartifoux"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v07": true,
+     "region": "Île de Pandala"
+    },
+    "945": {
+     "name": "Aerdala",
+     "level": 130,
+     "monsters": [
+      "ino_naru",
+      "kurookin",
+      "fangshu",
+      "lichangoro"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v07": true,
+     "region": "Île de Pandala"
+    },
+    "960": {
+     "name": "Taverne interdite",
+     "level": 200,
+     "monsters": [],
+     "groupsPerMap": 0,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v07": true,
+     "region": "Île de Pandala"
     }
    },
    "checkpoints": [

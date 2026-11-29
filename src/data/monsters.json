@@ -63681,5 +63681,1729 @@
    "fuite": 0,
    "retraitPA": 0
   }
+ },
+ "crachefoux": {
+  "dofusId": 6251,
+  "name": "Crachefoux",
+  "hp": 7000,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "crachefoux",
+  "color": "#d8d0b8",
+  "xp": 96,
+  "spells": [
+   {
+    "id": 16639,
+    "name": "Couleuvrine",
+    "pa": 3,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "L4",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 41,
+      "max": 50,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 16643,
+    "name": "À bout portant",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "V1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": 16650,
+    "name": "Boulet magique",
+    "pa": 4,
+    "po": [
+     0,
+     1
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "X1",
+    "allies": false,
+    "effects": []
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 16,
+   "feu": 16,
+   "eau": 0,
+   "air": -9,
+   "neutre": 6
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 320,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "rouquette": {
+  "dofusId": 6252,
+  "name": "Rouquette",
+  "hp": 7000,
+  "speed": 95,
+  "radius": 20,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "rouquette",
+  "color": "#d8d0b8",
+  "xp": 96,
+  "spells": [
+   {
+    "id": 16658,
+    "name": "Fusée incendiaire",
+    "pa": 3,
+    "po": [
+     1,
+     5
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "+1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 31,
+      "max": 40,
+      "steal": false
+     },
+     {
+      "k": "soin",
+      "min": 41,
+      "max": 50
+     }
+    ],
+    "gfx": 5743
+   },
+   {
+    "id": 16661,
+    "name": "Échec critique",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 16665,
+    "name": "Décollage raté",
+    "pa": 4,
+    "po": [
+     0,
+     1
+    ],
+    "relance": 3,
+    "anim": 2,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": 2,
+      "dur": 1
+     }
+    ]
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 1,
+   "feu": 16,
+   "eau": 21,
+   "air": -19,
+   "neutre": 11
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 320,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "boumbardier": {
+  "dofusId": 6253,
+  "name": "Boumbardier",
+  "hp": 7000,
+  "speed": 95,
+  "radius": 28,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "boumbardier",
+  "color": "#d8d0b8",
+  "xp": 96,
+  "spells": [
+   {
+    "id": 16669,
+    "name": "Obus aveuglant",
+    "pa": 3,
+    "po": [
+     3,
+     6
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 31,
+      "max": 40,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 16670,
+    "name": "Feu d'artifice",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": -3,
+      "dur": 2
+     }
+    ]
+   },
+   {
+    "id": 16671,
+    "name": "Obus gluant",
+    "pa": 3,
+    "po": [
+     1,
+     6
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 31,
+      "max": 40,
+      "steal": false
+     },
+     {
+      "k": "pm",
+      "n": -2,
+      "dur": 1
+     }
+    ]
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 21,
+   "feu": -14,
+   "eau": -14,
+   "air": 26,
+   "neutre": 1
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 320,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "petartifoux": {
+  "dofusId": 6254,
+  "name": "Pétartifoux",
+  "hp": 7000,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "petartifoux",
+  "color": "#d8d0b8",
+  "xp": 96,
+  "spells": [
+   {
+    "id": 16674,
+    "name": "Pétard",
+    "pa": 3,
+    "po": [
+     1,
+     6
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 41,
+      "max": 50,
+      "steal": false
+     }
+    ],
+    "gfx": 5741
+   },
+   {
+    "id": 16675,
+    "name": "Phosphore",
+    "pa": 4,
+    "po": [
+     0,
+     1
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "subis",
+      "n": 70,
+      "dur": 0
+     }
+    ]
+   },
+   {
+    "id": 16676,
+    "name": "Poudre énervante",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 3,
+    "anim": 2,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": -24,
+   "feu": 21,
+   "eau": 11,
+   "air": 11,
+   "neutre": 6
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 320,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "ino_naru": {
+  "dofusId": 6214,
+  "name": "Ino-Naru",
+  "hp": 7000,
+  "speed": 95,
+  "radius": 34,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "ino_naru",
+  "color": "#d8d0b8",
+  "xp": 96,
+  "spells": [
+   {
+    "id": 16646,
+    "name": "Zéphyr",
+    "pa": 4,
+    "po": [
+     2,
+     10
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "pm",
+      "n": 3,
+      "dur": 2
+     }
+    ],
+    "gfx": 4672
+   },
+   {
+    "id": 16647,
+    "name": "Nun-Shakrang",
+    "pa": 3,
+    "po": [
+     2,
+     8
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "B1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     }
+    ],
+    "gfx": 5731
+   },
+   {
+    "id": 16648,
+    "name": "Stratus",
+    "pa": 3,
+    "po": [
+     3,
+     10
+    ],
+    "relance": 2,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": -10,
+   "feu": 25,
+   "eau": -20,
+   "air": 20,
+   "neutre": 15
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 320,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "kurookin": {
+  "dofusId": 6215,
+  "name": "Kurookin",
+  "hp": 7000,
+  "speed": 95,
+  "radius": 30,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "kurookin",
+  "color": "#d8d0b8",
+  "xp": 96,
+  "spells": [
+   {
+    "id": 16652,
+    "name": "Rinku",
+    "pa": 1,
+    "po": [
+     1,
+     15
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "pm",
+      "n": 3,
+      "dur": -1
+     }
+    ],
+    "gfx": 3675
+   },
+   {
+    "id": 16654,
+    "name": "Armure des vents",
+    "pa": 5,
+    "po": [
+     2,
+     8
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "C3",
+    "allies": true,
+    "effects": []
+   },
+   {
+    "id": 16659,
+    "name": "Kozaru No Kotsu",
+    "pa": 4,
+    "po": [
+     3,
+     8
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "pa",
+      "n": -1,
+      "dur": 1
+     }
+    ]
+   },
+   {
+    "id": 16667,
+    "name": "Dépression Atmosphérique",
+    "pa": 3,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 15,
+   "feu": -10,
+   "eau": 25,
+   "air": -10,
+   "neutre": 10
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 320,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "fangshu": {
+  "dofusId": 6216,
+  "name": "Fangshu",
+  "hp": 7750,
+  "speed": 95,
+  "radius": 33,
+  "mass": 3,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "fangshu",
+  "color": "#d8d0b8",
+  "xp": 96,
+  "spells": [
+   {
+    "id": 16701,
+    "name": "Altocumulus",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 2,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 34,
+      "max": 40,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 16713,
+    "name": "Raijin Yari",
+    "pa": 3,
+    "po": [
+     2,
+     4
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 19,
+      "max": 22,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 16714,
+    "name": "Shinatobe",
+    "pa": 2,
+    "po": [
+     1,
+     4
+    ],
+    "relance": 0,
+    "anim": 3,
+    "zone": "L2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 23,
+      "max": 27,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 15,
+   "feu": 20,
+   "eau": -10,
+   "air": 25,
+   "neutre": -20
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 320,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "lichangoro": {
+  "dofusId": 6217,
+  "name": "Lichangoro",
+  "hp": 8500,
+  "speed": 95,
+  "radius": 29,
+  "mass": 1.2,
+  "dmg": 14,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "lichangoro",
+  "color": "#d8d0b8",
+  "xp": 96,
+  "spells": [
+   {
+    "id": 16686,
+    "name": "Vent contraire",
+    "pa": 4,
+    "po": [
+     1,
+     15
+    ],
+    "relance": 4,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": []
+   },
+   {
+    "id": 16691,
+    "name": "Fujin Tsuinburedo",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 10,
+      "max": 12,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 10,
+      "max": 12,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 10,
+      "max": 12,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 10,
+      "max": 12,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 16693,
+    "name": "Moussang",
+    "pa": 4,
+    "po": [
+     2,
+     2
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 28,
+      "max": 33,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": -20,
+   "feu": 10,
+   "eau": 15,
+   "air": 0,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 400,
+   "intelligence": 400,
+   "chance": 400,
+   "agilite": 400,
+   "sagesse": 320,
+   "esquivePA": 0,
+   "esquivePM": 0,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  }
+ },
+ "archi_crachefoux": {
+  "dofusId": 2303,
+  "name": "Crachefouxtre le Surpris",
+  "hp": 14000,
+  "speed": 106,
+  "radius": 36,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_crachefoux",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 16639,
+    "name": "Couleuvrine",
+    "pa": 3,
+    "po": [
+     1,
+     8
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "L4",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 41,
+      "max": 50,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 16643,
+    "name": "À bout portant",
+    "pa": 3,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "V1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 21,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": 16650,
+    "name": "Boulet magique",
+    "pa": 4,
+    "po": [
+     0,
+     1
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "X1",
+    "allies": false,
+    "effects": []
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 26,
+   "feu": 26,
+   "eau": 10,
+   "air": 1,
+   "neutre": 16
+  },
+  "caracs": {
+   "force": 900,
+   "intelligence": 900,
+   "chance": 900,
+   "agilite": 900,
+   "sagesse": 420,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "crachefoux",
+  "archiEchelle": 1.0,
+  "ame": "34022"
+ },
+ "archi_rouquette": {
+  "dofusId": 2597,
+  "name": "Tronquette la Réduite",
+  "hp": 14000,
+  "speed": 106,
+  "radius": 22,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_rouquette",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 16658,
+    "name": "Fusée incendiaire",
+    "pa": 3,
+    "po": [
+     1,
+     5
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "+1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 31,
+      "max": 40,
+      "steal": false
+     },
+     {
+      "k": "soin",
+      "min": 41,
+      "max": 50
+     }
+    ],
+    "gfx": 5743
+   },
+   {
+    "id": 16661,
+    "name": "Échec critique",
+    "pa": 3,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   },
+   {
+    "id": 16665,
+    "name": "Décollage raté",
+    "pa": 4,
+    "po": [
+     0,
+     1
+    ],
+    "relance": 3,
+    "anim": 2,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": 2,
+      "dur": 1
+     }
+    ]
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 11,
+   "feu": 26,
+   "eau": 31,
+   "air": -9,
+   "neutre": 21
+  },
+  "caracs": {
+   "force": 900,
+   "intelligence": 900,
+   "chance": 900,
+   "agilite": 900,
+   "sagesse": 420,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "rouquette",
+  "archiEchelle": 1.0,
+  "ame": "33982"
+ },
+ "archi_boumbardier": {
+  "dofusId": 2526,
+  "name": "Bigbadaboum l'Élémentaire",
+  "hp": 14000,
+  "speed": 106,
+  "radius": 30,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_boumbardier",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 16669,
+    "name": "Obus aveuglant",
+    "pa": 3,
+    "po": [
+     3,
+     6
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 31,
+      "max": 40,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 16670,
+    "name": "Feu d'artifice",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "pm",
+      "n": -3,
+      "dur": 2
+     }
+    ]
+   },
+   {
+    "id": 16671,
+    "name": "Obus gluant",
+    "pa": 3,
+    "po": [
+     1,
+     6
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 31,
+      "max": 40,
+      "steal": false
+     },
+     {
+      "k": "pm",
+      "n": -2,
+      "dur": 1
+     }
+    ]
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 31,
+   "feu": -4,
+   "eau": -4,
+   "air": 36,
+   "neutre": 11
+  },
+  "caracs": {
+   "force": 900,
+   "intelligence": 900,
+   "chance": 900,
+   "agilite": 900,
+   "sagesse": 420,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "boumbardier",
+  "archiEchelle": 1.0,
+  "ame": "33940"
+ },
+ "archi_petartifoux": {
+  "dofusId": 2278,
+  "name": "Pétarfoutu le Mouillé",
+  "hp": 14000,
+  "speed": 106,
+  "radius": 36,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_petartifoux",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 16674,
+    "name": "Pétard",
+    "pa": 3,
+    "po": [
+     1,
+     6
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 41,
+      "max": 50,
+      "steal": false
+     }
+    ],
+    "gfx": 5741
+   },
+   {
+    "id": 16675,
+    "name": "Phosphore",
+    "pa": 4,
+    "po": [
+     0,
+     1
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "X1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "subis",
+      "n": 70,
+      "dur": 0
+     }
+    ]
+   },
+   {
+    "id": 16676,
+    "name": "Poudre énervante",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 3,
+    "anim": 2,
+    "zone": "P1",
+    "allies": false,
+    "effects": []
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": -14,
+   "feu": 31,
+   "eau": 21,
+   "air": 21,
+   "neutre": 16
+  },
+  "caracs": {
+   "force": 900,
+   "intelligence": 900,
+   "chance": 900,
+   "agilite": 900,
+   "sagesse": 420,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "petartifoux",
+  "archiEchelle": 1.0,
+  "ame": "34014"
+ },
+ "archi_ino_naru": {
+  "dofusId": 2511,
+  "name": "Inopenope le Négatif",
+  "hp": 14000,
+  "speed": 106,
+  "radius": 36,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_ino_naru",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 16646,
+    "name": "Zéphyr",
+    "pa": 4,
+    "po": [
+     2,
+     10
+    ],
+    "relance": 4,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "pm",
+      "n": 3,
+      "dur": 2
+     }
+    ],
+    "gfx": 4672
+   },
+   {
+    "id": 16647,
+    "name": "Nun-Shakrang",
+    "pa": 3,
+    "po": [
+     2,
+     8
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "B1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     }
+    ],
+    "gfx": 5731
+   },
+   {
+    "id": 16648,
+    "name": "Stratus",
+    "pa": 3,
+    "po": [
+     3,
+     10
+    ],
+    "relance": 2,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": []
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 0,
+   "feu": 35,
+   "eau": -10,
+   "air": 30,
+   "neutre": 25
+  },
+  "caracs": {
+   "force": 900,
+   "intelligence": 900,
+   "chance": 900,
+   "agilite": 900,
+   "sagesse": 420,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "ino_naru",
+  "archiEchelle": 1.0,
+  "ame": "33929"
+ },
+ "archi_kurookin": {
+  "dofusId": 2398,
+  "name": "Rooroku l'Imposant",
+  "hp": 14000,
+  "speed": 106,
+  "radius": 32,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_kurookin",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 16652,
+    "name": "Rinku",
+    "pa": 1,
+    "po": [
+     1,
+     15
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "pm",
+      "n": 3,
+      "dur": -1
+     }
+    ],
+    "gfx": 3675
+   },
+   {
+    "id": 16654,
+    "name": "Armure des vents",
+    "pa": 5,
+    "po": [
+     2,
+     8
+    ],
+    "relance": 3,
+    "anim": 1,
+    "zone": "C3",
+    "allies": true,
+    "effects": []
+   },
+   {
+    "id": 16659,
+    "name": "Kozaru No Kotsu",
+    "pa": 4,
+    "po": [
+     3,
+     8
+    ],
+    "relance": 0,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "pa",
+      "n": -1,
+      "dur": 1
+     }
+    ]
+   },
+   {
+    "id": 16667,
+    "name": "Dépression Atmosphérique",
+    "pa": 3,
+    "po": [
+     1,
+     2
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "feu",
+      "min": 26,
+      "max": 30,
+      "steal": false
+     },
+     {
+      "k": "repousse",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 25,
+   "feu": 0,
+   "eau": 35,
+   "air": -10,
+   "neutre": 20
+  },
+  "caracs": {
+   "force": 900,
+   "intelligence": 900,
+   "chance": 900,
+   "agilite": 900,
+   "sagesse": 420,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "kurookin",
+  "archiEchelle": 1.0,
+  "ame": "33874"
+ },
+ "archi_fangshu": {
+  "dofusId": 2512,
+  "name": "Fangshui la Dysorthographiée",
+  "hp": 15250,
+  "speed": 106,
+  "radius": 35,
+  "mass": 5.1,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_fangshu",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 16701,
+    "name": "Altocumulus",
+    "pa": 4,
+    "po": [
+     0,
+     0
+    ],
+    "relance": 2,
+    "anim": 0,
+    "zone": "C2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 34,
+      "max": 40,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 16713,
+    "name": "Raijin Yari",
+    "pa": 3,
+    "po": [
+     2,
+     4
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 19,
+      "max": 22,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 16714,
+    "name": "Shinatobe",
+    "pa": 2,
+    "po": [
+     1,
+     4
+    ],
+    "relance": 0,
+    "anim": 3,
+    "zone": "L2",
+    "allies": false,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "terre",
+      "min": 23,
+      "max": 27,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": 25,
+   "feu": 30,
+   "eau": 0,
+   "air": 35,
+   "neutre": -10
+  },
+  "caracs": {
+   "force": 900,
+   "intelligence": 900,
+   "chance": 900,
+   "agilite": 900,
+   "sagesse": 420,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "fangshu",
+  "archiEchelle": 1.0,
+  "ame": "33930"
+ },
+ "archi_lichangoro": {
+  "dofusId": 2412,
+  "name": "Lichangora l'Immaculée",
+  "hp": 16750,
+  "speed": 106,
+  "radius": 31,
+  "mass": 2.04,
+  "dmg": 22,
+  "attackRange": 60,
+  "windup": 0.5,
+  "lungeSpeed": 420,
+  "lungeTime": 0.18,
+  "recover": 0.65,
+  "look": "archi_lichangoro",
+  "color": "#ffd27a",
+  "xp": 384,
+  "spells": [
+   {
+    "id": 16686,
+    "name": "Vent contraire",
+    "pa": 4,
+    "po": [
+     1,
+     15
+    ],
+    "relance": 4,
+    "anim": 2,
+    "zone": "P1",
+    "allies": true,
+    "effects": []
+   },
+   {
+    "id": 16691,
+    "name": "Fujin Tsuinburedo",
+    "pa": 2,
+    "po": [
+     1,
+     1
+    ],
+    "relance": 0,
+    "anim": 0,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 10,
+      "max": 12,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 10,
+      "max": 12,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 10,
+      "max": 12,
+      "steal": false
+     },
+     {
+      "k": "dmg",
+      "element": "air",
+      "min": 10,
+      "max": 12,
+      "steal": false
+     }
+    ]
+   },
+   {
+    "id": 16693,
+    "name": "Moussang",
+    "pa": 4,
+    "po": [
+     2,
+     2
+    ],
+    "relance": 0,
+    "anim": 1,
+    "zone": "P1",
+    "allies": true,
+    "effects": [
+     {
+      "k": "dmg",
+      "element": "eau",
+      "min": 28,
+      "max": 33,
+      "steal": false
+     }
+    ]
+   }
+  ],
+  "level": 132,
+  "res": {
+   "terre": -10,
+   "feu": 20,
+   "eau": 25,
+   "air": 10,
+   "neutre": 35
+  },
+  "caracs": {
+   "force": 900,
+   "intelligence": 900,
+   "chance": 900,
+   "agilite": 900,
+   "sagesse": 420,
+   "esquivePA": 4,
+   "esquivePM": 4,
+   "tacle": 0,
+   "fuite": 0,
+   "retraitPA": 0
+  },
+  "elite": true,
+  "archiDe": "lichangoro",
+  "archiEchelle": 1.0,
+  "ame": "33880"
  }
 }
