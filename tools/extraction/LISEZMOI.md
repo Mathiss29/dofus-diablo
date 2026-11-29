@@ -778,6 +778,10 @@ Toutes sont refaites avec `HD=2` : planche dessinée 2 fois plus grand, `meta.hd
 - Monstres (squelettes 285, 4994, 537, 545, 3640 rapportés du PC dans `cache-dofus/bones-061/`) : planches à SCALE 2.5, 1.5 pour Raul Mops
   (`am/scales.txt`), puis `amakna04/ajout.py`, `monster_spells.py`, `monster_stats.py` (en ne gardant que les nouveaux), `archimonstres.py`,
   `drops_ajout.py`, `xp_monstres.py`, `icones_ajout.py`. Muldos sauvages : squelette 3640 du look, couleurs passées en COULEURS.
+- Blocs immergés (29 nov. 2026, « cubes turquoise ») : après tout réexport de la baie, `sufokia061/blocs_sous_eau.py <monde> <webp actuels> <sortie>`
+  les remet DANS les sols (sous la pierre et le bois) et les retire du décor ; sinon la couche d'eau animée (g = 1) les pose par-dessus les quais.
+- Carte du monde : un outil qui ajoute des régions à `carte.webp` (ex. `regions07/carte07.py`) doit partir du `carte.webp` ACTUEL de R2 ;
+  la 0.7 était partie d'un ancien et avait effacé la baie (redessinée le 29 nov. par `carte061.py` puis `plan_carte.py`).
 
 ## Régions de la 0.7 (partie de test, ligne « 0.7 : » 1A-1E + 2A-2C, 27 nov. 2026)
 - `regions07/liste.py <tables>` -> `regions07/liste.json` : 569 cartes du dehors (Otomaï 454 457 471 468 + Village côtier 466, Cania nord 55 69 523,
