@@ -10,7 +10,7 @@ import { TEINTES, type Carte } from '../sim/ecaflip';
 import { VIVANT } from '../sim/mondeVivant';
 import type { Look } from './looks';
 import { PersoVivant } from './persoVivant';
-import { pose } from './montureView';
+import { PRETES, pose } from './montureView';
 
 /** Affiche une entité de la simulation avec sa planche de sprites.
  *  Orientations de Dofus : _0 droite, _1 bas-droite, _2 bas, _5 haut-gauche, _6 haut ; les autres par miroir
@@ -131,7 +131,7 @@ export class EntityView {
     // Ouginak (1A) : l'animation officielle 1815 joue la transformation en Bête par-dessus le reste
     const ougT = (e as { ougTransfoT?: number }).ougTransfoT ?? 0, transfo = ougT > 0 && !!L.map.bete;
     // 0.7 (17A) : monté, il joue la pose assise officielle (AnimCavalier, squelette 2) sur le point d'attache de la monture
-    const montee = (e as Player).montee, cav = montee ? pose(montee, e.anim, e.facing, EntityView.temps) : null;
+    const montee = (e as Player).montee, cav = montee && PRETES.has(montee) ? pose(montee, e.anim, e.facing, EntityView.temps) : null;
     const st = cav ? (this.counts[`AnimCavalier_${cav.o}`] ? { anim: 'AnimCavalier', loop: true, fps: 21, diag: true } : L.map.idle) : transfo ? L.map.bete : arme || (L.map[e.anim] ?? L.map[e.anim.replace(/\d+$/, '')] ?? L.map.idle);   // windup1 -> windup si l'animation du sort manque
     // secteur de 45° mesuré après avoir « redressé » la vue isométrique (y x 2) : 0 = droite, 2 = bas, 6 = haut
     const sector = ((Math.round(Math.atan2(fd.y * 2, fd.x) / (Math.PI / 4)) % 8) + 8) % 8;
