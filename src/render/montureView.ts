@@ -41,6 +41,9 @@ export function pose(race: string, anim: string, facing: number, t: number): Pos
   return { famille: r.famille, anim: nom, idx, flip, o, dx: (flip ? -ax : ax) * UNITE * TAILLE[r.famille], dy: -ay * UNITE * TAILLE[r.famille] };
 }
 
+/** Races dont la monture est prête à l'écran (ses deux moitiés et ses couleurs) : avant, le perso reste à pied (EntityView). */
+export const PRETES = new Set<string>();
+
 /** Ce que MontureView lit d'un cavalier : un joueur de la partie, ou un joueur en ligne du Bastion (14A). */
 export interface Cavalier { id: number; x: number; y: number; facing: number; anim: string; montee: string; dead?: boolean }
 
@@ -50,6 +53,8 @@ interface Vue { dessous: Calque; dessus: Calque | null; ombre: Phaser.GameObject
 export class MontureView {
   private vues = new Map<number, Vue>();
   private demandees = new Set<string>();
+  /** Début de l'attente des couleurs d'une race. */
+  private attente = new Map<string, number>();
 
   constructor(private scene: Phaser.Scene, private charger: (atlas: string) => boolean) {}
 
@@ -59,8 +64,16 @@ export class MontureView {
       const race = p.montee, ps = race ? pose(race, p.anim, p.facing, EntityView.temps) : null;
       if (!ps || p.dead) continue;
       const planche = PLANCHES[ps.famille], pd = `${planche}_dessus`;
-      if (!this.charger(planche)) continue;
-      const cle = this.texture(planche, ZONES[ps.famille], race), cleD = DESSUS[ps.famille] && this.charger(pd) ? this.texture(pd, DESSUS[ps.famille], race) : null;
+      // les deux moitiés et leurs couleurs d'abord : sinon une monture sans tête, ou grise, le temps du chargement
+      const okD = !DESSUS[ps.famille] || this.charger(pd);
+      if (!this.charger(planche) || !okD) continue;
+      const cle = this.texture(planche, ZONES[ps.famille], race), cleD = DESSUS[ps.famille] ? this.texture(pd, DESSUS[ps.famille], race) : null;
+      const teinte = (k: string, z?: string) => !z || k.endsWith(`_r${race}`);
+      if (!teinte(cle, ZONES[ps.famille]) || (cleD && !teinte(cleD, DESSUS[ps.famille]))) {
+        const t0 = this.attente.get(race) ?? this.attente.set(race, EntityView.temps).get(race)!;
+        if (EntityView.temps - t0 < 3) continue;   // couleurs introuvables (hors ligne) : la planche grise après 3 s
+      }
+      PRETES.add(race);
       let vu = this.vues.get(p.id);
       if (!vu) { vu = { dessous: this.calque(cle), dessus: null, ombre: this.scene.add.image(0, 0, EntityView.ombre(this.scene)).setAlpha(0.28) }; this.vues.set(p.id, vu); }
       if (vu.dessous.cle !== cle) { vu.dessous.sprite.destroy(); vu.dessous = this.calque(cle); }
