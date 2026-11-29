@@ -3400,7 +3400,7 @@ export class World {
     for (const e of this.zone.open?.etablis ?? []) {   // Forgemagie v2 2B : l'établi du Havre-Sac
       if (!wg.mapByTag(e.carte)) continue;
       const c = wg.cellToWorld(wg.cellOf(e.carte, e.case)), q = wg.nearestFree(c.x, c.y, wg.freeByMap.get(e.carte)!);
-      this.postes.push({ id: this.nextId++, atelier: e.nom, metiers: [], tag: e.carte, x: q.x, y: q.y, forge: true });
+      this.postes.push({ id: this.nextId++, atelier: e.nom, metiers: [], tag: e.carte, x: q.x, y: q.y, forge: true, ...(e.pose ? { pose: e.pose } : {}) });
     }
     if (!A) return;
     for (const a of A) {
@@ -3416,8 +3416,8 @@ export class World {
       const tag = a.cartes.find(t => wg.mapByTag(t) && wg.freeByMap.get(t)?.length);
       const etabli = a.pres === 'etabli' ? this.postes.find(po => po.forge && po.tag === tag) : undefined;
       if (!l.length && tag && etabli) {   // « Métiers : » 9B : l'établi des artisans du Havre-Sac, à côté de celui des forgemages
-        const q = wg.nearestFree(etabli.x + 2 * CASE, etabli.y + CASE, wg.freeByMap.get(tag)!);
-        this.postes.push({ id: this.nextId++, atelier: a.nom, metiers: a.metiers, tag, x: q.x, y: q.y });
+        const q = wg.nearestFree(etabli.x, etabli.y + 3 * CASE, wg.freeByMap.get(tag)!);   // vers le bas à gauche : les deux machines dessinées ne se chevauchent pas, loin du Poutch
+        this.postes.push({ id: this.nextId++, atelier: a.nom, metiers: a.metiers, tag, x: q.x, y: q.y, ...(a.pose ? { pose: a.pose } : {}) });
         continue;
       }
       if (!l.length && tag) { const q = this.openestCell(tag); this.postes.push({ id: this.nextId++, atelier: a.nom, metiers: a.metiers, tag, x: q.x, y: q.y }); }

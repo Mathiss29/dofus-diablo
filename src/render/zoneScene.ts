@@ -355,6 +355,7 @@ export class ZoneScene extends Phaser.Scene {
   }
 
   preload() {
+    Chargement.voir07(() => this.world?.v07Ouvert);   // astuces de la 0.7 seulement là où la 0.7 se voit
     Chargement.montrer(this.arriveePar);
     oublierPlanchesZone(this, this.zoneId);
     noterMemoire(`zone ${this.zoneId}`);

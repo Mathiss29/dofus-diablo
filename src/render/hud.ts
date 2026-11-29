@@ -1551,8 +1551,10 @@ export class Hud {
         this.arrowIcon.setTexture(`qi_${cq.aRendre ? back : give}`).setVisible(true).setPosition(ic.x, ic.y);
         this.arrowIcon.setScale(36 / Math.max(this.arrowIcon.width, this.arrowIcon.height));
         // 3A + 3B : le but et la distance (ou la zone, le portail, le Zaap)
-        const n = it.cartes, detail = it.autreZone ? `${it.autreZone} · ${it.via === 'zaap' ? `Zaap ${it.zaap ?? ''}`.trim() : 'par le portail'}`
-          : it.via === 'zaap' ? `${n} cartes · Zaap ${it.zaap ?? ''}` : n > 0 ? `${n} carte${n > 1 ? 's' : ''}` : '';
+        // le Zaap nommé est celui d'ARRIVÉE (bug Sufokia, 2026-11-29 : « Incarnam · Zaap Cimetière » se lisait comme un lieu d'ici)
+        const zp = it.zaap ? `par le Zaap, vers ${it.zaap.replace(/^Zaap /, '')}` : 'par le Zaap';
+        const n = it.cartes, detail = it.autreZone ? `${it.autreZone} · ${it.via === 'zaap' ? zp : 'par le portail'}`
+          : it.via === 'zaap' ? `${n} cartes · ${zp}` : n > 0 ? `${n} carte${n > 1 ? 's' : ''}` : '';
         const lb = pt(-58, 0);
         this.flecheAvant = { quete: cq.id, fin: { x: fin.x, y: fin.y }, x: ax2, y: ay2, ang, coul };
         this.arrowLabel.setText(it.autreZone ? `${it.nom === it.autreZone ? def.nom : it.nom}\n${detail}` : detail ? `${it.nom}\n${detail}` : it.nom).setVisible(true)
