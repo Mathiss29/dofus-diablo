@@ -9,7 +9,7 @@ import { POUVOIR_PAR_ID } from './pouvoirs';
 import { PC_PAR_ID } from './pouvoirsClasse';
 import { ARENE } from './arene';
 import { COULEURS_BLOP, allerEtage07 } from './arene07';
-import { MONTURE, RACES, TEMPERAMENTS, donnerMonture, horloge, majElevage, monture, type Temperament } from './montures';
+import { FILETS, MONTURE, RACES, SAUVAGES, TEMPERAMENTS, donnerMonture, horloge, majElevage, monture, raceRare, type Temperament } from './montures';
 import { SIEGE, type CoffreSiege } from './siege07';
 import { GOBRECHAUN, defGobrechaun } from './gobrechaun';
 
@@ -105,6 +105,8 @@ export type CommandeTest =
   | { k: 'capaMonture'; uid: number; capa: number; on: boolean }
   /** Panneau 0.7 2A : maturité, gestation et expéditions finies (uid : une monture ; sinon toutes). 2B : l'horloge de l'élevage avance de s secondes. */
   | { k: 'elevageFinir'; uid?: number }
+  /** « Montures : » 10 filets de chaque sorte ; une bête sauvage (rare : génération 3, liseré doré) à côté du perso. */
+  | { k: 'filets' } | { k: 'sauvage'; rare: boolean }
   | { k: 'elevageAvancer'; s: number }
   /** Panneau 0.7 4A : siège des Zoths lancé tout de suite ; fin immédiate avec le coffre voulu. */
   | { k: 'siege' }
@@ -324,6 +326,15 @@ export function appliquerTest(w: World, c: CommandeTest) {
       m.nee = horloge(w) - MONTURE.maturite;   // adulte tout de suite
       reglerMonture(m, c.regle);
       dire(`${m.nom} ${m.male ? '♂' : '♀'} niv. ${m.niveau} dans l'écurie`);
+      break;
+    }
+    case 'filets': for (const id of Object.keys(FILETS)) p.resources[id] = (p.resources[id] ?? 0) + 10; dire('10 filets de chaque'); break;
+    case 'sauvage': {
+      const t = Object.keys(SAUVAGES).find(k => w.opts.data.monsters[k]);
+      if (!t) { dire('Pas de bête sauvage dans les données'); break; }
+      const m = w.spawnMonster(t, p.x + 120, p.y + 60);
+      if (c.rare) m.raceRare = raceRare(w, t) ?? '';
+      dire(`${m.raceRare ? `${RACES[m.raceRare].nom} sauvage (rare)` : m.def.name} à côté de toi`);
       break;
     }
     case 'regleMonture': { const m = monture(p, c.uid); if (m) { reglerMonture(m, c.regle); p.recompute(); dire(`${m.nom} réglée`); } break; }

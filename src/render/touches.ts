@@ -16,6 +16,9 @@ export const ACTIONS: Action[] = [
   { id: 'boisson', nom: 'Boisson de résistance', groupe: 'Combat', def: 'V' },
   // 0.7 (17A) : monter sur sa Dragodinde ou son Muldo, en descendre (on descend aussi seul au premier coup)
   { id: 'monture', nom: 'Monter / descendre de sa monture', groupe: 'Combat', def: 'Digit7' },
+  // « Montures : » 6C : Galop (sprint de la monture) ; 10B : la monture court seule vers le but de la quête suivie
+  { id: 'galop', nom: 'Galop (monté)', groupe: 'Combat', def: 'Digit9' },
+  { id: 'courseQuete', nom: 'Courir vers la quête suivie (monté)', groupe: 'Combat', def: 'Digit0' },
   { id: 'coffre', nom: 'Coffre (Enutrof) · Jouer la Main (Écaflip) · Ralliement (Sadida)', groupe: 'Combat', def: 'X' },
   ...[1, 2, 3, 4].map(i => ({ id: `invoc${i}`, nom: `Invocation ${i} (Osamodas)`, groupe: 'Combat', def: 'AZRT'[i - 1] })),
   { id: 'inventaire', nom: 'Inventaire', groupe: 'Fenêtres', def: 'I' },

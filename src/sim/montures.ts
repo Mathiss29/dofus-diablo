@@ -2,6 +2,7 @@ import DATA from '../data/montures.json';
 import recoltes from '../data/recoltes.json';
 import type { Stat, Stats } from './items';
 import type { Monster } from './monster';
+import type { PlayerInput } from './input';
 import type { Player } from './player';
 import type { World } from './world';
 
@@ -48,10 +49,18 @@ export const MONTURE = {
   enclos: 10, enclosLoue: 10, loyer: 20000, semaine: 7 * 86400,
   /** Montures gardées en tout (étable). */
   etable: 60,
-  /** 17A : chance de capturer la bête sauvage vaincue (la première est toujours capturée). */
-  capture: 0.12,
-  /** Part de l'XP du monstre que gagne la monture active. */
-  partXp: 0.25,
+  /** « Montures : » 9A : part de l'XP du perso qu'on peut donner à la monture (0 à 90 %, comme dans Dofus). */
+  partXpMax: 90,
+  /** 1D : bonus de capture d'une bête de 1re génération, malus par génération au-dessus ; jamais sous 5 %. */
+  bonusGen1: 0.05, malusGen: 0.03, chanceMin: 0.05,
+  /** 12A : une sauvage sur 100 est d'une génération plus haute (liseré doré). */
+  rare: 0.01, genRare: 3,
+  /** 5B : la Charge en descendant (bond, dégâts, poussée) : portée (px), durée du bond (s), poussée. */
+  chargePortee: 340, chargeDuree: 0.22, chargePoussee: 420,
+  /** 6C : Galop, 2 s de sprint (+ Fougue/50 s) toutes les 10 s, monté seulement. */
+  galop: 2, galopRecharge: 10, galopVitesse: 0.5,
+  /** 10A : course automatique ; étape de chemin visée (px), arrivée (px). */
+  courseEtape: 700, courseArrivee: 70,
   /** 2B : gain d'un trait par heure dans l'enclos, par voisin du bon tempérament. */
   voisinage: 1.5,
   /** 7B : Arène de dressage = XP par heure dans l'enclos ; Abri = gestation ×0,75 ; Mangeoire = nourriture ×2. */
@@ -92,8 +101,30 @@ export interface Ecurie {
   apparence: string;
   apparences: string[];
   prochainUid: number;
+  /** « Montures : » 2A : objet de l'emplacement Capture (Filet de capture ou pierre d'âme), '' sinon. */
+  capture: string;
+  /** 9A : part de l'XP du perso donnée à la monture équipée (0 à 90). */
+  partXp: number;
+  /** 1E : captures réussies (la toute première est sûre). */
+  captures: number;
+  /** 11A : races déjà obtenues (carnet). 11B : petits nés (succès officiels). */
+  races: string[]; naissances: number;
+  /** 4B : remonter tout seul hors combat (réglage de la fenêtre). */
+  remonte: boolean;
+  /** 3C + 7C : bulles d'aide déjà vues. */
+  aides: string[];
 }
-export const ecurieVide = (): Ecurie => ({ montures: [], active: 0, enclos: [], loueJusqua: 0, enclosLoue: [], objets: [], generations: { dragodinde: 0, muldo: 0 }, apparence: '', apparences: [], prochainUid: 1 });
+export const ecurieVide = (): Ecurie => ({ montures: [], active: 0, enclos: [], loueJusqua: 0, enclosLoue: [], objets: [], generations: { dragodinde: 0, muldo: 0 }, apparence: '', apparences: [], prochainUid: 1,
+  capture: '', partXp: 0, captures: 0, races: [], naissances: 0, remonte: true, aides: [] });
+
+/** « Montures : » 1A-1D : Filets de capture officiels (items de Dofus 3) ; le renforcé ne prend que sa famille. */
+export const FILETS: Record<string, { chance: number; famille?: Famille }> = {
+  '32521': { chance: 0.2 }, '32522': { chance: 0.4, famille: 'dragodinde' }, '32524': { chance: 0.4, famille: 'muldo' },
+};
+export const FILET_UNIVERSEL = '32521';
+/** Pierre d'âme des archimonstres (ARCHI.pierre de world.ts, ici pour ne pas importer world). */
+export const PIERRE_AME = '9686';
+export const objetCapture = (id: string) => !!FILETS[id] || id === PIERRE_AME;
 
 /** Horloge réelle (s) : celle de l'écran ; sans horloge (tests, serveur), le temps de la partie. */
 export const horloge = (w: World) => { const h = w.opts.horloge; return h ? h() : w.time; };
@@ -120,12 +151,12 @@ export function statsMonture(m: Monture): Stats {
 export function vitesseMonture(p: Player): number {
   if (!p.monte) return 1;
   const m = monture(p);
-  return m ? 1 + MONTURE.vitesse + MONTURE.vitesseFougue * m.fougue / 100 : 1;
+  return m ? 1 + MONTURE.vitesse + MONTURE.vitesseFougue * m.fougue / 100 + (p.galopT > 0 ? MONTURE.galopVitesse : 0) : 1;
 }
 
 /** Monter / descendre (touche de la monture). */
-export function basculerMonture(p: Player, w: World): boolean {
-  if (p.monte) { descendre(p, w); return true; }
+export function basculerMonture(p: Player, w: World, auto = false): boolean {
+  if (p.monte) { descendre(p, w); p.aPied = true; return true; }   // 4B : descendu à la main, il ne remonte pas tout seul
   const m = monture(p);
   if (!m || m.expedition || p.dead) return false;
   if (p.age - p.coupA < MONTURE.horsCombat) {
@@ -133,13 +164,14 @@ export function basculerMonture(p: Player, w: World): boolean {
     return false;
   }
   p.monte = true; p.montee = p.ecurie.apparence || m.race;
+  if (!auto) p.aPied = false;
   w.emit({ k: 'monture', joueur: p.id, monte: true, race: m.race });
   return true;
 }
 
 export function descendre(p: Player, w: World) {
   if (!p.monte) return;
-  p.monte = false; p.montee = '';
+  p.monte = false; p.montee = ''; p.galopT = 0; p.course = null;
   w.emit({ k: 'monture', joueur: p.id, monte: false, race: monture(p)?.race ?? '' });
 }
 
@@ -163,7 +195,16 @@ function nouvelle(p: Player, w: World, raceId: string, opts: Partial<Monture> = 
   const q = w.quetes, k = fam === 'dragodinde' ? 'genDragodinde' : 'genMuldo';   // 10A : succès par génération (perso de cet écran)
   if (q && p === w.players[0] && e.generations[fam] > (q.compteurs[k] ?? 0)) q.compteurs[k] = e.generations[fam];
   if (!e.active) e.active = m.uid;
+  if (!e.races.includes(raceId)) e.races.push(raceId);   // 11A : carnet des races
+  if (q && p === w.players[0]) { q.compteurs.racesMontures = e.races.length; majPrelevements(p, q.compteurs); }
   return m;
+}
+/** 11B : succès officiels « Ce n'est qu'un prélèvement » (les Dragodindes sauvages) et « Prélèvement marin » (les Muldos). */
+function majPrelevements(p: Player, c: Record<string, number>) {
+  for (const fam of ['dragodinde', 'muldo'] as Famille[]) {
+    const l = [...new Set(Object.values(SAUVAGES))].filter(r => RACES[r]?.famille === fam);
+    c[fam === 'dragodinde' ? 'prelevementDragodinde' : 'prelevementMuldo'] = l.filter(r => p.ecurie.races.includes(r)).length >= l.length ? 1 : 0;
+  }
 }
 /** 10B : monture donnée en récompense (Dragodinde Ivoire et Prune de la 10e génération). */
 export function donnerMonture(p: Player, w: World, raceId: string): Monture | null {
@@ -173,25 +214,188 @@ export function donnerMonture(p: Player, w: World, raceId: string): Monture | nu
   return m;
 }
 
-/** 17A / 17C : une Dragodinde ou un Muldo sauvage vaincu peut être capturé (le tout premier toujours). */
+/** « Montures : » 1D : chance d'un filet sur cette race (plus pour la 1re génération, moins pour une rare). */
+export function chanceFilet(filet: string, raceId: string): number {
+  const f = FILETS[filet], r = RACES[raceId];
+  if (!f || !r || (f.famille && f.famille !== r.famille)) return 0;
+  const g = r.gen <= 1 ? MONTURE.bonusGen1 : -MONTURE.malusGen * (r.gen - 1);
+  return Math.max(MONTURE.chanceMin, Math.min(1, f.chance + g));
+}
+const enSac = (p: Player, id: string) => (p.resources[id] ?? 0) > 0;
+/** 2C : le filet qui sert pour cette race : celui de l'emplacement s'il prend, sinon le meilleur du sac passe dans l'emplacement. */
+export function filetPour(p: Player, raceId: string): string | null {
+  const e = p.ecurie, ok = (id: string) => enSac(p, id) && chanceFilet(id, raceId) > 0;
+  if (FILETS[e.capture] && ok(e.capture)) return e.capture;
+  const l = Object.keys(FILETS).filter(ok).sort((a, b) => chanceFilet(b, raceId) - chanceFilet(a, raceId));
+  if (l[0]) e.capture = l[0];
+  return l[0] ?? null;
+}
+/** 2C : la pierre d'âme passe dans l'emplacement devant un archimonstre ; null si le perso n'en a pas. */
+export function pierrePour(p: Player): string | null {
+  if (!enSac(p, PIERRE_AME)) return null;
+  p.ecurie.capture = PIERRE_AME;
+  return PIERRE_AME;
+}
+/** 2A : poser un objet dans l'emplacement Capture ('' : le vider). */
+export function equiperCapture(p: Player, id: string): boolean {
+  if (id && (!objetCapture(id) || !enSac(p, id))) return false;
+  p.ecurie.capture = id;
+  return true;
+}
+function consommer(p: Player, id: string) { p.resources[id]--; if (p.resources[id] <= 0) delete p.resources[id]; }
+
+/** 12A : race d'une sauvage rare (une couleur de la génération 3 de sa famille). */
+export function raceRare(w: World, type: string): string | null {
+  const r = RACES[SAUVAGES[type]];
+  if (!r) return null;
+  const l = Object.keys(RACES).filter(k => RACES[k].famille === r.famille && RACES[k].gen === MONTURE.genRare && RACES[k].couleurs.length === 1);
+  return l.length ? l[Math.floor(w.rng.next() * l.length)] : null;
+}
+
+/** 17A / 17C + « Montures : » 1A-1E, 2C : une bête sauvage tuée avec un Filet de capture est capturée selon la chance du filet
+ *  (la toute première à coup sûr) ; réussi ou raté, le filet est utilisé. Les traits de la monture équipée montent un peu. */
 export function chasseMonture(w: World, m: Monster, joueurs: Player[]) {
-  const raceId = SAUVAGES[m.type];
+  const raceId = m.raceRare || SAUVAGES[m.type];
   for (const p of joueurs) {
     if (!p.v07) continue;
-    if (raceId) {
-      const fam = RACES[raceId].famille, premiere = !p.ecurie.montures.some(x => race(x)?.famille === fam);
-      if (premiere || w.rng.next() < MONTURE.capture) {
-        const c = nouvelle(p, w, raceId);
-        if (c) {
-          if (w.rng.next() < 0.1) c.capa.push(1 + Math.floor(w.rng.next() * 9));
-          w.emit({ k: 'status', x: m.x, y: m.y - 60, text: `${c.nom} capturée !`, color: '#f2c45a' });
-          w.emit({ k: 'montureCapturee', joueur: p.id, race: raceId, nom: c.nom });
+    if (raceId && RACES[raceId]) {
+      const f = filetPour(p, raceId);
+      if (!f) aide(p, w, 'filet', "Il te faut un Filet de capture pour la garder : l'Éleveur de dragodindes en vend (Village d'Amakna).", m);
+      else {
+        consommer(p, f);
+        const premiere = p.ecurie.captures === 0;
+        if (premiere || w.rng.next() < chanceFilet(f, raceId)) {
+          const c = nouvelle(p, w, raceId);
+          if (c) {
+            p.ecurie.captures++;
+            if (w.rng.next() < 0.1) c.capa.push(1 + Math.floor(w.rng.next() * 9));
+            w.emit({ k: 'status', x: m.x, y: m.y - 60, text: `${c.nom} capturée !`, color: '#f2c45a' });
+            w.emit({ k: 'montureCapturee', joueur: p.id, race: raceId, nom: c.nom, rare: !!m.raceRare });
+          }
+        } else {
+          w.emit({ k: 'status', x: m.x, y: m.y - 60, text: 'Le filet a cédé', color: '#e07a5a' });
+          w.emit({ k: 'filetCede', joueur: p.id, nom: RACES[raceId].nom });
         }
       }
     }
     const mo = monture(p);
-    if (mo && !mo.expedition) gagnerXpMonture(mo, Math.round((m.def.xp ?? m.def.hp / 5) * MONTURE.partXp), p.monte ? 'fougue' : 'robustesse', w, p);
+    if (mo && !mo.expedition) monterTrait(mo, p.monte ? 'fougue' : 'robustesse', 0.08 * (!p.monte && a(mo, CAPA.endurante) ? 2 : 1));
   }
+}
+
+/** 9A + 9D : la part choisie de l'XP gagnée par le perso part à sa monture équipée (Sage la double) ; renvoie ce qui reste au perso. */
+export function partMonture(p: Player, xp: number, w: World): number {
+  const mo = p.v07 ? monture(p) : undefined, k = Math.max(0, Math.min(MONTURE.partXpMax, p.ecurie.partXp)) / 100;
+  if (!mo || mo.expedition || mo.niveau >= MONTURE.niveauMax || !k || xp <= 0) return xp;
+  const don = Math.round(xp * k);
+  gagnerXpMonture(mo, don, null, w, p);
+  return xp - don;
+}
+
+/** 3C + 7C : bulle d'aide, une seule fois par perso. */
+export function aide(p: Player, w: World, cle: string, texte: string, ou?: { x: number; y: number }) {
+  if (p.ecurie.aides.includes(cle)) return;
+  p.ecurie.aides.push(cle);
+  w.emit({ k: 'aideMonture', joueur: p.id, cle, texte, x: ou?.x ?? p.x, y: ou?.y ?? p.y });
+}
+
+/** 3C : première bête sauvage à moins de 450 px : « Bats-la pour la capturer » (vérifié deux fois par seconde). */
+const vuA = new WeakMap<Player, number>();
+export function aideSauvage(p: Player, w: World) {
+  if (p.ecurie.aides.includes('sauvage') || w.time - (vuA.get(p) ?? -1) < 0.5) return;
+  vuA.set(p, w.time);
+  const m = w.monsters.find(q => !q.dead && SAUVAGES[q.type] && Math.hypot(q.x - p.x, q.y - p.y) < 450);
+  if (m) aide(p, w, 'sauvage', `${m.def.name ?? 'Bête sauvage'} : bats-la avec un Filet de capture équipé pour la capturer.`, m);
+}
+
+/** Ce que la monture fait à chaque pas du perso (Player.update) : Galop (6C), remontée (4B), course automatique (10A-B),
+ *  Charge (5B). Vrai pendant le bond de la Charge : le perso ne fait rien d'autre. */
+export function majMonture(p: Player, input: PlayerInput, w: World, dt: number): boolean {
+  if (p.galopT > 0) p.galopT = Math.max(0, p.galopT - dt);
+  if (p.galopCd > 0) p.galopCd = Math.max(0, p.galopCd - dt);
+  const c = p.charge;
+  if (c) {
+    c.t += dt;
+    const k = Math.min(1, c.t / MONTURE.chargeDuree), e = 1 - (1 - k) ** 3;
+    p.x = c.sx + (c.tx - c.sx) * e; p.y = c.sy + (c.ty - c.sy) * e; p.z = Math.sin(k * Math.PI) * 30;
+    if (k >= 1) { p.charge = null; p.z = 0; frapperCharge(p, w, c.cible, c.fougue); }
+    return true;
+  }
+  if (!p.v07) return false;
+  const e = p.ecurie, mo = monture(p);
+  if (input.galop) galoper(p, w);
+  // 10A-B : course automatique, arrêtée par le moindre geste
+  if (p.course && (input.move.x || input.move.y || input.dest || input.target != null || input.pressed || input.talk || input.pickup != null || !p.monte)) p.course = null;
+  if (p.course) courir(p, w);
+  // 4B : hors combat depuis 3 s et en train de courir : il remonte tout seul (sauf s'il est descendu à la main)
+  const bouge = !!(input.move.x || input.move.y || p.enMarche || p.path.length);
+  if (e.remonte && !p.monte && !p.aPied && mo && !mo.expedition && bouge && p.state === 'free' && p.age - p.coupA >= MONTURE.horsCombat && !w.arene) basculerMonture(p, w, true);
+  return false;
+}
+
+/** 6C : Galop (2 s de plus de vitesse, plus long avec la Fougue). */
+export function galoper(p: Player, w: World): boolean {
+  const mo = monture(p);
+  if (!p.monte || !mo) return false;
+  if (p.galopCd > 0) { w.emit({ k: 'status', x: p.x, y: p.y - 70, text: `Galop dans ${Math.ceil(p.galopCd)} s`, color: '#c8b88a' }); return false; }
+  p.galopT = MONTURE.galop + mo.fougue / 50; p.galopCd = MONTURE.galopRecharge;
+  w.emit({ k: 'galop', joueur: p.id, t: p.galopT });
+  return true;
+}
+
+/** 10A : la monture court vers ce point (carte M) ; 10B : vers le but de la quête suivie (quete = true). */
+export function lancerCourse(p: Player, w: World, but: { x: number; y: number } | null, quete = false): string | null {
+  if (!p.v07) return null;
+  if (!p.monte && !basculerMonture(p, w)) return 'Il faut être sur sa monture.';
+  if (!but && !quete) { p.course = null; return null; }
+  p.course = { x: but?.x ?? p.x, y: but?.y ?? p.y, quete, t: 0 };
+  w.emit({ k: 'status', x: p.x, y: p.y - 80, text: 'En route !', color: '#9ad15a' });
+  return null;
+}
+function courir(p: Player, w: World) {
+  const c = p.course!;
+  if (c.quete) {   // 10B : le prochain point du trajet de la quête suivie (porte, Zaap, passage ou le but)
+    const it = p === w.players[0] ? w.quetes?.itineraire() : null, pt = it?.pts[0];
+    if (!pt) { p.course = null; w.emit({ k: 'status', x: p.x, y: p.y - 80, text: 'Pas de quête à suivre ici', color: '#c8b88a' }); return; }
+    c.x = pt.x; c.y = pt.y;
+  }
+  const d = Math.hypot(c.x - p.x, c.y - p.y);
+  if (d <= MONTURE.courseArrivee) { if (!c.quete) { p.course = null; p.stopMove(); } return; }
+  if (w.time < c.t && p.path.length) return;
+  c.t = w.time + 0.5;
+  // une étape à la fois (le chemin A* reste court), en essayant de biais si la ligne droite est bouchée
+  const k = Math.min(1, MONTURE.courseEtape / d), a0 = Math.atan2(c.y - p.y, c.x - p.x), r = Math.min(d, MONTURE.courseEtape);
+  for (const da of [0, 0.5, -0.5, 1, -1]) {
+    const q = da ? { x: p.x + Math.cos(a0 + da) * r, y: p.y + Math.sin(a0 + da) * r } : { x: p.x + (c.x - p.x) * k, y: p.y + (c.y - p.y) * k };
+    const ch = w.walkable(q.x, q.y) ? w.findPath(p, q) : [];
+    if (ch.length) { p.path = ch; return; }
+  }
+  p.course = null;
+  w.emit({ k: 'status', x: p.x, y: p.y - 80, text: 'Chemin bouché', color: '#e0a060' });
+}
+
+/** 5B : première attaque depuis la selle = Charge vers la cible proche (sinon simple descente). Vrai si la charge part. */
+export function chargeOuDescendre(p: Player, w: World, cible: Monster | undefined): boolean {
+  const mo = monture(p), fougue = mo?.fougue ?? 0;
+  coupEchange(p, w);
+  if (!mo || !cible || cible.dead || !p.v07) return false;
+  const d = Math.hypot(cible.x - p.x, cible.y - p.y);
+  if (d > MONTURE.chargePortee || d < 1) return false;
+  const arret = Math.max(0, d - cible.radius - 18), ux = (cible.x - p.x) / d, uy = (cible.y - p.y) / d;
+  let tx = p.x + ux * arret, ty = p.y + uy * arret;
+  if (!w.walkable(tx, ty)) { tx = p.x; ty = p.y; }
+  p.charge = { sx: p.x, sy: p.y, tx, ty, t: 0, cible: cible.id, fougue };
+  p.facing = Math.atan2(uy, ux); p.stopMove();
+  p.invuln = Math.max(p.invuln, MONTURE.chargeDuree);
+  w.emit({ k: 'chargeMonture', joueur: p.id, x: p.x, y: p.y, tx, ty });
+  return true;
+}
+function frapperCharge(p: Player, w: World, id: number, fougue: number) {
+  const m = w.monsters.find(q => q.id === id && !q.dead);
+  if (!m) return;
+  const dmg = (10 + p.level * 1.5) * (1 + fougue / 100);
+  w.commeJoueur(p, () => w.applyHits(q => q === m, { dmg, knock: MONTURE.chargePoussee, element: 'neutre' }, p.x, p.y, 0.3, Math.atan2(m.y - p.y, m.x - p.x)));
+  w.emit({ k: 'impact', hitstop: 0.06, shake: 0.012, big: false });
 }
 
 /** 2A : XP de chasse ; le trait le plus sollicité monte un peu (monté = Fougue, à pied = Robustesse, butin ramassé = Flair). */
@@ -292,6 +496,8 @@ export function majElevage(p: Player, w: World) {
         if (!b) break;
         const place = enclosLibre(p, now);
         if (place) place.push(b.uid);
+        e.naissances++;
+        if (w.quetes && p === w.players[0]) w.quetes.compteurs.naissancesMontures = e.naissances;   // 11B : succès officiels des naissances
         w.emit({ k: 'montureNee', joueur: p.id, race: r, nom: b.nom, gen: RACES[r].gen });
       }
     }
@@ -400,6 +606,13 @@ export function lireEcurie(s: unknown): Ecurie {
   e.apparence = typeof o.apparence === 'string' && e.apparences.includes(o.apparence) ? o.apparence : '';
   e.generations = { dragodinde: o.generations?.dragodinde ?? 0, muldo: o.generations?.muldo ?? 0 };
   e.prochainUid = Math.max(o.prochainUid ?? 1, ...e.montures.map(m => m.uid + 1), 1);
+  e.capture = typeof o.capture === 'string' && objetCapture(o.capture) ? o.capture : '';
+  e.partXp = typeof o.partXp === 'number' ? Math.max(0, Math.min(MONTURE.partXpMax, Math.round(o.partXp))) : 0;
+  e.captures = typeof o.captures === 'number' ? o.captures : e.montures.length;
+  e.races = [...new Set([...(Array.isArray(o.races) ? o.races.filter(r => typeof r === 'string' && RACES[r]) : []), ...e.montures.map(m => m.race)])];
+  e.naissances = typeof o.naissances === 'number' ? o.naissances : 0;
+  e.remonte = o.remonte !== false;
+  e.aides = Array.isArray(o.aides) ? o.aides.filter(x => typeof x === 'string').slice(0, 50) : [];
   return e;
 }
 
@@ -428,7 +641,8 @@ export type CmdElevage =
   | { k: 'deplacer'; uid: number; de: -1 | 1 } | { k: 'nourrir'; uid: number; res: string; n: number }
   | { k: 'accoupler'; a: number; b: number } | { k: 'expedition'; uid: number; sub: string; duree: number }
   | { k: 'louer' } | { k: 'fabriquer'; id: string } | { k: 'renommer'; uid: number; nom: string } | { k: 'liberer'; uid: number }
-  | { k: 'apparence'; id: string };
+  | { k: 'apparence'; id: string }
+  | { k: 'partXp'; n: number } | { k: 'remonte'; oui: boolean } | { k: 'capture'; id: string } | { k: 'vu'; cle: string };
 
 export function commandeElevage(p: Player, w: World, c: CmdElevage): string | null {
   const e = p.ecurie;
@@ -469,6 +683,10 @@ export function commandeElevage(p: Player, w: World, c: CmdElevage): string | nu
       p.recompute();
       return null;
     }
+    case 'partXp': e.partXp = Math.max(0, Math.min(MONTURE.partXpMax, Math.round(c.n))); return null;   // 9A-9B
+    case 'remonte': e.remonte = !!c.oui; if (!c.oui) p.aPied = false; return null;   // 4B
+    case 'capture': return equiperCapture(p, c.id) ? null : 'Rien à mettre ici.';   // 2A
+    case 'vu': if (!e.aides.includes(c.cle) && e.aides.length < 50) e.aides.push(c.cle); return null;   // 7C
     case 'apparence': {
       if (c.id && !e.apparences.includes(c.id)) return 'Apparence pas encore achetée.';
       e.apparence = c.id;

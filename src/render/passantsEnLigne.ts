@@ -9,6 +9,7 @@ import { EnLigne, type Passant } from './presence';
 import { Assemblage } from './squelette';
 import { ISO } from '../sim/iso';
 import type { Entity } from '../sim/entity';
+import type { Cavalier } from './montureView';
 
 interface Vue { v: EntityView | null; vv: PersoVivant | null; nom: Phaser.GameObjects.Text; orn: Phaser.GameObjects.Image | null; cle: string }
 /** Au plus ce nombre de passants dessinés (chacun a ses propres images en mémoire) : les plus proches. */
@@ -68,8 +69,14 @@ export class PassantsEnLigne {
   }
   /** Ce que la vue d'une entité lit, pour un passant. */
   private entite(p: Passant): Entity {
-    return { id: -1000 - p.id, x: p.x, y: p.y, z: 0, facing: p.f, anim: p.a === 'idle' ? 'idle' : 'run', animT: 0, age: p.age,
+    return { id: -1000 - p.id, x: p.x, y: p.y, z: 0, facing: p.f, anim: p.a === 'idle' ? 'idle' : 'run', animT: 0, age: p.age, montee: p.mo,
       dead: false, flash: 0, radius: 14, faction: 'player', hp: 1, maxHp: 1 } as unknown as Entity;
+  }
+  /** « Montures : » 14A : les passants dessinés qui sont sur leur monture (MontureView les dessine dessous). */
+  montes(): Cavalier[] {
+    const l: Cavalier[] = [];
+    for (const [id, u] of this.vues) { const p = EnLigne.passants.get(id); if (u.v && p?.mo) l.push({ id: -1000 - id, x: p.x, y: p.y, facing: p.f, anim: p.a === 'idle' ? 'idle' : 'run', montee: p.mo }); }
+    return l;
   }
   private oublier(u: Vue) { u.v?.destroy(); u.vv?.destroy(); u.nom.destroy(); u.orn?.destroy(); }
   destroy() { for (const u of this.vues.values()) this.oublier(u); this.vues.clear(); }

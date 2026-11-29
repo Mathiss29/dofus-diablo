@@ -72,12 +72,12 @@ const LISTES = ['projectiles', 'drops', 'telegraphs', 'zonesSol'] as const;
 const EVENEMENTS = new Set<SimEvent['k']>(['proie', 'bete', 'bondOug', 'invisible', 'piege', 'feuillu', 'infection', 'ralliement', 'spell', 'shoot', 'slam', 'monsterCast', 'spellFx', 'status', 'massacre', 'massacreFin', 'hit', 'kill',
   'beteMorte', 'heal', 'filSoin', 'pieces', 'tresorOuvert', 'cartesJouees', 'mainGagnante', 'roulette', 'invocation', 'eveil', 'echange', 'souffrance', 'sacrifice', 'dompte', 'impact', 'grosCoup', 'bossIntro', 'furieux', 'wave',
   'areneDebut', 'areneVague', 'areneEtage', 'arenePalier', 'areneAlarme', 'bossFuite', 'wobot', 'bossEpilogue', 'areneFin', 'areneAmesVague', 'bossDown', 'cast', 'bulle', 'rageSpent', 'signal', 'guerreVague', 'guerreVol', 'guerreFuite', 'guerreReplantee',
-  'siegeVague', 'siegePierre', 'gobrechaun', 'bossMondeAnnonce', 'bossMondeArrive', 'bossMondeCombat', 'bossMondePalier', 'bossMondeFin', 'invasionDebut', 'evenementDebut', 'monture']);
+  'siegeVague', 'siegePierre', 'gobrechaun', 'bossMondeAnnonce', 'bossMondeArrive', 'bossMondeCombat', 'bossMondePalier', 'bossMondeFin', 'invasionDebut', 'evenementDebut', 'monture', 'galop', 'chargeMonture', 'sauvageRare']);
 export const evenementPartage = (e: SimEvent) => EVENEMENTS.has(e.k);
 /** Événements propres à l'invité (World.evenementsDe) qu'il peut jouer chez lui : bandeaux, butin, quêtes, métiers. */
 const PERSONNELS_AFFICHES = new Set<SimEvent['k']>(['levelUp', 'newSpell', 'enterArea', 'enterLieu', 'loot', 'lootResource', 'lootKamas', 'bagFull',
   'queteInfo', 'objetQuete', 'succes', 'checkpoint', 'zaapDecouvert', 'lieuDecouvert', 'recolteFin', 'recolteStop', 'metierLevel', 'dofusGagne', 'portal', 'itemDrop', 'guerreDebut', 'guerreFin', 'siegeDebut', 'siegeFin',
-  'bossMondeVaincu', 'invasionPleine', 'invasionCoffre', 'evenementFin', 'montureCapturee', 'montureNee', 'montureExpedition']);
+  'bossMondeVaincu', 'invasionPleine', 'invasionCoffre', 'evenementFin', 'montureCapturee', 'montureNee', 'montureExpedition', 'filetCede', 'aideMonture']);
 
 const arrondir = (v: number) => (Number.isInteger(v) || !Number.isFinite(v) ? v : Math.round(v * COOP.arrondi) / COOP.arrondi);
 const estEntite = (v: object): v is Entity => v instanceof Entity;

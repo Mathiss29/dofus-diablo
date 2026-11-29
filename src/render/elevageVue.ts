@@ -1,10 +1,11 @@
 import { STAT_NAMES, type Stat } from '../sim/items';
 import {
-  CAPACITES, DUREES_EXPEDITION, MONTURE, NOM_TRAIT, OBJETS_ENCLOS, RACES, TEMPERAMENTS, TRAITS, dansAmakna, enfantsPossibles, feconde,
+  CAPACITES, DUREES_EXPEDITION, FILETS, MONTURE, NOM_TRAIT, OBJETS_ENCLOS, RACES, TEMPERAMENTS, TRAITS, dansAmakna, enfantsPossibles, feconde,
   horloge, lieuxExpedition, mure, race, statsMonture, traitNourriture, xpNiveau, type CmdElevage, type Monture,
 } from '../sim/montures';
 import type { World } from '../sim/world';
 import { esc, iconeObjet, nomObjet } from './butinVue';
+import { SAUVAGES as SAUVAGES_R } from '../sim/montures';
 
 /** Fenêtre des montures et de l'élevage (« Élevage : » 8A, façon Dofus 3) : liste de l'écurie à gauche, fiche à droite
  *  (jauges des trois traits, capacités, bonus), enclos du Havre-Sac et d'Amakna (l'ordre compte : voisins, 2B),
@@ -40,6 +41,13 @@ export const ELEVAGE_CSS = `
 .dw .elv select{background:#24231a;color:#f2ead6;border:1px solid #4a4636;border-radius:4px;padding:3px}
 .dw .elv .nour i{font-style:normal;display:inline-flex;gap:3px;align-items:center;cursor:pointer;background:#24231a;border:1px solid #4a4636;border-radius:4px;padding:2px 5px}
 .dw .elv .nour i .ic{width:20px;height:20px}
+.dw .elv .ong{display:flex;gap:6px}.dw .elv .ong span{cursor:pointer;padding:4px 10px;border-radius:4px;background:#24231a;border:1px solid #4a4636}.dw .elv .ong span.on{border-color:#ffd86a;color:#ffd86a}
+.dw .elv .xp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dw .elv .xp input[type=range]{flex:1;min-width:140px;accent-color:#ffd86a}
+.dw .elv label.ligne{display:flex;gap:8px;align-items:center;margin:6px 0}.dw .elv label.ligne input{width:auto;flex:none;height:auto;margin:0;padding:0;accent-color:#ffd86a}
+.dw .elv .aides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dw .elv .aides div{background:#2a3a24;border:1px solid #6a9a4a;border-radius:8px;padding:7px 9px;position:relative}
+.dw .elv .aides div b{display:block;color:#c8f08a;margin-bottom:2px}
+.dw .elv .carnet{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.dw .elv .carnet .pl{width:auto}.dw .elv .carnet .pl.non .ct{filter:grayscale(1) brightness(.35)}.dw .elv .carnet .pl.non span{color:#7d786a}
 @media (max-width:640px){.dw .elv{grid-template-columns:1fr}}
 `;
 
@@ -48,8 +56,53 @@ const pastille = (m: Monture, gros = false) => { const t = RACES[m.race]?.teinte
 const COUL: Record<string, string> = { fougue: '#f2c45a', robustesse: '#9ad15a', flair: '#4fc3f7' };
 const duree = (s: number) => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}` : `${Math.max(1, Math.ceil(s / 60))} min`;
 
-export interface EtatElevage { sel: number; partenaire: number; msg: string }
-export const etatElevageVide = (): EtatElevage => ({ sel: 0, partenaire: 0, msg: '' });
+export interface EtatElevage { sel: number; partenaire: number; msg: string; /** 11A : onglet du carnet des races et race choisie */ onglet: 'ecurie' | 'carnet'; race: string }
+export const etatElevageVide = (): EtatElevage => ({ sel: 0, partenaire: 0, msg: '', onglet: 'ecurie', race: '' });
+
+/** « Montures : » 9A-9B (part de l'XP), 4B (remontée), 2A (filets), touches : en tête de la fenêtre. */
+function selleHtml(w: World, J: (c: CmdElevage) => string): string {
+  const p = w.player, e = p.ecurie, k = e.partXp;
+  const filets = Object.keys(FILETS).filter(id => (p.resources[id] ?? 0) > 0).map(id => `${esc(nomObjet(id))} ×${p.resources[id]}`).join(' · ') || "aucun (l'Éleveur de dragodindes en vend, le Bricoleur fabrique les renforcés)";
+  return `<div class="bloc"><h4>En selle</h4>
+    <div class="xp"><span title="Part de l'XP que tu gagnes en tuant des monstres qui va à ta monture équipée (retirée de la tienne, comme dans Dofus). Sage la double.">XP donnée à la monture : <b>${k} %</b></span>
+      <input type="range" min="0" max="${MONTURE.partXpMax}" step="1" value="${k}" data-partxp aria-label="Part de l'XP pour la monture">
+      ${[0, 25, 50, 90].map(n => `<span class="bt ${n === k ? 'off' : ''}" data-cmd='${J({ k: 'partXp', n })}'>${n} %</span>`).join('')}</div>
+    <label class="ligne"><input type="checkbox" data-remonte ${e.remonte ? 'checked' : ''}> Remonter tout seul quand je cours hors combat (3 s sans coup)</label>
+    <small>Filets : ${filets}. Touche 7 : monter · 9 : Galop · 0 : courir vers la quête suivie · carte (M) : clic pour y courir, monté.</small></div>`;
+}
+
+/** 7C : trois bulles à la première ouverture (équiper, monter, enclos). */
+function aidesHtml(w: World, J: (c: CmdElevage) => string): string {
+  if (w.player.ecurie.aides.includes('fenetre')) return '';
+  return `<div class="bloc"><div class="aides">
+    <div><b>1 · Équiper</b>Choisis une monture à gauche puis « Équiper » : ses bonus comptent tout de suite.</div>
+    <div><b>2 · Monter</b>Touche 7 ou le bouton au-dessus de ta barre. Elle remonte seule quand tu cours hors combat.</div>
+    <div><b>3 · Enclos</b>Range-la au Havre-Sac : ses voisins lui donnent leurs traits, même jeu fermé, et elle peut s'y croiser.</div>
+  </div><div class="ligne"><span class="bt" data-cmd='${J({ k: 'vu', cle: 'fenetre' })}'>Compris</span></div></div>`;
+}
+
+/** 11A : carnet des races (toutes les races officielles, en couleur une fois obtenues), avec les parents possibles de celle choisie. */
+function carnetHtml(w: World, s: EtatElevage): string {
+  const e = w.player.ecurie, l = Object.entries(RACES);
+  const fam = (f: string, nom: string) => {
+    const r = l.filter(([, x]) => x.famille === f).sort((a, b) => a[1].gen - b[1].gen || a[1].nom.localeCompare(b[1].nom));
+    const n = r.filter(([id]) => e.races.includes(id)).length;
+    return `<h4>${nom} · ${n}/${r.length}</h4><div class="carnet">${r.map(([id, x]) => `<div class="pl ${e.races.includes(id) ? '' : 'non'} ${s.race === id ? 'sel' : ''}" data-race="${id}" title="${esc(x.nom)} · génération ${x.gen}">${pastille({ race: id } as Monture)}<span>${esc(x.nom.replace(/^(Dragodinde|Muldo) /, ''))}</span><span>Gén. ${x.gen}</span></div>`).join('')}</div>`;
+  };
+  const r = RACES[s.race];
+  let detail = '<small>Clique une race pour voir de quels parents elle peut naître.</small>';
+  if (r) {
+    const ids = l.filter(([, x]) => x.famille === r.famille).map(([id]) => id), paires: string[] = [];
+    for (let i = 0; i < ids.length && paires.length < 12; i++) for (let j = i; j < ids.length && paires.length < 12; j++) {
+      if (ids[i] === s.race || ids[j] === s.race) continue;
+      if (enfantsPossibles(ids[i], ids[j]).some(x => x.race === s.race)) paires.push(`<span class="tag">${esc(RACES[ids[i]].nom.replace(/^(Dragodinde|Muldo) /, ''))} × ${esc(RACES[ids[j]].nom.replace(/^(Dragodinde|Muldo) /, ''))}</span>`);
+    }
+    const sauvage = Object.values(SAUVAGES_R).includes(s.race);
+    detail = `<div><b>${esc(r.nom)}</b> · génération ${r.gen}${e.races.includes(s.race) ? ' · obtenue' : ''}</div>
+      <div class="tags">${sauvage ? '<span class="tag">Capturée à l\'état sauvage</span>' : ''}${paires.join('') || (sauvage ? '' : '<span class="tag">Aucun croisement connu</span>')}</div>`;
+  }
+  return `<div class="bloc">${fam('dragodinde', 'Dragodindes')}</div><div class="bloc">${fam('muldo', 'Muldos')}</div><div class="bloc">${detail}</div>`;
+}
 
 function etat(m: Monture, w: World, actif: boolean, now: number): string {
   if (m.expedition) return `En expédition (${duree(m.expedition.fin - now)})`;
@@ -62,9 +115,11 @@ function etat(m: Monture, w: World, actif: boolean, now: number): string {
 }
 
 export function elevageHtml(w: World, titre: string, s: EtatElevage): string {
-  const p = w.player, e = p.ecurie, now = horloge(w);
-  if (!e.montures.length) return `${titre}<div class="elv" style="grid-template-columns:1fr"><div class="bloc"><h4>Aucune monture pour l'instant</h4>
-    <div>Les Dragodindes sauvages vivent chez les Koalaks, les Muldos au Bassin des Muldos de la Baie de Sufokia. Bats-en une : la première est toujours capturée, les suivantes une fois sur huit environ.</div></div></div>`;
+  const p = w.player, e = p.ecurie, now = horloge(w), J0 = (c: CmdElevage) => esc(JSON.stringify(c));
+  const ong = `<div class="ong"><span class="${s.onglet === 'ecurie' ? 'on' : ''}" data-ong="ecurie">Écurie</span><span class="${s.onglet === 'carnet' ? 'on' : ''}" data-ong="carnet">Carnet des races · ${e.races.length}/${Object.keys(RACES).length}</span></div>`;
+  if (s.onglet === 'carnet') return `${titre}<div class="elv" style="grid-template-columns:1fr"><div class="fic">${ong}${carnetHtml(w, s)}</div></div>`;
+  if (!e.montures.length) return `${titre}<div class="elv" style="grid-template-columns:1fr"><div class="fic">${ong}<div class="bloc"><h4>Aucune monture pour l'instant</h4>
+    <div>Les Dragodindes sauvages vivent sur la Montagne des Koalaks, les Muldos au Bassin des Muldos (Amakna, repères sur la carte M). Équipe un Filet de capture (emplacement Capture de l'inventaire) et bats-en une : elle est capturée en tombant. La toute première à coup sûr, ensuite selon le filet. L'Éleveur de dragodindes du Village d'Amakna vend les filets et t'explique tout.</div></div>${selleHtml(w, J0)}</div></div>`;
   const sel = e.montures.find(m => m.uid === s.sel) ?? e.montures.find(m => m.uid === e.active) ?? e.montures[0];
   s.sel = sel.uid;
   const liste = e.montures.map(m => `<div class="mt ${m.uid === sel.uid ? 'sel' : ''}" data-sel="${m.uid}">${pastille(m)}
@@ -121,7 +176,10 @@ export function elevageHtml(w: World, titre: string, s: EtatElevage): string {
   return `${titre}<div class="elv">
     <div class="col">${liste}<div class="bloc"><small>${gens}</small></div></div>
     <div class="fic">
+      ${ong}
       <div class="msg">${esc(s.msg)}</div>
+      ${aidesHtml(w, J)}
+      ${selleHtml(w, J)}
       <div class="bloc"><div class="tete">${pastille(sel, true)}<div><b>${esc(sel.nom)}</b> ${sel.male ? '♂' : '♀'}<br>
         ${esc(r.nom)} · génération ${r.gen} · ${TEMPERAMENTS[sel.temp].nom} · ${maturite}<br>
         Niveau ${sel.niveau}${sel.niveau < MONTURE.niveauMax ? ` · ${sel.xp}/${xpNiveau(sel.niveau)} XP` : ''}</div></div>
@@ -140,6 +198,12 @@ export function brancherElevage(win: HTMLElement, w: World, s: EtatElevage, refa
   const faire = (c: CmdElevage) => { s.msg = w.elevage(c) ?? ''; refaire(); };
   win.querySelectorAll<HTMLElement>('[data-sel]').forEach(el => el.addEventListener('click', () => { s.sel = +el.dataset.sel!; s.msg = ''; refaire(); }));
   win.querySelectorAll<HTMLElement>('[data-cmd]').forEach(el => el.addEventListener('click', () => faire(JSON.parse(el.dataset.cmd!))));
+  win.querySelectorAll<HTMLElement>('[data-ong]').forEach(el => el.addEventListener('click', () => { s.onglet = el.dataset.ong as EtatElevage['onglet']; refaire(); }));
+  win.querySelectorAll<HTMLElement>('[data-race]').forEach(el => el.addEventListener('click', () => { s.race = el.dataset.race!; refaire(); }));
+  const px = win.querySelector<HTMLInputElement>('[data-partxp]');
+  px?.addEventListener('change', () => faire({ k: 'partXp', n: +px.value }));
+  px?.addEventListener('keydown', ev => ev.stopPropagation());
+  win.querySelector<HTMLInputElement>('[data-remonte]')?.addEventListener('change', ev => faire({ k: 'remonte', oui: (ev.target as HTMLInputElement).checked }));
   win.querySelector<HTMLSelectElement>('[data-part]')?.addEventListener('change', ev => { s.partenaire = +(ev.target as HTMLSelectElement).value; refaire(); });
   win.querySelector<HTMLElement>('[data-exp]')?.addEventListener('click', () => {
     const sub = win.querySelector<HTMLSelectElement>('[data-lieu]')?.value, d = +(win.querySelector<HTMLSelectElement>('[data-duree]')?.value ?? 0);
