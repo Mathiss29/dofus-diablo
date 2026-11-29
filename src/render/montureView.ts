@@ -17,10 +17,13 @@ import { teindre } from './teinteFamilier';
  *  La planche est coupée à ce nœud : `mont_639` passe sous le cavalier, `mont_639_dessus` devant (cou et tête de face, queue de dos). */
 
 /** Échelle des planches de monture (SCALE de montures_export.py) et d'une unité du squelette à l'écran :
- *  la même que le perso (PersoVivant.ECHELLE 0,7 x échelle 0,82 des looks des classes), comme dans Dofus. */
+ *  la même que le perso (PersoVivant.ECHELLE 0,7 x échelle 0,82 des looks des classes), puis la taille officielle (TAILLE). */
 const PLANCHE_ECHELLE = 1.4;
 export const UNITE = 0.7 * 0.82;
 export const ECHELLE_MONTURE = UNITE / PLANCHE_ECHELLE;
+/** Taille officielle de la monture par rapport au perso : échelle du look de la monture (table mounts : « {639|…|120} »,
+ *  Muldo « {3588|…|115} ») sur celle du perso (table breeds : Iop « {1|80||55} »). Le cavalier garde sa taille. */
+const TAILLE: Record<Famille, number> = { dragodinde: 120 / 55, muldo: 115 / 55 };
 const DESSUS = (DATA as { zonesDessus?: Partial<Record<Famille, string>> }).zonesDessus ?? {};
 type Selles = Record<Famille, Record<string, [number, number][]>>;
 const S = SELLES as unknown as Selles;
@@ -35,7 +38,7 @@ export function pose(race: string, anim: string, facing: number, t: number): Pos
   const o = back ? 5 : 1, sel = S[r.famille] ?? {};
   const nom = anim === 'run' && sel[`AnimCourse_${o}`] ? `AnimCourse_${o}` : `AnimStatique_${o}`;
   const pts = sel[nom] ?? [[0, 45]], idx = Math.floor(t * 30) % pts.length, [ax, ay] = pts[idx];
-  return { famille: r.famille, anim: nom, idx, flip, o, dx: (flip ? -ax : ax) * UNITE, dy: -ay * UNITE };
+  return { famille: r.famille, anim: nom, idx, flip, o, dx: (flip ? -ax : ax) * UNITE * TAILLE[r.famille], dy: -ay * UNITE * TAILLE[r.famille] };
 }
 
 /** Ce que MontureView lit d'un cavalier : un joueur de la partie, ou un joueur en ligne du Bastion (14A). */
@@ -63,16 +66,16 @@ export class MontureView {
       if (vu.dessous.cle !== cle) { vu.dessous.sprite.destroy(); vu.dessous = this.calque(cle); }
       if (cleD && vu.dessus?.cle !== cleD) { vu.dessus?.sprite.destroy(); vu.dessus = this.calque(cleD); }
       vus.add(p.id);
-      const s = ISO.toScreen(p.x, p.y), sx = ps.flip ? -ECHELLE_MONTURE : ECHELLE_MONTURE, image = `${ps.anim}_${ps.idx}`;
+      const s = ISO.toScreen(p.x, p.y), e = ECHELLE_MONTURE * TAILLE[ps.famille], sx = ps.flip ? -e : e, image = `${ps.anim}_${ps.idx}`;
       // sous le cavalier (dessiné à s.y), puis ce qui passe devant lui
       for (const [c, d] of [[vu.dessous, s.y - 0.5], [cleD ? vu.dessus : null, s.y + 0.5]] as [Calque | null, number][]) {
         if (!c) continue;
         if (c.sprite.texture.has(image)) c.sprite.setFrame(image);
-        c.sprite.setVisible(true).setPosition(s.x, s.y).setDepth(d).setScale(sx, ECHELLE_MONTURE);
+        c.sprite.setVisible(true).setPosition(s.x, s.y).setDepth(d).setScale(sx, e);
         if (EntityView.ambiance !== 0xffffff) c.sprite.setTint(EntityView.ambiance); else c.sprite.clearTint();
       }
       if (!cleD) vu.dessus?.sprite.setVisible(false);
-      vu.ombre.setVisible(true).setPosition(s.x, s.y).setDisplaySize(70, 30).setDepth(s.y - 2);
+      vu.ombre.setVisible(true).setPosition(s.x, s.y).setDisplaySize(40 * TAILLE[ps.famille], 18 * TAILLE[ps.famille]).setDepth(s.y - 2);
     }
     for (const [id, vu] of this.vues) if (!vus.has(id)) { vu.dessous.sprite.setVisible(false); vu.dessus?.sprite.setVisible(false); vu.ombre.setVisible(false); }
   }
