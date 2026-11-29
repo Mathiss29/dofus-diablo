@@ -52,6 +52,25 @@ export function etages07(a: Arene): boolean {
   return false;
 }
 
+/** Partie de test (Panneau 0.7 3B) : l'arène du Koulosse passe directement à l'étage n (1 = le premier) ;
+ *  les vagues des étages d'avant comptent comme faites (n au-delà des étages : le dernier étage, boss ensuite). */
+export function allerEtage07(a: Arene, n: number) {
+  const E = a.d.etages, w = a.w;
+  if (!E?.length) return;
+  const k = Math.max(0, Math.min(E.length, n - 1)), wg = w.worldGrid!, at = (c: number) => wg.cellToWorld(c);
+  while (a.etage < k) {
+    const A = E[a.etage];
+    a.etage++;
+    a.changerPoints({ tag: A.tag, arrivee: at(A.arrivee), entrees: A.entrees.map(at), boss: at(A.boss), sortie: at(A.sortie), coffre: at(A.coffre) });
+  }
+  a.vague = Math.max(a.vague, Math.min(a.total, n - 1));
+  w.players.forEach((q, i) => {
+    const o = a.libreA(a.pts.arrivee.x + (i % 2 ? 40 : -40) * Math.min(1, i), a.pts.arrivee.y + Math.floor(i / 2) * 30);
+    q.x = o.x; q.y = o.y; q.kx = q.ky = 0;
+  });
+  w.emit({ k: 'areneEtage', n: a.etage + 1, total: E.length + 1 });
+}
+
 /** Monstre apparu dans l'arène : le boss reçoit sa mécanique. */
 export function apparu07(a: Arene, m: Monster) {
   if (!m.def.boss || a.boss !== m) return;
@@ -64,7 +83,7 @@ export function apparu07(a: Arene, m: Monster) {
       return { x: o.x, y: o.y, ouvert: true, t: A07.grimoire.premier + i * 2 };
     });
   }
-  if (a.d.couleurs) { a.couleur = w.rng.int(COULEURS_BLOP.length); a.tCouleur = A07.blop.cadence; b.seulElement = COULEURS_BLOP[a.couleur].el; annoncerCouleur(a, b); }
+  if (a.d.couleurs) { a.couleur = w.test?.blop ?? w.rng.int(COULEURS_BLOP.length); a.tCouleur = A07.blop.cadence; b.seulElement = COULEURS_BLOP[a.couleur].el; annoncerCouleur(a, b); }
 }
 
 function annoncerCouleur(a: Arene, b: Monster) {
@@ -103,7 +122,7 @@ export function update07(a: Arene, dt: number) {
     }
   }
   // 5C : changement de couleur
-  if (a.d.couleurs && (a.tCouleur -= dt) <= 0) {
+  if (a.d.couleurs && (a.tCouleur -= dt) <= 0 && w.test?.blop == null) {   // partie de test (Panneau 0.7 5A) : couleur forcée
     a.tCouleur = A07.blop.cadence;
     a.couleur = (a.couleur + 1 + w.rng.int(COULEURS_BLOP.length - 1)) % COULEURS_BLOP.length;
     b!.seulElement = COULEURS_BLOP[a.couleur].el;

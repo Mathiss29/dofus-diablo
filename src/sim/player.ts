@@ -225,6 +225,8 @@ export class Player extends Entity {
   static readonly INVOC = 8;
   /** Choix de chaque paire officielle (4A, comme Dofus 3) : 0 le sort, 1 sa variante ; l'un ou l'autre. */
   variants: number[] = [];
+  /** Partie de test (Panneau 0.7 7A) : sorts officiels (dofusId) jouables même sous leur niveau. */
+  sortsEssai: number[] = [];
   /** Sorts déjà appris (placés une fois seuls dans la barre, choix 7A ; retirés à la main, ils n'y reviennent pas). */
   learned = new Set<string>();
   /** Lancers récents de chaque sort (limite officielle de lancers par tour = par 3 s). */
@@ -412,7 +414,7 @@ export class Player extends Entity {
     const i = this.pairs.findIndex(p => p.some(s => s.id === d.dofusId));
     if (i < 0) return true;
     const s = this.pairs[i][this.variants[i] ?? 0];
-    return s.id === d.dofusId && this.level >= this.requiredLevel(s);
+    return s.id === d.dofusId && (this.level >= this.requiredLevel(s) || this.sortsEssai.includes(s.id));
   }
   /** Place seuls dans la barre les sorts nouvellement connus (premier emplacement libre ; Espace pour le déplacement). */
   learnSpells(world: World | null) {
@@ -447,7 +449,7 @@ export class Player extends Entity {
   /** Choisit le sort (0) ou sa variante (1) d'une paire ; la barre suit. */
   setVariant(pair: number, v: 0 | 1): boolean {
     const p = this.pairs[pair];
-    if (!p || this.level < this.requiredLevel(p[v])) return false;
+    if (!p || (this.level < this.requiredLevel(p[v]) && !this.sortsEssai.includes(p[v].id))) return false;
     const old = this.keyOf(p[this.variants[pair] ?? 0].id);
     this.variants[pair] = v;
     const k = this.keyOf(p[v].id);

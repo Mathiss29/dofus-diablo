@@ -2434,6 +2434,21 @@
           "0.7 : le Bandit des plaines et son Lieutenant rôdent dans le Cirque de Cania."
         ]
       }
+    },
+    {
+      "date": "2026-11-29",
+      "titre": "Le panneau de test passe à la 0.7",
+      "resume": "Partie de test : élevage d'un clic, événements de la 0.7 à la demande, vue publique et liste d'essai avant la sortie.",
+      "capture": "assets/journal/2026-11-29.webp",
+      "legende": "L'onglet Élevage du panneau de test, 29 novembre 2026.",
+      "lignes": {
+        "En coulisses": [
+          "Panneau de test : onglet Élevage pour donner, régler une monture et finir l'élevage d'un clic.",
+          "Panneau de test : Siège, Gobrechaun, invasion d'Otomaï et boss du monde lancés à la demande.",
+          "Panneau de test : Blop et dalas forcés, campagne au chapitre voulu, sorts 91-120 sous leur niveau.",
+          "Panneau de test : vue « joueur public » et liste d'essai de toute la 0.7 avant la sortie."
+        ]
+      }
     }
   ]
 }
