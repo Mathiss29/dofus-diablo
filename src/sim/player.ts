@@ -116,6 +116,8 @@ export class Player extends Entity {
   lootFilter = 0;
   /** Magasin 10A : défaire au ramassage jusqu'à cette rareté (Commun, ou Commun et Rare) ; null = jamais. */
   autoDefaire: 'commun' | 'rare' | null = null;
+  /** Magasin 10D : cadenas posé tout seul au ramassage sur les objets de panoplie et les Légendaires (ou mieux) ; décochable dans le sac. */
+  cadenasAuto = true;
   /** Objet au sol que l'on va ramasser (clic). */
   pickupId: number | null = null;
   equipment: Partial<Record<EquipSlot, Item>> = {};
