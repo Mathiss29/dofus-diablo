@@ -111,6 +111,11 @@ rend chaque gfx `bones_assets_bone_<gfx>.bundle` (FX_0, ou FX_1/3/5/7 orientés)
 Les bundles d'effets ne sont pas dans le cache : les copier depuis le PC de Mathis.
 Garde : `tests/animations-sorts.test.ts` échoue si un sort d'une classe n'a pas son geste (looks.ts), son effet (spellfx.json),
 son `fx_<gfx>.json` dans git ou son `fx_<gfx>.webp` sur R2. Un sort sans effet officiel va dans `SANS_EFFET_OFFICIEL`, avec la raison.
+Monstres (29 nov. 2026) : `python3 tools/extraction/animations_officielles.py <tables json> <Content/Characters/Bones>` écrit
+`src/data/animations_officielles.json` (geste `animId`/`casterAnimation` et gfx de chaque sort de monstre, gestes absents du squelette)
+et liste les planches à refaire. À relancer après tout ajout de monstre, sinon `tests/animations-sorts.test.ts` échoue. Une planche à refaire :
+`monster_planche.py <squelette> <nom> <Bones> <sortie> 0,1,<gestes des sorts>` à la même `SCALE` que l'ancienne, puis les repères SHOT
+de chaque geste dans `MONSTER_MAP(…, { n: shot })` de looks.ts. `render.cjs` rend en plusieurs morceaux une planche trop haute pour un canevas.
 
 ## Métiers (choix 6A)
 

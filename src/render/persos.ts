@@ -1,4 +1,5 @@
 import type { EtatJoueur } from '../sim/sauvegarde';
+import type { SauvePilote } from '../sim/pilote';
 import { COFFRE, relireCoffre, type Coffre } from '../sim/coffre';
 import type { Apparence } from './squelette';
 import type { Session, StatsPerso } from './carnet';
@@ -26,6 +27,9 @@ export interface Perso {
   /** Résumé (Accueil 4A) et dernière partie (4C), notés par l'affichage. */
   stats?: StatsPerso;
   session?: Session;
+  /** « Diablofus en ordres » : le pilote (file, réglages, arbre, journal) et l'heure où la page a été quittée (hors ligne). */
+  ordres?: SauvePilote;
+  ordresQuitte?: number;
 }
 
 /** 3 emplacements, plus ceux achetés au Marché (Magasin 6C), gardés avec le coffre du compte (normal ou Hardcore). */

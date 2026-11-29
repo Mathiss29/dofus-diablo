@@ -68,6 +68,7 @@ import { RENFORT, cleRenforceeDe, texteRenfort } from './clesRenforcees';
 import { CHASSE, OEUVRE, PIERRES, coutOeuvre, coutPerce, metiersOeuvre, type Cout } from './oeuvre';
 import { BOISSONS, CONSO, ELIXIRS, PARCHEMINS, RARES_RECOLTE, REPAS, RES_BOISSON, sorteConso, texteBonus } from './consommables';
 import { majMonstreSadida, rallier, soignerPoupee } from './sadida';
+import { notePilote } from './pilote';
 import { coupSurMonstre, morsureRoquet, proieAchevee } from './ouginak';
 import { acheveSram, detoner, invisiblePour, leurrePour, ombre } from './sram';
 import { RECOLTE, porteeRecolte, quantite, xpRecolte, type Recolte, type RecoltesData } from './recolte';
@@ -2257,6 +2258,7 @@ export class World {
     const carte = this.groups[m.group]?.map, fini = !!carte && !this.groups[m.group].members.some(o => !o.dead);
     const xp = p.gainXp(partMonture(p, Math.round(base * World.ecartXp(p.level, nm) * (1 + avantage(p.abo, 'xp')) * this.decouverte(p, carte, fini)), this), this);   // « Montures : » 9A : part de la monture   // « Apparats : » 17E ; 0.6 6D
     if (xp > 0) this.emit({ k: 'xp', x: m.x, y: m.y, z: m.radius * 2 + 30, n: xp });
+    notePilote(p); for (const q of proches) notePilote(q);   // « Diablofus en ordres » : le monstre compte pour l'ordre en cours
     for (const q of proches) { const a = this.acteur; this.acteur = q; try { q.gainXp(partMonture(q, Math.round(base * World.ecartXp(q.level, nm) * (1 + avantage(q.abo, 'xp')) * this.decouverte(q, carte, fini)), this), this); } finally { this.acteur = a; } }
     this.xpFamilier(FAMILIER_XP.chasse(this.monsterLevel(m), !!m.def.elite, !!m.def.boss));
     chasseMonture(this, m, [p, ...proches]);   // 0.7 (17A, 17C, Élevage 2A) : capture et XP de la monture

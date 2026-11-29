@@ -1,4 +1,4 @@
-import { arreterPilote, demarrerPilote } from './pilote';
+import { arreterPilote, demarrerPilote, nomOrdre } from './pilote';
 import type { PlacementCarte } from './placement';
 import { degatsMonstre } from './danger';
 import { EQUIP_SLOTS, RARITIES, RARITY_NAMES, rollItem, type EquipSlot, type Rarity, type Slot } from './items';
@@ -296,7 +296,7 @@ export function appliquerTest(w: World, c: CommandeTest) {
     case 'pilote': {
       if (p.pilote) { const b = p.pilote.bilan; arreterPilote(p); dire(`Pilote arrêté : ${b.tues} monstres, ${b.morts} mort${b.morts > 1 ? 's' : ''}`); break; }
       demarrerPilote(w, p);
-      dire(p.pilote!.ordre.cartes.length ? `Pilote : chasse sur ${p.pilote!.ordre.cartes.length} cartes autour d'ici` : 'Pilote : chasse ici');
+      dire(`Pilote : ${nomOrdre(w, p.pilote!.file[0])}`);
       break;
     }
     case 'soigner': {
