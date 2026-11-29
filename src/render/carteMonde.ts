@@ -72,7 +72,7 @@ const CSS = `
 .cm .mk.ev{background:#d97a1c;box-shadow:0 0 10px #f08a2c;width:22px;height:22px;font-size:13px}
 @keyframes cmPulse{50%{transform:translate(-50%,-50%) scale(1.15)}}
 .cm .mk.qt img{width:30px;height:30px;filter:drop-shadow(0 0 6px #ffd76a)}
-.cm .mk.tr{width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 0 1.5px #3a2208,0 0 6px #ffd76a}
+.cm .mk.piste{width:6px;height:6px;padding:0;overflow:visible;border-radius:50%;background:#ffd76a;box-shadow:0 0 0 1.5px #3a2208,0 0 6px #ffd76a}
 .cm .sz{font:bold 12px Lexend,sans-serif;color:#f4efe0;text-shadow:0 0 3px #000,0 1px 2px #000;opacity:.92;text-align:center}
 .cm .sz small{display:block;font-weight:400;font-size:10px;color:#e2d9b8}
 .cm .rg{font:bold 15px Rowdies,Lexend,sans-serif;color:#fff6dc;text-shadow:0 0 4px #000,0 2px 3px #000;text-align:center}
@@ -516,7 +516,7 @@ export class CarteMonde {
       let prev = this.duJeu(w.player.x, w.player.y);
       for (const o of it.pts) {
         const c = this.duJeu(o.x, o.y), L = Math.hypot(c.x - prev.x, c.y - prev.y), n = Math.min(400, Math.floor(L / 14));
-        for (let i = 1; i < n; i++) this.marque('mk tr', prev.x + (c.x - prev.x) * i / n, prev.y + (c.y - prev.y) * i / n);
+        for (let i = 1; i < n; i++) this.marque('mk piste', prev.x + (c.x - prev.x) * i / n, prev.y + (c.y - prev.y) * i / n);
         prev = c;
       }
       const c = this.duJeu(der.x, der.y), d = this.marque('mk qt', c.x, c.y); surBut = c;

@@ -2442,7 +2442,12 @@
       "capture": "assets/journal/2026-11-29.webp",
       "legende": "L'onglet Élevage du panneau de test, 29 novembre 2026.",
       "lignes": {
+        "Corrections": [
+          "Sufokia : les blocs immergés ne passent plus en cubes turquoise par-dessus les quais et les passerelles.",
+          "Carte du monde : la baie de Sufokia est redessinée et le trajet de quête n'empile plus de gros carrés."
+        ],
         "En coulisses": [
+          "Flèche de quête : « par le Zaap, vers Cimetière » dit que le Zaap nommé est celui d'arrivée.",
           "Panneau de test : onglet Élevage pour donner, régler une monture et finir l'élevage d'un clic.",
           "Panneau de test : Siège, Gobrechaun, invasion d'Otomaï et boss du monde lancés à la demande.",
           "Panneau de test : Blop et dalas forcés, campagne au chapitre voulu, sorts 91-120 sous leur niveau.",
