@@ -3728,6 +3728,26 @@
     "grillons_nuit"
    ],
    "combat": "pandala"
+  },
+  "952": {
+   "musique": "pandala",
+   "fond": [
+    "foret"
+   ],
+   "fondNuit": [
+    "cimetiere_nuit"
+   ],
+   "combat": "pandala"
+  },
+  "955": {
+   "musique": "pandala",
+   "fond": [
+    "montagne_vent"
+   ],
+   "fondNuit": [
+    "cimetiere_nuit"
+   ],
+   "combat": "pandala"
   }
  }
 }

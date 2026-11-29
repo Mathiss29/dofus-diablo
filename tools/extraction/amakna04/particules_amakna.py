@@ -33,11 +33,17 @@ for d in (D, src):
     for k, f in A['frames'].items():
         fr = f['frame']; c = im.crop((fr['x'], fr['y'], fr['x'] + fr['w'], fr['y'] + fr['h']))
         if k not in ims or c.width * c.height > ims[k].width * ims[k].height: ims[k] = c
-maxW, pos, x, y, rowH = 1024, {}, 1, 1, 0
-for k in sorted(ims, key=lambda k: -ims[k].height):
-    w, h = ims[k].size
-    if x + w + 1 > maxW: x, y, rowH = 1, y + rowH + 2, 0
-    pos[k] = (x, y); x += w + 2; rowH = max(rowH, h)
+def ranger(maxW):
+    pos, x, y, rowH = {}, 1, 1, 0
+    for k in sorted(ims, key=lambda k: -ims[k].height):
+        w, h = ims[k].size
+        if x + w + 1 > maxW: x, y, rowH = 1, y + rowH + 2, 0
+        pos[k] = (x, y); x += w + 2; rowH = max(rowH, h)
+    return pos, y, rowH
+# jamais plus de 4096 px de haut (sinon carrés noirs sur Android) : on élargit l'atlas
+maxW = 1024
+pos, y, rowH = ranger(maxW)
+while y + rowH + 2 > 4096: maxW *= 2; pos, y, rowH = ranger(maxW)
 atlas = Image.new('RGBA', (maxW, y + rowH + 2))
 frames = {}
 for k, (px, py) in pos.items():

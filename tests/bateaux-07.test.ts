@@ -67,6 +67,21 @@ describe('bateaux de la 0.7 (Otomaï, Pandala) : quête courte, écran de voyage
     expect(wg.mapAt(p.x, p.y)?.tag).toBe(b.depart);
   });
 
+  it("Bateau pour l'île de Grobe : sans quête, de Pandala [27,-27] au port de Grobe [34,-40]", () => {
+    const w = monde(), p = w.player, wg = w.worldGrid!, nom = "Bateau pour l'île de Grobe";
+    p.level = 150; p.recompute();
+    const po = w.zone.open!.portes!.find(x => x.nom === nom)!;
+    expect(po.voyage).toEqual(['pandala', 'grobe']);
+    for (const z of po.voyage!) expect((VOYAGE.zones as Record<string, unknown>)[z], z).toBeDefined();
+    expect(marcherPorte(w, nom)).toBe(true);
+    for (let i = 0; i < 120 && w.passage; i++) w.step(1 / 60, NO_INPUT);
+    expect(wg.mapAt(p.x, p.y)?.tag).toBe('34_-40');
+    expect(w.map.walkable(p.x, p.y)).toBe(true);
+    expect(marcherPorte(w, nom, 1)).toBe(true);
+    for (let i = 0; i < 120 && w.passage; i++) w.step(1 / 60, NO_INPUT);
+    expect(wg.mapAt(p.x, p.y)?.tag).toBe('27_-27');
+  });
+
   it('hors partie de test, tant que la 0.7 est cachée : ni bateau, ni PNJ, ni Zaap des îles', () => {
     const w = monde(false);
     if (w.player.v07) return;
