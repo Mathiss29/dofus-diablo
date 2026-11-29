@@ -191,6 +191,22 @@ sudo systemctl restart diablofus
 
 Sans cette ligne, le classement marche pareil, sans annonces.
 
+### Diablofus en ordres (diablofus.com/ordres)
+
+`ordres.mjs` : la partie idle se sauve sur le compte Discord dans sa propre table `ordres` (jamais dans `persos`),
+`GET /ordres`, `PUT /ordres/<emplacement>` (avec l'heure prévue de fin et le texte de l'alerte), `DELETE /ordres/<emplacement>`.
+Rien à installer : la table se crée seule. **Facultatif, messages privés** quand la file est finie ou après 8 h d'absence :
+le robot Discord du studio (le même que celui des carnets, jeton `DISCORD_BOT_TOKEN` des secrets GitHub) doit aussi être
+connu du VPS. Le jeton est un secret : il va directement au projet Idlus, qui l'ajoute :
+
+```bash
+echo "DISCORD_BOT_TOKEN=$JETON_DU_ROBOT" | sudo tee -a /etc/diablofus/discord.env >/dev/null
+sudo systemctl restart diablofus
+```
+
+Sans cette ligne, la sauvegarde marche pareil et aucun message ne part. Le joueur doit partager un serveur Discord avec
+le robot (celui d'Ombrelune Studio) et accepter les messages privés de ses membres.
+
 ## Plus tard
 
 - Copie de la base aussi sur R2 (5B), avec une clé R2 limitée à un seul dossier.

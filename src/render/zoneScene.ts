@@ -37,9 +37,10 @@ import { GridMap, WorldGrid, type MapData, type WorldData } from '../sim/gridmap
 import { ISO } from '../sim/iso';
 import { NO_INPUT, type PlayerInput } from '../sim/input';
 import { entreesAllies } from '../sim/allie';
-import { demarrerPilote, entreesPilote } from '../sim/pilote';
+import { demarrerPilote, entreesPilote, restaurerPilote } from '../sim/pilote';
 import { MODE_ORDRES } from './modeOrdres';
-import { PanneauOrdres } from './enOrdres';
+import { PanneauOrdres, attenteHorsLigne } from './enOrdres';
+import { ORDRES_SCENE, absence, coachFil, garderRapport, horsLigneFil, prendreRapport, sauverOrdres } from './ordresScene';
 import type { SkillId } from '../sim/defs';
 import type { Entity } from '../sim/entity';
 import { ARCHI, World } from '../sim/world';
@@ -166,6 +167,8 @@ export class ZoneScene extends Phaser.Scene {
   /** « Diablofus en ordres » : panneau de l'ordre en cours (page ordres.html seulement). */
   private ordres: PanneauOrdres | null = null;
   private ordresT = 0;
+  /** Hors ligne en cours de calcul (ou fini, la scène va repartir) : la sauvegarde ne doit plus écrire le monde affiché. */
+  private horsLigne = false;
   private vitrineT = 0;
   /** Accueil 8B : essai d'une classe, 60 s dans les Champs d'Astrub, sans perso ni sauvegarde (sexe choisi, temps écoulé). */
   private essai: { sexe: 'm' | 'f'; t: number; averti: boolean } | null = null;
@@ -699,9 +702,26 @@ export class ZoneScene extends Phaser.Scene {
       this.events.once('shutdown', () => { document.removeEventListener('visibilitychange', cache); this.roue.fermer(); garderEcranAllume(false); });
       // « Diablofus en ordres » : le pilote joue le perso dès l'arrivée (« Chasser ici »), le clavier ne le conduit plus
       if (MODE_ORDRES && this.perso && !this.essai) {
-        demarrerPilote(this.world, this.world.player);
-        this.ordres = new PanneauOrdres(this.world);
+        const moi = this.world.player, perso = this.perso;
+        moi.pilote = restaurerPilote(moi, perso.ordres);
+        demarrerPilote(this.world, moi);
+        this.horsLigne = false;
+        this.ordres = new PanneauOrdres(this.world, { rapport: prendreRapport(), sauver: () => this.sauver(), coach: d => coachFil(this.world, this.classId, d) });
         this.events.once('shutdown', () => { this.ordres?.detruire(); this.ordres = null; });
+        // retour après une absence : le fil à part rejoue la file (idée 33), puis la scène repart avec le perso mis à jour
+        const s = absence(perso);
+        if (s >= ORDRES_SCENE.absenceMin && !moi.pilote.pause && moi.pilote.file.length) {
+          this.horsLigne = true; moi.pilote.pause = true;
+          const ecran = attenteHorsLigne(s);
+          horsLigneFil(this.world, this.classId, s, ecran.avance).then(r => {
+            perso.etat = { ...r.etat, zone: r.zone }; perso.ordres = r.pilote; perso.ordresQuitte = Date.now(); perso.maj = Date.now();
+            sauverPerso(this.slot, perso); garderRapport(r.rapport);
+            ecran.fin(); this.scene.restart({ slot: this.slot });
+          }, err => {
+            console.warn('hors ligne :', err);
+            ecran.fin(); this.horsLigne = false; if (moi.pilote) moi.pilote.pause = false;
+          });
+        }
       }
     }
     if (this.perso || this.test) {
@@ -805,9 +825,10 @@ export class ZoneScene extends Phaser.Scene {
       const j = this.world.opts.aujourdhui; t.jour = j && j !== jourDuPC() ? j : undefined;   // Outil test 5A
       sauverTest(t); return;
     }
-    if (!this.perso || this.slot < 0 || this.mortDefinitive || !this.world) return;
+    if (!this.perso || this.slot < 0 || this.mortDefinitive || !this.world || this.horsLigne) return;
     const p = this.perso;
     p.etat = exporterJoueur(this.world); p.maj = Date.now();
+    if (this.ordres) sauverOrdres(this.world, p, this.slot, document.hidden || this.depart);
     p.lieu = this.world.area?.name ?? (this.world.dansHavreSac ? 'Havre-Sac' : this.world.dansBastion ? this.world.zone.name : p.lieu);
     sauverPerso(this.slot, p); sauverBestiaire(this.bestiaire);
   };

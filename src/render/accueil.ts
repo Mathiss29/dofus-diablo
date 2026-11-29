@@ -28,6 +28,7 @@ import { accueilBas } from './compagnon';
 import { CSS_THOR, nomAuHasard, type AccueilBas } from './accueilThor';
 import { nbEmplacements, NB_SECOURS, dernier, dureeTexte, exporter, importer, lireCimetiere, lireCoffre, lirePersos, sauverCoffre, lireSecours, nomValide, persosEnLigne, prendreSecours, restaurerSecours, sauverPerso, supprimerPerso, type Perso } from './persos';
 import { MODE_ORDRES } from './modeOrdres';
+import { recupererOrdres } from './ordresCompte';
 
 /** Écrans hors du jeu (maquette unique, choix 17A à 23A, 19B, 22D, 30E) : accueil avec Incarnam en direct derrière,
  *  création du perso devant le dieu de sa classe, et « Mes personnages ». Du HTML posé sur le jeu : la partie (ZoneScene)
@@ -62,12 +63,12 @@ const PRESENTATION = {
 };
 // « Diablofus en ordres » (diablofus.com/ordres) : la même page d'accueil, qui raconte ce jeu-là
 if (MODE_ORDRES) {
-  Object.assign(TEXTE, { zone: 'DIABLOFUS EN ORDRES · ESSAI', slogan: 'Ton héros joue seul. Toi, tu donnes les ordres.', nouveau: 'Premier essai : l\'ordre « Chasser ici » dans Incarnam.' });
+  Object.assign(TEXTE, { zone: 'DIABLOFUS EN ORDRES · ESSAI', slogan: 'Ton héros joue seul. Toi, tu donnes les ordres.', nouveau: 'Ton héros joue seul : donne-lui des ordres, il s\'en charge.' });
   Object.assign(PRESENTATION, {
     pitch: 'Ton héros joue <em>tout seul</em> dans le Monde des Douze.',
-    pastilles: ['Gratuit', 'Dans le navigateur', 'Sans téléchargement', 'Premier essai'],
-    lignes: ['Crée ton héros parmi les <b>9 classes</b> de Diablofus.', 'Donne-lui un ordre : il chasse, boit ses potions et se relève seul.',
-      'Bientôt : une file d\'ordres, ses réglages de combat et le jeu hors ligne.', 'Tes persos d\'ici sont à part de ceux de Diablofus.'],
+    pastilles: ['Gratuit', 'Dans le navigateur', 'Sans téléchargement', 'Niveaux 1 à 40'],
+    lignes: ['Crée ton héros parmi les <b>9 classes</b> de Diablofus.', 'Donne-lui une <b>file d\'ordres</b> : chasser, donjons, récolte, fabrication, vente.',
+      'Règle sa façon de combattre et fais grandir son <b>arbre</b> de 32 talents.', 'Il continue <b>pendant ton absence</b> (jusqu\'à 8 h) et te prévient sur Discord.'],
   });
 }
 /** Diaporama (maquette « Diapo : ») : captures prises par le robot (tools/accueil/diaporama.cjs), légendes écrites à la main. */
@@ -543,9 +544,12 @@ export class Accueil {
     return `<canvas class="abs hero vivant" data-cle="${cle}" data-app="${esc(JSON.stringify(app))}" data-objets="${esc(objets.join(','))}" data-anim="${anim}" role="img" aria-label="${esc(label)}" style="${style}"></canvas>`;
   }
 
+  /** « Diablofus en ordres » : persos du compte déjà repris (une fois par page). */
+  private ordresRecus = false;
   get visible() { return !this.root.hidden; }
   show(page: Page = 'accueil') {
     this.root.hidden = false; this.precharger(); this.lireEnLigne(); this.go(page);
+    if (MODE_ORDRES && !this.ordresRecus) { this.ordresRecus = true; recupererOrdres().then(c => { if (c && !this.root.hidden) this.render(); }); }
     if (!this.ecouteCompte) this.ecouteCompte = Compte.ecouter(() => {
       if (this.root.hidden) return;
       if (this.page === 'persos') this.choix = dernier() ?? Math.max(0, lirePersos().findIndex(p => p));
