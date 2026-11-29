@@ -1048,7 +1048,9 @@
     941,
     944,
     943,
-    945
+    945,
+    952,
+    955
    ],
    "discussion": [
     {
@@ -5572,7 +5574,7 @@
    "requiert": [
     "moisson_8"
    ],
-   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 16 archimonstres et 1 boss de donjon, de niveau 100 à 110. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
+   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 19 archimonstres et 1 boss de donjon, de niveau 100 à 110. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
    "etapes": [
     {
      "nom": "Page 9 du registre",
@@ -5580,7 +5582,7 @@
      "objectifs": [
       {
        "t": "ames",
-       "texte": "Capturer et montrer 17 âmes (16 archimonstres et 1 boss de donjon)",
+       "texte": "Capturer et montrer 20 âmes (19 archimonstres et 1 boss de donjon)",
        "monstres": [
         "archi_bambouto",
         "archi_bitouf_des_plaines",
@@ -5598,7 +5600,10 @@
         "archi_tourbassingue",
         "koulosse",
         "archi_chevaucheur_koalak",
-        "archi_fauchalak"
+        "archi_fauchalak",
+        "archi_fossoyeur_koalak",
+        "archi_guerrier_koalak",
+        "archi_koalak_farouche"
        ]
       }
      ]
@@ -5629,7 +5634,7 @@
    "requiert": [
     "moisson_9"
    ],
-   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 15 archimonstres et 3 boss de donjon, de niveau 110 à 120. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
+   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 17 archimonstres et 3 boss de donjon, de niveau 110 à 120. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
    "etapes": [
     {
      "nom": "Page 10 du registre",
@@ -5637,11 +5642,8 @@
      "objectifs": [
       {
        "t": "ames",
-       "texte": "Capturer et montrer 18 âmes (15 archimonstres et 3 boss de donjon)",
+       "texte": "Capturer et montrer 20 âmes (17 archimonstres et 3 boss de donjon)",
        "monstres": [
-        "archi_fossoyeur_koalak",
-        "archi_guerrier_koalak",
-        "archi_koalak_farouche",
         "archi_koalak_sanguin",
         "archi_maitre_koalak",
         "archi_momie_koalak",
@@ -5656,7 +5658,12 @@
         "archi_gamine_zoth",
         "archi_guerrier_zoth",
         "archi_ishigro_pake",
-        "archi_kokom"
+        "archi_kokom",
+        "archi_lolojiki",
+        "archi_maitre_zoth",
+        "archi_parashukoui",
+        "archi_sarkapwane",
+        "archi_sergent_zoth"
        ]
       }
      ]
@@ -5687,7 +5694,7 @@
    "requiert": [
     "moisson_10"
    ],
-   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 14 archimonstres et 3 boss de donjon, de niveau 120 à 130. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
+   "texte": "Une nouvelle page du registre de l'Assistante d'Otomaï : 17 archimonstres et 3 boss de donjon, de niveau 120 à 160. Le Bestiaire (onglet Archimonstres) et la carte du monde montrent où les trouver.",
    "etapes": [
     {
      "nom": "Page 11 du registre",
@@ -5695,13 +5702,8 @@
      "objectifs": [
       {
        "t": "ames",
-       "texte": "Capturer et montrer 17 âmes (14 archimonstres et 3 boss de donjon)",
+       "texte": "Capturer et montrer 20 âmes (17 archimonstres et 3 boss de donjon)",
        "monstres": [
-        "archi_lolojiki",
-        "archi_maitre_zoth",
-        "archi_parashukoui",
-        "archi_sarkapwane",
-        "archi_sergent_zoth",
         "archi_tetonuki",
         "blop_multicolore_royal",
         "royalmouth",
@@ -5713,15 +5715,23 @@
         "archi_kurookin",
         "archi_lichangoro",
         "archi_petartifoux",
-        "archi_rouquette"
+        "archi_rouquette",
+        "archi_jiangshi_nobi",
+        "archi_onabu_geisha",
+        "archi_tambourai",
+        "archi_tsukinochi",
+        "archi_bakazako",
+        "archi_kaonashi",
+        "archi_madura",
+        "archi_tsume_bozu"
        ]
       }
      ]
     }
    ],
    "recompense": {
-    "xp": 19500,
-    "kamas": 3900,
+    "xp": 24000,
+    "kamas": 4800,
     "pepites": 75,
     "objets": [
      [
@@ -13947,6 +13957,34 @@
     [
      "Gardiens des moulins",
      "Les Kurookins et les Lichangoros tiennent les moulins à vent. Reprends-les."
+    ]
+   ],
+   "952": [
+    [
+     "Les morts ne dorment pas",
+     "Les Tsukinochis errent entre les tombes de Grobe. Renvoie-les à leur repos."
+    ],
+    [
+     "Tambours de guerre",
+     "Les Tambouraïs battent le rappel des esprits. Fais taire leurs tambours."
+    ],
+    [
+     "Thé des défunts",
+     "Les Onabu-Geishas et les Jiangshi-Nobis servent le thé aux revenants. Gâche la cérémonie."
+    ]
+   ],
+   "955": [
+    [
+     "Sur le Mont des Tombeaux",
+     "Les Maduras gardent les sentiers du Mont des Tombeaux. Fraie-toi un chemin."
+    ],
+    [
+     "Visages sans nom",
+     "Les Kaonashis hantent les sommets. Ne les laisse pas te suivre."
+    ],
+    [
+     "Glace et marée",
+     "Les Bakazakos et les Tsume-bozus gèlent et noient les pèlerins. Arrête-les."
     ]
    ]
   }

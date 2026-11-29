@@ -69782,6 +69782,11 @@
    "icon": 41417,
    "level": 190
   },
+  "1784": {
+   "name": "Raie Bleue",
+   "icon": 41296,
+   "level": 130
+  },
   "390": {
    "name": "Huile de Noix",
    "icon": 60062,
@@ -72272,6 +72277,144 @@
    "icon": 85003,
    "level": 140,
    "ame": "archi_lichangoro"
+  },
+  "17152": {
+   "name": "Viande Fraîche",
+   "icon": 63441,
+   "level": 160
+  },
+  "7407": {
+   "name": "Croissant de Tsukinochi",
+   "icon": 164764,
+   "level": 160
+  },
+  "23569": {
+   "name": "Ectoplasme de Tsukinochi",
+   "icon": 164762,
+   "level": 1
+  },
+  "7384": {
+   "name": "Étoffe de Samouraï fantôme",
+   "icon": 164763,
+   "level": 160
+  },
+  "7405": {
+   "name": "Plastron de Tambouraï",
+   "icon": 164765,
+   "level": 160
+  },
+  "23570": {
+   "name": "Ectoplasme de Tambouraï",
+   "icon": 164761,
+   "level": 1
+  },
+  "7379": {
+   "name": "Fleur d'Onabu-Geisha",
+   "icon": 164766,
+   "level": 160
+  },
+  "23571": {
+   "name": "Ectoplasme de Onabu-Geisha",
+   "icon": 164760,
+   "level": 1
+  },
+  "7404": {
+   "name": "Os de Jiangshi-Nobi",
+   "icon": 164767,
+   "level": 160
+  },
+  "23572": {
+   "name": "Ectoplasme de Jiangshi-Nobi",
+   "icon": 164759,
+   "level": 1
+  },
+  "23616": {
+   "name": "Essence Spirituelle",
+   "icon": 139043,
+   "level": 1
+  },
+  "17154": {
+   "name": "Viande Maigre",
+   "icon": 63391,
+   "level": 170
+  },
+  "7403": {
+   "name": "Œil de Madura",
+   "icon": 164747,
+   "level": 170
+  },
+  "7383": {
+   "name": "Yokayu",
+   "icon": 164741,
+   "level": 170
+  },
+  "7408": {
+   "name": "Kapokaza",
+   "icon": 164736,
+   "level": 170
+  },
+  "7381": {
+   "name": "Kaokurimono",
+   "icon": 164737,
+   "level": 170
+  },
+  "11682": {
+   "name": "Testicules de Tsume-bozu",
+   "icon": 15002,
+   "level": 1
+  },
+  "7410": {
+   "name": "Lanterne usée",
+   "icon": 164738,
+   "level": 170
+  },
+  "33861": {
+   "name": "Âme capturée : Tsucékoi la Colporteuse",
+   "icon": 85003,
+   "level": 160,
+   "ame": "archi_tsukinochi"
+  },
+  "34075": {
+   "name": "Âme capturée : Tambouille le Gastronome",
+   "icon": 85003,
+   "level": 160,
+   "ame": "archi_tambourai"
+  },
+  "34077": {
+   "name": "Âme capturée : Onabuémangé la Rassasiée",
+   "icon": 85003,
+   "level": 160,
+   "ame": "archi_onabu_geisha"
+  },
+  "34106": {
+   "name": "Âme capturée : Jiankor le Radoteur",
+   "icon": 85003,
+   "level": 160,
+   "ame": "archi_jiangshi_nobi"
+  },
+  "33967": {
+   "name": "Âme capturée : Madgang le Docteur",
+   "icon": 85003,
+   "level": 170,
+   "ame": "archi_madura"
+  },
+  "33916": {
+   "name": "Âme capturée : Bakaglace le Congelé",
+   "icon": 85003,
+   "level": 170,
+   "ame": "archi_bakazako"
+  },
+  "34076": {
+   "name": "Âme capturée : Kaonucléair l'Instable",
+   "icon": 85003,
+   "level": 170,
+   "ame": "archi_kaonashi"
+  },
+  "33914": {
+   "name": "Âme capturée : Tsumani l'Inondeur",
+   "icon": 85003,
+   "level": 170,
+   "ame": "archi_tsume_bozu"
   }
  },
  "drops": {
@@ -95810,6 +95953,596 @@
    {
     "item": "20796",
     "chance": 1.2,
+    "cond": "evenement"
+   }
+  ],
+  "tsukinochi": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17152",
+    "chance": 22.0,
+    "metier": {
+     "id": 41,
+     "min": 160
+    },
+    "chasse": true
+   },
+   {
+    "item": "7407",
+    "chance": 22.0
+   },
+   {
+    "item": "23569",
+    "chance": 6.0,
+    "cond": "quete"
+   },
+   {
+    "item": "7384",
+    "chance": 3.64
+   },
+   {
+    "item": "20796",
+    "chance": 1.6
+   },
+   {
+    "item": "16820",
+    "chance": 1.0
+   }
+  ],
+  "tambourai": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17152",
+    "chance": 22.0,
+    "metier": {
+     "id": 41,
+     "min": 160
+    },
+    "chasse": true
+   },
+   {
+    "item": "7405",
+    "chance": 22.0
+   },
+   {
+    "item": "23570",
+    "chance": 6.0,
+    "cond": "quete"
+   },
+   {
+    "item": "7384",
+    "chance": 3.64
+   },
+   {
+    "item": "20796",
+    "chance": 1.6
+   },
+   {
+    "item": "16820",
+    "chance": 1.0
+   }
+  ],
+  "onabu_geisha": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "7379",
+    "chance": 22.0
+   },
+   {
+    "item": "17152",
+    "chance": 22.0,
+    "metier": {
+     "id": 41,
+     "min": 160
+    },
+    "chasse": true
+   },
+   {
+    "item": "23571",
+    "chance": 6.0,
+    "cond": "quete"
+   },
+   {
+    "item": "7384",
+    "chance": 3.64
+   },
+   {
+    "item": "20796",
+    "chance": 1.6
+   },
+   {
+    "item": "16820",
+    "chance": 1.0
+   }
+  ],
+  "jiangshi_nobi": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "7404",
+    "chance": 22.0
+   },
+   {
+    "item": "17152",
+    "chance": 22.0,
+    "metier": {
+     "id": 41,
+     "min": 160
+    },
+    "chasse": true
+   },
+   {
+    "item": "23572",
+    "chance": 6.0,
+    "cond": "quete"
+   },
+   {
+    "item": "7384",
+    "chance": 3.64
+   },
+   {
+    "item": "20796",
+    "chance": 1.6
+   },
+   {
+    "item": "16820",
+    "chance": 1.0
+   }
+  ],
+  "madura": [
+   {
+    "item": "23616",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17154",
+    "chance": 19.0,
+    "metier": {
+     "id": 41,
+     "min": 170
+    },
+    "chasse": true
+   },
+   {
+    "item": "7403",
+    "chance": 19.0
+   },
+   {
+    "item": "7383",
+    "chance": 3.24
+   },
+   {
+    "item": "20796",
+    "chance": 1.7
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   }
+  ],
+  "bakazako": [
+   {
+    "item": "23616",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17154",
+    "chance": 19.0,
+    "metier": {
+     "id": 41,
+     "min": 170
+    },
+    "chasse": true
+   },
+   {
+    "item": "7408",
+    "chance": 19.0
+   },
+   {
+    "item": "7383",
+    "chance": 3.24
+   },
+   {
+    "item": "20796",
+    "chance": 1.7
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   }
+  ],
+  "kaonashi": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "23616",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "17154",
+    "chance": 19.0,
+    "metier": {
+     "id": 41,
+     "min": 170
+    },
+    "chasse": true
+   },
+   {
+    "item": "7381",
+    "chance": 19.0
+   },
+   {
+    "item": "7383",
+    "chance": 3.24
+   },
+   {
+    "item": "20796",
+    "chance": 1.7
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   }
+  ],
+  "tsume_bozu": [
+   {
+    "item": "23616",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "11682",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "7410",
+    "chance": 19.0
+   },
+   {
+    "item": "17154",
+    "chance": 19.0,
+    "metier": {
+     "id": 41,
+     "min": 170
+    },
+    "chasse": true
+   },
+   {
+    "item": "7383",
+    "chance": 3.24
+   },
+   {
+    "item": "20796",
+    "chance": 1.7
+   },
+   {
+    "item": "16835",
+    "chance": 1.0
+   }
+  ],
+  "archi_tsukinochi": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17152",
+    "chance": 44.0,
+    "metier": {
+     "id": 41,
+     "min": 160
+    },
+    "chasse": true
+   },
+   {
+    "item": "7407",
+    "chance": 44.0
+   },
+   {
+    "item": "23569",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "7384",
+    "chance": 3.64
+   },
+   {
+    "item": "16820",
+    "chance": 2.0
+   },
+   {
+    "item": "20796",
+    "chance": 1.0,
+    "cond": "evenement"
+   }
+  ],
+  "archi_tambourai": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17152",
+    "chance": 44.0,
+    "metier": {
+     "id": 41,
+     "min": 160
+    },
+    "chasse": true
+   },
+   {
+    "item": "7405",
+    "chance": 44.0
+   },
+   {
+    "item": "23570",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "7384",
+    "chance": 3.64
+   },
+   {
+    "item": "16820",
+    "chance": 2.0
+   },
+   {
+    "item": "20796",
+    "chance": 1.0,
+    "cond": "evenement"
+   }
+  ],
+  "archi_onabu_geisha": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "7379",
+    "chance": 44.0
+   },
+   {
+    "item": "17152",
+    "chance": 44.0,
+    "metier": {
+     "id": 41,
+     "min": 160
+    },
+    "chasse": true
+   },
+   {
+    "item": "23571",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "7384",
+    "chance": 3.64
+   },
+   {
+    "item": "16820",
+    "chance": 2.0
+   },
+   {
+    "item": "20796",
+    "chance": 1.0,
+    "cond": "evenement"
+   }
+  ],
+  "archi_jiangshi_nobi": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "7404",
+    "chance": 44.0
+   },
+   {
+    "item": "17152",
+    "chance": 44.0,
+    "metier": {
+     "id": 41,
+     "min": 160
+    },
+    "chasse": true
+   },
+   {
+    "item": "23572",
+    "chance": 12.0,
+    "cond": "quete"
+   },
+   {
+    "item": "7384",
+    "chance": 3.64
+   },
+   {
+    "item": "16820",
+    "chance": 2.0
+   },
+   {
+    "item": "20796",
+    "chance": 1.0,
+    "cond": "evenement"
+   }
+  ],
+  "archi_madura": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "7403",
+    "chance": 39.0
+   },
+   {
+    "item": "17154",
+    "chance": 39.0,
+    "metier": {
+     "id": 41,
+     "min": 170
+    },
+    "chasse": true
+   },
+   {
+    "item": "7383",
+    "chance": 3.24
+   },
+   {
+    "item": "16835",
+    "chance": 2.0
+   },
+   {
+    "item": "20796",
+    "chance": 1.5,
+    "cond": "evenement"
+   }
+  ],
+  "archi_bakazako": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "7408",
+    "chance": 39.0
+   },
+   {
+    "item": "17154",
+    "chance": 39.0,
+    "metier": {
+     "id": 41,
+     "min": 170
+    },
+    "chasse": true
+   },
+   {
+    "item": "7383",
+    "chance": 3.24
+   },
+   {
+    "item": "16835",
+    "chance": 2.0
+   },
+   {
+    "item": "20796",
+    "chance": 1.5,
+    "cond": "evenement"
+   }
+  ],
+  "archi_kaonashi": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "17154",
+    "chance": 39.0,
+    "metier": {
+     "id": 41,
+     "min": 170
+    },
+    "chasse": true
+   },
+   {
+    "item": "7381",
+    "chance": 39.0
+   },
+   {
+    "item": "7383",
+    "chance": 3.24
+   },
+   {
+    "item": "16835",
+    "chance": 2.0
+   },
+   {
+    "item": "20796",
+    "chance": 1.5,
+    "cond": "evenement"
+   }
+  ],
+  "archi_tsume_bozu": [
+   {
+    "item": "21171",
+    "chance": 100.0,
+    "cond": "evenement"
+   },
+   {
+    "item": "11682",
+    "chance": 100.0,
+    "cond": "quete"
+   },
+   {
+    "item": "7410",
+    "chance": 39.0
+   },
+   {
+    "item": "17154",
+    "chance": 39.0,
+    "metier": {
+     "id": 41,
+     "min": 170
+    },
+    "chasse": true
+   },
+   {
+    "item": "7383",
+    "chance": 3.24
+   },
+   {
+    "item": "16835",
+    "chance": 2.0
+   },
+   {
+    "item": "20796",
+    "chance": 1.5,
     "cond": "evenement"
    }
   ]

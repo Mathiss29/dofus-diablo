@@ -2762,6 +2762,40 @@
      ],
      "v07": true,
      "region": "Île de Pandala"
+    },
+    "952": {
+     "name": "Cimetière de Grobe",
+     "level": 150,
+     "monsters": [
+      "tsukinochi",
+      "tambourai",
+      "onabu_geisha",
+      "jiangshi_nobi"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v07": true,
+     "region": "Île de Grobe"
+    },
+    "955": {
+     "name": "Mont des Tombeaux",
+     "level": 160,
+     "monsters": [
+      "madura",
+      "bakazako",
+      "kaonashi",
+      "tsume_bozu"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v07": true,
+     "region": "Île de Grobe"
     }
    },
    "checkpoints": [
@@ -4823,6 +4857,23 @@
      "voyage": [
       "madrestam",
       "pandala"
+     ]
+    },
+    {
+     "a": [
+      "27_-27",
+      246
+     ],
+     "b": [
+      "34_-40",
+      384
+     ],
+     "nom": "Bateau pour l'île de Grobe",
+     "lieux": ["l'île de Pandala", "l'île de Grobe"],
+     "marque": true,
+     "voyage": [
+      "pandala",
+      "grobe"
      ]
     },
     {

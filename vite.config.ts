@@ -47,7 +47,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [politiqueContenu({ ...loadEnv(mode, process.cwd(), 'VITE_'), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('VITE_'))) as Record<string, string> }), fichierVersion()],
   // version du build pour casser le cache des images (src/render/assetUrl.ts)
   define: { __BUILD__: JSON.stringify(BUILD) },
-  build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
+  // « Diablofus en ordres » : diablofus.com/ordres (ordres.html), le même jeu joué par le pilote
+  build: { target: 'es2022', chunkSizeWarningLimit: 2000, rollupOptions: { input: { index: 'index.html', ordres: 'ordres.html' } } },
   // le serveur multijoueur (serveur/) a ses propres tests (node --test)
   test: { exclude: ['**/node_modules/**', 'serveur/**'] },
 }));
