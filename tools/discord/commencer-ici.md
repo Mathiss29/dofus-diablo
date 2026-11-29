@@ -17,7 +17,8 @@ Le Monde des Douze en action-RPG **temps réel**, dans le navigateur, sur PC (cl
 🖼 Tes plus beaux moments : {#captures} · 🎨 Ton look et son code couleur : {#looks}
 
 ## 🐛 Un bug ? 💡 Une idée ?
-Ouvre un post dans le forum {#bugs} ou {#idées}, avec une étiquette.
+Ouvre un post dans le forum {#bugs} ou {#idées}, avec une étiquette et le statut 🟢 Ouvert.
+Tu peux ensuite le passer en 🟠 En cours ou 🔒 Fermé (… > Modifier les étiquettes).
 Pour un bug : ce que tu faisais, ta classe, ta zone, et une capture si possible.
 
 Ta sauvegarde reste dans ton navigateur ; tu peux l'exporter en fichier depuis l'accueil du jeu.
