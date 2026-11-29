@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import CLASSES from '../src/data/classes.json';
 import SPELL_FX from '../src/data/spellfx.json';
 import LOURDS from '../src/data/fichiers-lourds.json';
+import MONSTRES from '../src/data/monsters.json';
+import OFFICIEL from '../src/data/animations_officielles.json';
 import { LOOKS } from '../src/render/looks';
 
 /** Garde « plus jamais de sort sans animation » (demande de Mathis, 2026-11-15).
@@ -101,5 +103,68 @@ describe('chaque sort a son animation et son effet visuel', () => {
       }
     }
     expect([...new Set(manque)]).toEqual([]);
+  });
+});
+
+/** Monstres (demande de Mathis, 29 nov. 2026 : « il manque des animations de sort de monstres »).
+ *  src/data/animations_officielles.json = relevé des spellscripts officiels (tools/extraction/animations_officielles.py) :
+ *  geste (AnimAttaque<n>) et effets (gfx) de chaque sort, et gestes que le squelette du monstre n'a pas.
+ *  Un nouveau monstre sans relevé, un sort sans son effet officiel ou une planche sans le geste du sort fait échouer npm test. */
+const OFF = OFFICIEL as unknown as { sorts: Record<string, { geste: number; gfx: number[] }>; gestesAbsents: Record<string, number[]> };
+/** Effets officiels faits uniquement de masques (non rendables, voir SANS_EFFET_OFFICIEL). */
+const GFX_NON_RENDABLES = new Set([8355, 8356, 8708, 8709]);
+type SortMonstre = { id: number; name: string; anim: number };
+const MONS = Object.entries(MONSTRES as unknown as Record<string, { look?: string; spells?: SortMonstre[] }>);
+const imagesPlanche = new Map<string, Set<string>>();
+function planche(atlas: string): Set<string> {
+  if (!imagesPlanche.has(atlas)) {
+    const js = `public/assets/sprites/${atlas}.json`, n = new Set<string>();
+    if (existsSync(js)) {
+      const j = JSON.parse(readFileSync(js, 'utf8')) as { frames?: Record<string, unknown> | { filename: string }[]; textures?: { frames: { filename: string }[] }[] };
+      for (const t of j.textures ?? [j]) {
+        const f = t.frames ?? [];
+        for (const k of Array.isArray(f) ? f.map(x => x.filename) : Object.keys(f)) n.add(k);
+      }
+    }
+    imagesPlanche.set(atlas, n);
+  }
+  return imagesPlanche.get(atlas)!;
+}
+
+describe('chaque sort de monstre a son animation et son effet visuel officiels', () => {
+  it('chaque sort de monstre est dans le relevé officiel (sinon : python3 tools/extraction/animations_officielles.py)', () => {
+    const sans = MONS.flatMap(([k, m]) => (m.spells ?? []).filter(s => !OFF.sorts[s.id]).map(s => `${k} : ${s.name} (${s.id})`));
+    expect(sans).toEqual([]);
+  });
+
+  it('chaque sort de monstre a le geste officiel (spellscripts : animId ou casterAnimation)', () => {
+    const faux = MONS.flatMap(([k, m]) => (m.spells ?? []).filter(s => OFF.sorts[s.id] && s.anim !== OFF.sorts[s.id].geste)
+      .map(s => `${k} : ${s.name} anim ${s.anim} au lieu de ${OFF.sorts[s.id].geste}`));
+    expect(faux).toEqual([]);
+  });
+
+  it('chaque sort de monstre a ses effets visuels officiels (spellfx.json, rendus par spell_fx.py)', () => {
+    const manque = new Set<string>();
+    for (const [, m] of MONS) for (const s of m.spells ?? []) {
+      const ont = new Set(gfxDe(FX.spells[`m${s.id}`]));
+      for (const g of OFF.sorts[s.id]?.gfx ?? []) if (!ont.has(g) && !GFX_NON_RENDABLES.has(g)) manque.add(`${s.name} (m${s.id}) : gfx ${g}`);
+    }
+    expect([...manque]).toEqual([]);
+  });
+
+  it('chaque monstre joue le geste officiel de ses sorts (planche + looks.ts)', () => {
+    const manque: string[] = [];
+    for (const [k, m] of MONS) {
+      const L = LOOKS[m.look ?? k];
+      if (!L) continue;   // planche manquante : tests/planches-monstres.test.ts
+      for (const s of m.spells ?? []) {
+        const g = OFF.sorts[s.id]?.geste;
+        if (g == null || OFF.gestesAbsents[k]?.includes(g)) continue;   // le squelette officiel n'a pas ce geste : attaque par défaut, comme Dofus
+        const joue = (L.map[`windup${g}`] ?? L.map.windup)?.anim;
+        if (joue !== `AnimAttaque${g}`) manque.push(`${k} : ${s.name} joue ${joue} au lieu de AnimAttaque${g} (looks.ts, MONSTER_MAP)`);
+        else if (!planche(L.atlas).has(`AnimAttaque${g}_1_0`)) manque.push(`${k} : planche ${L.atlas} sans AnimAttaque${g} (monster_planche.py)`);
+      }
+    }
+    expect(manque).toEqual([]);
   });
 });

@@ -20,7 +20,19 @@ const { chromium } = require('playwright'); const fs = require('fs');
     const box = process.env.BOX === 'auto'
       ? await pg.evaluate(([sp, f, pad]) => { let b = [1e9, 1e9, -1e9, -1e9]; for (const x of sp) { let c = bounds(x.name, f); if (c.some(v => Math.abs(v) > 800)) c = boundsSain(x.name, f); if (c.some(v => Math.abs(v) > 800)) continue; b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[2]), Math.max(b[3], c[3])]; } const m = 4 + pad; return [b[0] - m, b[1] - m, b[2] + m, b[3] + m]; }, [specs, flip === '1', +process.env.PAD || 0])
       : process.env.BOX.split(',').map(Number);
-    r = await pg.evaluate(([sp, f, s, bx]) => sheetFixed(sp, s, f, bx, 4096), [specs, flip === '1', +scale, box]);
+    // planche trop haute pour un canevas (gros monstre, beaucoup d'animations) : rendue en plusieurs morceaux de même cellule,
+    // écrits <sortie>.png, <sortie>~1.png… (trim_pack.py les reprend ensemble, séparés par des virgules)
+    const morceaux = async sp => {
+      const x = await pg.evaluate(([sp, f, s, bx]) => sheetFixed(sp, s, f, bx, 4096), [sp, flip === '1', +scale, box]);
+      if (x.url.length > 100 || sp.length < 2) return [x];
+      const m = Math.ceil(sp.length / 2); return [...await morceaux(sp.slice(0, m)), ...await morceaux(sp.slice(m))];
+    };
+    const parts = await morceaux(specs);
+    parts.slice(1).forEach((x, i) => {
+      fs.writeFileSync(`${outP}~${i + 1}.png`, Buffer.from(x.url.split(',')[1], 'base64'));
+      fs.writeFileSync(`${outP}~${i + 1}.json`, JSON.stringify({ frames: x.frames, meta: { image: require('path').basename(outP) + `~${i + 1}.png`, size: {}, scale: '1', cell: x.cell, origin: x.origin } }));
+    });
+    r = parts[0];
   } else r = await pg.evaluate(([a, f, s]) => sheet(a, s, f, 4), [animsCsv.split(','), flip === '1', +scale]);
   fs.writeFileSync(outP + '.png', Buffer.from(r.url.split(',')[1], 'base64'));
   fs.writeFileSync(outP + '.json', JSON.stringify({ frames: r.frames, meta: { image: require('path').basename(outP) + '.png', size: {}, scale: '1', cell: r.cell, origin: r.origin } }, null, 1));

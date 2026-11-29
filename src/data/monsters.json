@@ -4264,7 +4264,7 @@
      0
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 6,
     "zone": "C63",
     "allies": false,
     "effects": [
@@ -5817,7 +5817,7 @@
      5
     ],
     "relance": 2,
-    "anim": 0,
+    "anim": 702,
     "zone": "P1",
     "allies": true,
     "effects": []
@@ -5929,7 +5929,7 @@
      5
     ],
     "relance": 2,
-    "anim": 0,
+    "anim": 702,
     "zone": "P1",
     "allies": true,
     "effects": []
@@ -10083,7 +10083,7 @@
      5
     ],
     "relance": 2,
-    "anim": 0,
+    "anim": 702,
     "zone": "P1",
     "allies": true,
     "effects": []
@@ -10199,7 +10199,7 @@
      5
     ],
     "relance": 2,
-    "anim": 0,
+    "anim": 702,
     "zone": "P1",
     "allies": true,
     "effects": []
@@ -14278,7 +14278,7 @@
      6
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 708,
     "zone": "X3",
     "allies": true,
     "effects": [
@@ -14305,7 +14305,7 @@
      7
     ],
     "relance": 6,
-    "anim": 0,
+    "anim": 702,
     "zone": "P1",
     "allies": true,
     "effects": []
@@ -23135,7 +23135,7 @@
      0
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 6,
     "zone": "C63",
     "allies": false,
     "effects": [
@@ -23224,7 +23224,7 @@
      0
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 6,
     "zone": "C63",
     "allies": false,
     "effects": [
@@ -23313,7 +23313,7 @@
      0
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 6,
     "zone": "C63",
     "allies": false,
     "effects": [
@@ -23402,7 +23402,7 @@
      0
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 6,
     "zone": "C63",
     "allies": false,
     "effects": [
@@ -23491,7 +23491,7 @@
      0
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 6,
     "zone": "C63",
     "allies": false,
     "effects": [
@@ -30480,7 +30480,7 @@
      6
     ],
     "relance": 4,
-    "anim": 0,
+    "anim": 100,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -30500,7 +30500,7 @@
      9
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 108,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -30522,7 +30522,7 @@
      3
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 105,
     "zone": "P1",
     "allies": false,
     "effects": [
@@ -30549,7 +30549,7 @@
      8
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 107,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -30610,7 +30610,7 @@
      8
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 708,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -30642,7 +30642,7 @@
      8
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 704,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -30684,7 +30684,7 @@
      6
     ],
     "relance": 1,
-    "anim": 0,
+    "anim": 702,
     "zone": "P1",
     "allies": true,
     "effects": []
@@ -30698,7 +30698,7 @@
      6
     ],
     "relance": 1,
-    "anim": 0,
+    "anim": 709,
     "zone": "G1",
     "allies": true,
     "effects": [
@@ -30986,7 +30986,7 @@
      10
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 910,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -31096,7 +31096,7 @@
      3
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 802,
     "zone": "P1",
     "allies": false,
     "effects": [
@@ -31138,7 +31138,7 @@
      6
     ],
     "relance": 2,
-    "anim": 0,
+    "anim": 814,
     "zone": "P1",
     "allies": true,
     "effects": []
@@ -33573,7 +33573,7 @@
      6
     ],
     "relance": 4,
-    "anim": 0,
+    "anim": 100,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -33593,7 +33593,7 @@
      9
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 108,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -33615,7 +33615,7 @@
      3
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 105,
     "zone": "P1",
     "allies": false,
     "effects": [
@@ -33642,7 +33642,7 @@
      8
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 107,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -33707,7 +33707,7 @@
      8
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 708,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -33739,7 +33739,7 @@
      8
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 704,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -33781,7 +33781,7 @@
      6
     ],
     "relance": 1,
-    "anim": 0,
+    "anim": 702,
     "zone": "P1",
     "allies": true,
     "effects": []
@@ -33795,7 +33795,7 @@
      6
     ],
     "relance": 1,
-    "anim": 0,
+    "anim": 709,
     "zone": "G1",
     "allies": true,
     "effects": [
@@ -34091,7 +34091,7 @@
      10
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 910,
     "zone": "P1",
     "allies": true,
     "effects": [
@@ -34205,7 +34205,7 @@
      3
     ],
     "relance": 0,
-    "anim": 0,
+    "anim": 802,
     "zone": "P1",
     "allies": false,
     "effects": [
@@ -34247,7 +34247,7 @@
      6
     ],
     "relance": 2,
-    "anim": 0,
+    "anim": 814,
     "zone": "P1",
     "allies": true,
     "effects": []
