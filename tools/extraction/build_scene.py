@@ -3,9 +3,13 @@ from anim_parse import parse
 out=sys.argv[1]
 # SKIP_MASKS=1 : ne dessine pas les noeuds marqués 0x40 (masques, ex. grand rectangle rouge de la Colère de Iop 8036)
 MASKS=os.environ.get('SKIP_MASKS')=='1'
+# COUPE=carried_2_0 COTE=dessous|dessus : seulement ce qui est dessiné avant (dessous) ou après (dessus) ce nœud,
+# pour poser le cavalier entre les deux (planches de monture, cavalier_export.py)
+COUPE=os.environ.get('COUPE'); COTE=os.environ.get('COTE','dessous')
 mbs={f:json.load(open(f)) for f in glob.glob(out+'/mb_*.json')}
 m=[v for v in mbs.values() if 'animations' in v][0]
 skin=mbs[out+'/mb_%d.json'%m['boneAsset']['m_PathID']]
+CI=m['exposedNodeNames'].index(COUPE) if COUPE else None
 V=skin['vertices']; T=skin['triangles']
 # Gros squelettes (ex. Kardorim 3183) : plusieurs atlas, chaque morceau dit lequel (textureIndex)
 TEX=sorted(glob.glob(out+'/tex_*.png'), key=lambda f: (len(f), f))
@@ -36,8 +40,10 @@ for f in sorted(glob.glob(out+'/ta_*.bin')):
             if 'add' in r: s['add']=list(r['add'])
             if 'm' in r: s['m']=list(r['m'])
         draws=[]
+        cut=next((k for k in sorted(state) if state[k].get('par')==CI), None) if COUPE else None
         for idx in sorted(state):
             s=state[idx]
+            if cut is not None and (idx>cut if COTE=='dessous' else idx<cut): continue
             if 0<=s['sym']<len(meshes) and not s.get('mask'): draws.append([s['sym'],s['m'],s['alpha'],s['mul'],s['add'],idx])
         frames.append(draws)
     anims[name]=frames

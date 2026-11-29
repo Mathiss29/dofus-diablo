@@ -847,4 +847,10 @@ Toutes sont refaites avec `HD=2` : planche dessinée 2 fois plus grand, `meta.hd
   Characters/Bones du PC) : `src/data/montures.json` (132 races, générations de l'arbre officiel, couleurs, bonus au niveau 100,
   capacités) et les planches grises `mont_639`, `mont_3588` + leurs cartes de zones de couleur (teintes par race en jeu,
   render/montureView.ts). Relancer ensuite SANS dossier Bones pour noter les cartes dans le JSON, puis `envoi.mjs`.
-  Le squelette 639 n'a pas d'animation de cavalier : le perso est posé sur la selle, jambes rognées (EntityView).
+  Planches seules (sans tables) : `python montures_export.py - - <dossier Bones>` (note aussi les cartes des zones dans le JSON).
+- Cavalier (29 nov. 2026) : comme Dofus 3, le perso joue le squelette officiel 2 (pose assise, AnimStatique_1/_5) posé sur le nœud
+  `carried_2_0` de la monture (catégorie 2 = MOUNT_DRIVER). `python cavalier_export.py <dossier Bones>` ajoute `AnimCavalier_1/_5`
+  à chaque `anims_<classe>.json` et écrit `src/data/montures_selles.json` (ce nœud à chaque image des planches). Les planches de
+  monture sont coupées à ce nœud (`COUPE=carried_2_0 COTE=dessous|dessus` de build_scene.py / build_char.py) : `mont_639` sous le
+  cavalier, `mont_639_dessus` devant lui. Squelettes 2, 639 et 3588 gardés dans `cache-dofus/montures/`. Après un nouvel export
+  de classe (squelette_export.py), relancer cavalier_export.py.

@@ -32,6 +32,7 @@ for bd in bone_dirs:
     for g in m['graphics']:
         gmesh.append(add(mesh_from(bskin, bidx[g['part']['name']], btex)))
     exposed = m['exposedNodeNames']
+    COUPE, COTE = os.environ.get('COUPE'), os.environ.get('COTE', 'dessous')
     # Squelette sans skin (familier « aux couleurs du porteur ») : la couleur est portée par le nœud animé
     # (ColorGray_N_Corps0_1…) et non par un groupe du dessin -> même morceau, teint de la couleur N.
     teints = {}
@@ -62,8 +63,11 @@ for bd in bone_dirs:
                 if 'mul' in r: s['mul'] = list(r['mul'])
                 if 'm' in r: s['m'] = list(r['m'])
             draws = []
+            # COUPE=carried_2_0 COTE=dessous|dessus : comme build_scene.py (planches de monture coupées au cavalier)
+            cut = next((k for k in sorted(state) if 0 <= state[k]['cus'] < len(exposed) and exposed[state[k]['cus']] == COUPE), None) if COUPE else None
             for k in sorted(state):
                 s = state[k]
+                if cut is not None and (k > cut if COTE == 'dessous' else k < cut): continue
                 ids = []
                 if k in couleur_de and 0 <= s['sym'] < len(gmesh): ids += teint(s['sym'], couleur_de[k])
                 elif 0 <= s['sym'] < len(gmesh): ids += gmesh[s['sym']]

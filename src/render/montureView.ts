@@ -3,28 +3,46 @@ import { ISO } from '../sim/iso';
 import type { Player } from '../sim/player';
 import type { World } from '../sim/world';
 import { PLANCHES, RACES, ZONES, type Famille } from '../sim/montures';
+import DATA from '../data/montures.json';
+import SELLES from '../data/montures_selles.json';
 import { EntityView } from './entityView';
 import { v } from './assetUrl';
 import { teindre } from './teinteFamilier';
 
 /** Montures de la 0.7 (17A, 17C) : la planche grise officielle de la famille (mont_639 Dragodinde, mont_3588 Muldo,
  *  tools/extraction/montures_export.py), teinte aux couleurs officielles de la race grâce à sa carte des zones,
- *  dessinée sous chaque joueur monté. Le cavalier (EntityView) est levé jusqu'à la selle et ses jambes cachées. */
+ *  dessinée sous chaque joueur monté.
+ *  Cavalier comme Dofus 3 (tools/extraction/cavalier_export.py) : le perso joue la pose assise officielle (squelette 2,
+ *  AnimCavalier_1/_5) posée sur le nœud officiel `carried_2_0` de la monture, qui suit chaque image de son animation.
+ *  La planche est coupée à ce nœud : `mont_639` passe sous le cavalier, `mont_639_dessus` devant (cou et tête de face, queue de dos). */
 
-/** Échelle d'une monture à l'écran (planches à l'échelle 2,5 des monstres : un peu plus haute que le perso). */
-export const ECHELLE_MONTURE = 0.55;
-/** Hauteur de la selle au-dessus du pied, en pixels de planche. */
-const SELLE: Record<Famille, number> = { dragodinde: 128, muldo: 120 };
-/** Hauteur de la selle (pixels à l'écran) et part de la hauteur du cavalier (jambes) rognée : ses hanches se posent sur la selle. */
-export function selle(race: string): { haut: number; jambes: number } | null {
+/** Échelle des planches de monture (SCALE de montures_export.py) et d'une unité du squelette à l'écran :
+ *  la même que le perso (PersoVivant.ECHELLE 0,7 x échelle 0,82 des looks des classes), comme dans Dofus. */
+const PLANCHE_ECHELLE = 1.4;
+export const UNITE = 0.7 * 0.82;
+export const ECHELLE_MONTURE = UNITE / PLANCHE_ECHELLE;
+const DESSUS = (DATA as { zonesDessus?: Partial<Record<Famille, string>> }).zonesDessus ?? {};
+type Selles = Record<Famille, Record<string, [number, number][]>>;
+const S = SELLES as unknown as Selles;
+
+/** Image de la monture et place du cavalier (décalage à l'écran depuis le pied de la monture) à cet instant.
+ *  Calcul partagé par MontureView (la monture) et EntityView (le cavalier) : les deux tombent sur la même image. */
+export interface Pose { famille: Famille; anim: string; idx: number; flip: boolean; o: 1 | 5; dx: number; dy: number }
+export function pose(race: string, anim: string, facing: number, t: number): Pose | null {
   const r = RACES[race];
-  return r ? { haut: SELLE[r.famille] * ECHELLE_MONTURE, jambes: 0.4 } : null;
+  if (!r) return null;
+  const fd = ISO.toScreen(Math.cos(facing), Math.sin(facing)), back = fd.y < -0.05, flip = back ? fd.x > 0 : fd.x < 0;
+  const o = back ? 5 : 1, sel = S[r.famille] ?? {};
+  const nom = anim === 'run' && sel[`AnimCourse_${o}`] ? `AnimCourse_${o}` : `AnimStatique_${o}`;
+  const pts = sel[nom] ?? [[0, 45]], idx = Math.floor(t * 30) % pts.length, [ax, ay] = pts[idx];
+  return { famille: r.famille, anim: nom, idx, flip, o, dx: (flip ? -ax : ax) * UNITE, dy: -ay * UNITE };
 }
 
 /** Ce que MontureView lit d'un cavalier : un joueur de la partie, ou un joueur en ligne du Bastion (14A). */
 export interface Cavalier { id: number; x: number; y: number; facing: number; anim: string; montee: string; dead?: boolean }
 
-interface Vue { sprite: Phaser.GameObjects.Sprite; ombre: Phaser.GameObjects.Image; cle: string; counts: Record<string, number>; t: number }
+interface Calque { sprite: Phaser.GameObjects.Sprite; cle: string }
+interface Vue { dessous: Calque; dessus: Calque | null; ombre: Phaser.GameObjects.Image }
 
 export class MontureView {
   private vues = new Map<number, Vue>();
@@ -32,43 +50,43 @@ export class MontureView {
 
   constructor(private scene: Phaser.Scene, private charger: (atlas: string) => boolean) {}
 
-  maj(w: World, dt: number, visible: (p: Player) => boolean, autres: Cavalier[] = []) {
+  maj(w: World, _dt: number, visible: (p: Player) => boolean, autres: Cavalier[] = []) {
     const vus = new Set<number>();
     for (const p of [...w.players.filter(visible) as Cavalier[], ...autres]) {
-      const race = p.montee, r = race && RACES[race];
-      if (!r || p.dead) continue;
-      const planche = PLANCHES[r.famille];
+      const race = p.montee, ps = race ? pose(race, p.anim, p.facing, EntityView.temps) : null;
+      if (!ps || p.dead) continue;
+      const planche = PLANCHES[ps.famille], pd = `${planche}_dessus`;
       if (!this.charger(planche)) continue;
-      const cle = this.texture(planche, r.famille, race);
+      const cle = this.texture(planche, ZONES[ps.famille], race), cleD = DESSUS[ps.famille] && this.charger(pd) ? this.texture(pd, DESSUS[ps.famille], race) : null;
       let vu = this.vues.get(p.id);
-      if (!vu || vu.cle !== cle) { vu?.sprite.destroy(); vu?.ombre.destroy(); vu = this.nouvelle(cle); this.vues.set(p.id, vu); }
+      if (!vu) { vu = { dessous: this.calque(cle), dessus: null, ombre: this.scene.add.image(0, 0, EntityView.ombre(this.scene)).setAlpha(0.28) }; this.vues.set(p.id, vu); }
+      if (vu.dessous.cle !== cle) { vu.dessous.sprite.destroy(); vu.dessous = this.calque(cle); }
+      if (cleD && vu.dessus?.cle !== cleD) { vu.dessus?.sprite.destroy(); vu.dessus = this.calque(cleD); }
       vus.add(p.id);
-      vu.t += dt;
-      const fd = ISO.toScreen(Math.cos(p.facing), Math.sin(p.facing)), back = fd.y < -0.05, flip = back ? fd.x > 0 : fd.x < 0;
-      const o = back ? 5 : 1, nom = p.anim === 'run' && vu.counts[`AnimCourse_${o}`] ? `AnimCourse_${o}` : `AnimStatique_${o}`;
-      const n = vu.counts[nom] || 1;
-      vu.sprite.setFrame(`${nom}_${Math.floor(vu.t * 30) % n}`);
-      const s = ISO.toScreen(p.x, p.y);
-      // juste derrière le cavalier, assis dessus (ses jambes sont rognées)
-      vu.sprite.setVisible(true).setPosition(s.x, s.y).setDepth(s.y - 0.5).setScale(flip ? -ECHELLE_MONTURE : ECHELLE_MONTURE, ECHELLE_MONTURE);
-      if (EntityView.ambiance !== 0xffffff) vu.sprite.setTint(EntityView.ambiance); else vu.sprite.clearTint();
-      vu.ombre.setVisible(true).setPosition(s.x, s.y).setDisplaySize(90, 40).setDepth(s.y - 2);
+      const s = ISO.toScreen(p.x, p.y), sx = ps.flip ? -ECHELLE_MONTURE : ECHELLE_MONTURE, image = `${ps.anim}_${ps.idx}`;
+      // sous le cavalier (dessiné à s.y), puis ce qui passe devant lui
+      for (const [c, d] of [[vu.dessous, s.y - 0.5], [cleD ? vu.dessus : null, s.y + 0.5]] as [Calque | null, number][]) {
+        if (!c) continue;
+        if (c.sprite.texture.has(image)) c.sprite.setFrame(image);
+        c.sprite.setVisible(true).setPosition(s.x, s.y).setDepth(d).setScale(sx, ECHELLE_MONTURE);
+        if (EntityView.ambiance !== 0xffffff) c.sprite.setTint(EntityView.ambiance); else c.sprite.clearTint();
+      }
+      if (!cleD) vu.dessus?.sprite.setVisible(false);
+      vu.ombre.setVisible(true).setPosition(s.x, s.y).setDisplaySize(70, 30).setDepth(s.y - 2);
     }
-    for (const [id, vu] of this.vues) if (!vus.has(id)) { vu.sprite.setVisible(false); vu.ombre.setVisible(false); }
+    for (const [id, vu] of this.vues) if (!vus.has(id)) { vu.dessous.sprite.setVisible(false); vu.dessus?.sprite.setVisible(false); vu.ombre.setVisible(false); }
   }
 
-  private nouvelle(cle: string): Vue {
-    const tex = this.scene.textures.get(cle), names = tex.getFrameNames(), counts: Record<string, number> = {};
-    for (const name of names) { const k = name.replace(/_\d+$/, ''); counts[k] = (counts[k] || 0) + 1; }
+  private calque(cle: string): Calque {
+    const tex = this.scene.textures.get(cle), names = tex.getFrameNames();
     const meta = (tex.customData as { meta?: { cell: number[]; origin: number[] } }).meta ?? { cell: [1, 1], origin: [0.5, 0.9] };
     const sprite = this.scene.add.sprite(0, 0, cle, names[0]).setOrigin(meta.origin[0] / meta.cell[0], meta.origin[1] / meta.cell[1]);
-    const ombre = this.scene.add.image(0, 0, EntityView.ombre(this.scene)).setAlpha(0.28);
-    return { sprite, ombre, cle, counts, t: 0 };
+    return { sprite, cle };
   }
 
   /** Copie de la planche grise teinte aux couleurs de la race (une par race), sinon la planche grise en attendant la carte. */
-  private texture(planche: string, fam: Famille, race: string): string {
-    const zones = ZONES[fam], cle = `${planche}_r${race}`, tx = this.scene.textures;
+  private texture(planche: string, zones: string | undefined, race: string): string {
+    const cle = `${planche}_r${race}`, tx = this.scene.textures;
     if (!zones) return planche;
     if (tx.exists(cle)) return cle;
     const zk = `${planche}_zones`;
@@ -105,5 +123,5 @@ export class MontureView {
     return cle;
   }
 
-  destroy() { for (const vu of this.vues.values()) { vu.sprite.destroy(); vu.ombre.destroy(); } this.vues.clear(); }
+  destroy() { for (const vu of this.vues.values()) { vu.dessous.sprite.destroy(); vu.dessus?.sprite.destroy(); vu.ombre.destroy(); } this.vues.clear(); }
 }
