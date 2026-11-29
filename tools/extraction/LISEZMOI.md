@@ -852,7 +852,7 @@ Toutes sont refaites avec `HD=2` : planche dessinée 2 fois plus grand, `meta.hd
 ## Reste de Pandala (partie de test, 29 nov. 2026)
 - `pandala07/liste.json` : les 66 cartes du dehors de Pandala oubliées par `regions07/liste.py` : Feudala 943, Aerdala 945, Taverne interdite 960,
   (l'îlot [20,-40] sans voisine retiré ; la seule carte du Jardin secret 965, [21,-33], est celle de la Taverne interdite). L'Île de Grobe (aire 79 : Cimetière de Grobe 952, Mont des Tombeaux 955)
-  n'est pas reliée à pied : pas exportée. Entre Astrub [13,-28] et le village [17,-28], Dofus 3 n'a AUCUNE carte (pas de pont).
+  n'est pas reliée à pied : exportée à part (section suivante), avec un bateau. Entre Astrub [13,-28] et le village [17,-28], Dofus 3 n'a AUCUNE carte (pas de pont).
 - Même chaîne que la 0.7 : `map_dump.py` (bundles world_786, 798, 805), textures `kz/tex.py`, `FOND_COULEUR=1 PARTAGE=1 world_export.py`, `bords_fondu.py`,
   `COURANTE=1 batiments.py`, `decor_par_carte.py`, puis `regions_monde.py joindre`, `monde_continent.py fusion`, `v07: 1`, `reperes.py`, `particules.py` +
   `particules_amakna.py`, `raccord_doubles.py`, `regions07/doubles07.py`, `regions_monde.py scinder`, `mer.py` sur les cartes du bord de l'île,
@@ -860,6 +860,14 @@ Toutes sont refaites avec `HD=2` : planche dessinée 2 fois plus grand, `meta.hd
 - Monstres (squelettes 5722 5727 5728 5730 5740 5742 5744 5745 pris sur le PC de Mathis) : planches SCALE 2.5, `amakna04/ajout.py`, `monster_spells.py`,
   `monster_stats.py` (en ne gardant que les nouveaux), `archimonstres.py` (les seuls 8 nouveaux), `drops_ajout.py`, `archis_ames.py`, `quete_ocre.py`, `icones_ajout.py`.
   Sous-zones par `regions07/sous_zones.py` (Zatoïshwan et le Reflet d'Imagirorukam, monstres de quête, restent hors des groupes).
+
+## Île de Grobe (partie de test, 29 nov. 2026)
+- `grobe07/liste.json` : 52 cartes du dehors (Cimetière de Grobe 952, Mont des Tombeaux 955 ; l'îlot [32,-38] sans voisine retiré).
+  Donjons 953/954 sans carte du dehors : pas faits. Même chaîne que le reste de Pandala, avec `grobe07/recoltes.py` et `grobe07/carte.py`.
+- `particules_amakna.py` élargit maintenant l'atlas (1024 → 2048…) dès qu'il dépasserait 4096 px de haut.
+- 8 monstres (152 et 162) : planches SCALE 2.5, sauf 1.6 pour deux squelettes trop grands (Onabu-Geisha, Tsume-bozu). Crasper et
+  Zatoïshwan (monstres de quête) restent hors des groupes. Contrats 952 et 955 au tableau de Pandala.
+- Bateau officiel (indices 3500 et 3501) : porte `voyage: ["pandala", "grobe"]` de [27,-27] (case 246) au ponton de [34,-40] (case 384), sans quête.
   Planches seules (sans tables) : `python montures_export.py - - <dossier Bones>` (note aussi les cartes des zones dans le JSON).
 - Cavalier (29 nov. 2026) : comme Dofus 3, le perso joue le squelette officiel 2 (pose assise, AnimStatique_1/_5) posé sur le nœud
   `carried_2_0` de la monture (catégorie 2 = MOUNT_DRIVER). `python cavalier_export.py <dossier Bones>` ajoute `AnimCavalier_1/_5`

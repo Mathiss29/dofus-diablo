@@ -2465,6 +2465,13 @@
             "details": "La Taverne interdite en plus, archimonstres et récoltes compris. La mer borde maintenant l'île.",
             "icone": "carte",
             "etiquettes": ["Pandala", "Niveau 130", "Partie de test"]
+          },
+          {
+            "titre": "Cap sur l'Île de Grobe",
+            "phrase": "Un bateau part de l'est de Pandala vers l'Île de Grobe, son cimetière et le Mont des Tombeaux.",
+            "details": "52 cartes et 8 monstres officiels de niveau 150 à 160, archimonstres et récoltes compris.",
+            "icone": "carte",
+            "etiquettes": ["Île de Grobe", "Niveau 150", "Partie de test"]
           }
         ],
         "Corrections": [
