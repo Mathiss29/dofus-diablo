@@ -1,3 +1,4 @@
+import { arreterPilote, demarrerPilote } from './pilote';
 import type { PlacementCarte } from './placement';
 import { degatsMonstre } from './danger';
 import { EQUIP_SLOTS, RARITIES, RARITY_NAMES, rollItem, type EquipSlot, type Rarity, type Slot } from './items';
@@ -86,6 +87,8 @@ export type CommandeTest =
   /** Multi (étape 0) : un allié de test de cette classe, au niveau du perso, conduit par la simulation (allie.ts). */
   | { k: 'allie'; classe: string }
   | { k: 'alliesRetirer' }
+  /** « Diablofus en ordres » (étape 1) : le pilote joue le perso (« Chasser ici »), ou rend la main. */
+  | { k: 'pilote' }
   /** Panneau test 3A : PV pleins, recharges, PA et PM pleins. */
   | { k: 'soigner' }
   /** Panneau test 3A : tous les monstres autour du perso tombent (XP et butin comme d'habitude), sauf les mannequins. */
@@ -288,6 +291,12 @@ export function appliquerTest(w: World, c: CommandeTest) {
       const n = w.players.length - 1;
       for (const q of w.players.slice(1)) w.retirerJoueur(q);
       dire(n ? `${n} allié${n > 1 ? 's' : ''} retiré${n > 1 ? 's' : ''}` : 'Aucun allié');
+      break;
+    }
+    case 'pilote': {
+      if (p.pilote) { const b = p.pilote.bilan; arreterPilote(p); dire(`Pilote arrêté : ${b.tues} monstres, ${b.morts} mort${b.morts > 1 ? 's' : ''}`); break; }
+      demarrerPilote(w, p);
+      dire(p.pilote!.ordre.cartes.length ? `Pilote : chasse sur ${p.pilote!.ordre.cartes.length} cartes autour d'ici` : 'Pilote : chasse ici');
       break;
     }
     case 'soigner': {
