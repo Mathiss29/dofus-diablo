@@ -1,31 +1,88 @@
 {
   "_note": "Écran de voyage entre zones (maquette Entrées 15A) : illustration de la zone d'arrivée (public/assets/voyage/<zone>.webp, capture en jeu), sous-titre, niveaux, et une astuce tirée au hasard. Le Havre-Sac n'a pas d'écran (14A : même passage qu'une porte).",
   "zones": {
-    "incarnam": { "sous": "Le monde des âmes, au-dessus des nuages", "niveau": "Niveaux 1 à 10" },
-    "astrub": { "sous": "La cité des débutants et ses champs", "niveau": "Niveaux 10 à 40" },
-    "bastion": { "sous": "Notre ville, à l'abri des monstres", "niveau": "Ville" },
-    "frigost": { "nom": "Frigost : la Bourgade", "sous": "L'île gelée, au port de givre", "niveau": "Niveaux 80 à 90" },
-    "madrestam": { "nom": "Port de Madrestam", "sous": "Retour sur le continent, côte d'Amakna", "niveau": "Niveaux 40 à 60" },
-    "otomai": { "nom": "Île d'Otomaï : le Village côtier", "sous": "L'île de l'alchimiste, ses tourbières et ses Zoths", "niveau": "Niveaux 100 à 120" },
-    "pandala": { "nom": "Île de Pandala", "sous": "Les dalas des Pandawas, entre bambous et rizières", "niveau": "Niveaux 100 à 120" },
-    "sufokia": { "nom": "Sufokia", "sous": "Retour sur le continent, la cité des marées", "niveau": "Niveaux 10 à 60" }
+    "incarnam": {
+      "sous": "Le monde des âmes, au-dessus des nuages",
+      "niveau": "Niveaux 1 à 10"
+    },
+    "astrub": {
+      "sous": "La cité des débutants et ses champs",
+      "niveau": "Niveaux 10 à 40"
+    },
+    "bastion": {
+      "sous": "Notre ville, à l'abri des monstres",
+      "niveau": "Ville"
+    },
+    "frigost": {
+      "nom": "Frigost : la Bourgade",
+      "sous": "L'île gelée, au port de givre",
+      "niveau": "Niveaux 80 à 90"
+    },
+    "madrestam": {
+      "nom": "Port de Madrestam",
+      "sous": "Retour sur le continent, côte d'Amakna",
+      "niveau": "Niveaux 40 à 60"
+    },
+    "otomai": {
+      "nom": "Île d'Otomaï : le Village côtier",
+      "sous": "L'île de l'alchimiste, ses tourbières et ses Zoths",
+      "niveau": "Niveaux 100 à 120"
+    },
+    "pandala": {
+      "nom": "Île de Pandala",
+      "sous": "Les dalas des Pandawas, entre bambous et rizières",
+      "niveau": "Niveaux 100 à 120"
+    },
+    "sufokia": {
+      "nom": "Sufokia",
+      "sous": "Retour sur le continent, la cité des marées",
+      "niveau": "Niveaux 10 à 60"
+    }
   },
   "astuces": [
-    "H : 1,5 s d'incantation et tu es dans ton Havre-Sac. Bouger ou être touché la coupe.",
-    "M ouvre la carte du monde ; Ctrl+M coupe tout le son.",
+    "{havresac} : 1,5 s d'incantation et tu es dans ton Havre-Sac. Bouger ou être touché la coupe.",
+    "{carte} ouvre la carte du monde, {carteTab} la pose en transparence sur l'écran. {muet} coupe tout le son.",
     "Survole une porte : son nom s'affiche. Clique dessus ou marche droit dedans pour entrer.",
     "Pour sortir d'un bâtiment, clique sur le paillasson près de l'entrée.",
     "En arrivant quelque part, tu es protégé 1,5 s : les monstres attendent ton premier geste.",
     "La Rage du Iop se remplit en frappant et renforce le sort suivant.",
     "Ctrl+clic sur un objet le cadenasse : il ne partira pas au recyclage.",
-    "B ouvre le Bestiaire : les monstres déjà vaincus et ce qu'ils laissent tomber.",
+    "{bestiaire} ouvre le Bestiaire : les monstres déjà vaincus et ce qu'ils laissent tomber.",
     "Un élite rapporte bien plus qu'un monstre normal, et un boss encore plus.",
     "Les charges d'un sort se rechargent une à une : garde-en une pour te dégager.",
-    "S ouvre tes sorts, I ton inventaire, J tes métiers.",
-    "Un donjon se fait en 6 vagues puis le boss. La clé reste valable 10 min.",
-    "Le Poutch Ingball de ton Havre-Sac affiche tes dégâts par seconde.",
-    "Alt affiche le nom de tous les objets au sol.",
-    "Clique sur un Zaap pour voyager gratuitement vers tous ceux que tu as découverts, ou vers le Bastion des Douze.",
-    "Q maintenue (ou Maj + clic) : ton perso attaque sur place vers la souris, sans bouger. Touche à changer dans Options."
+    "{sorts} ouvre tes sorts, {inventaire} ton inventaire, {caracs} tes caractéristiques, {metiers} tes métiers.",
+    "Un donjon se fait en 3 vagues puis le boss. La clé reste valable 10 min : tu reprends à la vague atteinte.",
+    "Le Poutch Ingball de ton Havre-Sac affiche tes dégâts par seconde : idéal pour essayer un équipement.",
+    "Alt maintenu montre la portée et la zone des sorts, et le nom des objets au sol.",
+    "Clique sur un Zaap pour voyager vers tous ceux que tu as découverts, ou vers le Bastion des Douze.",
+    "{attaqueSouris} maintenue (ou Maj + clic) : ton perso attaque sur place vers la souris. Touches à changer dans Options.",
+    "{potion} boit une potion de soin, {boisson} une boisson de résistance.",
+    "Un boss du monde arrive toutes les 3 h pile (heure de Paris), annoncé 10 min avant. La nuit, c'est le Maître Vampire.",
+    "Chaque heure, une sous-zone est envahie pendant 1 h : monstres plus durs, meilleur butin, Pépites à la clé.",
+    "En traversant une sous-zone, un petit événement peut surgir près de toi, comme un habitant à défendre.",
+    "Chaque week-end, un bonus officiel tourne : plus d'XP, plus de butin ou plus d'expérience de métier.",
+    "Forgemagie : chez Malek au Bastion ou à l'établi du Havre-Sac. Maintiens le clic pour passer les runes en rafale.",
+    "{idoles} ouvre les Idoles : les monstres deviennent plus durs, mais l'XP et le butin montent.",
+    "{dofus} montre tes Dofus : chacun a un passif unique tiré de son effet officiel.",
+    "{deco} décore ton Havre-Sac. {succes} ouvre les succès, {guide} le Guide du jeu.",
+    "Osamodas : {invoc1} à {invoc4} commandent tes invocations. Alt + clic sur un monstre lance la meute dessus.",
+    "{coffre} : coffre au trésor de l'Enutrof, Main de l'Écaflip, Ralliement du Sadida.",
+    "Au sud d'Amakna, à pied : la Baie de Sufokia, sa cité, son rivage et le Bassin des Muldos.",
+    "Les familiers s'achètent à l'Animalerie du Marché couvert, au Bastion des Douze.",
+    "{ladder} ouvre le classement, {social} tes amis et ton groupe."
+  ],
+  "_astuces": "Astuces des écrans de chargement : {id} = touche de l'action id (render/touches.ts), écrite selon les réglages du joueur. astuces07 = contenu de la 0.7, montré seulement quand la 0.7 est visible (V07_PUBLIC ou partie de test).",
+  "astuces07": [
+    "{monture} : monte sur ta monture ou descends-en. {elevage} ouvre Montures et élevage.",
+    "Ta monture grandit en chassant, en enclos, en mangeant tes récoltes ou en partant en expédition.",
+    "L'élevage suit l'heure réelle : accouplements, naissances et jauges avancent même partie fermée.",
+    "Au port de Sufokia, un bateau part pour l'île d'Otomaï ; à Madrestam, un autre pour Pandala.",
+    "Le Siège d'Otomaï : tiens 3 min sur la plaque. Une fois par heure, un coffre d'or, d'argent ou de bronze.",
+    "Un Gobrechaun ? Attrape-le en 18 s : il sème des kamas en fuyant et garde une clé.",
+    "Le Sram joue de la Ruse : pièges ({coffre}, 5 au plus), Invisibilité, Double leurre et Peur.",
+    "L'Ouginak fait monter sa Rage jusqu'à la Forme Bestiale ; sa Proie est marquée dès le premier coup.",
+    "{campagne} ouvre le Carnet des Fêlures : la campagne, acte par acte, à travers le Monde des Douze.",
+    "De 91 à 120, de nouvelles variantes de sorts s'ouvrent dans la fenêtre {sorts}.",
+    "Le Boufmouth légendaire et deux boss Méga rejoignent la rotation des boss du monde."
   ]
 }

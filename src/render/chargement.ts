@@ -1,5 +1,7 @@
 import VOYAGE from '../data/voyage.json';
 import { v } from './assetUrl';
+import { nomAction } from './touches';
+import { V07_PUBLIC } from '../sim/pouvoirs';
 
 /** Écran de chargement (logo du jeu + barre) : le HTML est dans index.html pour s'afficher avant même le script.
  *  ZoneScene le montre pendant son preload et le cache à la fin de create(). Après le premier lancement il apparaît
@@ -12,6 +14,13 @@ let premier = true;
 let montre = 0;
 const FICHIERS = 0.7, MONDE = 'Le monde se met en place…';
 let astuce = -1;
+/** La 0.7 est-elle visible ? Avant la partie : 0.7 publique ou partie de test (#test) ; ensuite ZoneScene suit world.v07Ouvert. */
+const ouvert07Defaut = () => V07_PUBLIC || (typeof location !== 'undefined' && location.hash.startsWith('#test'));
+let ouvert07: () => boolean = ouvert07Defaut;
+/** Astuce écrite : « {havresac} » devient la touche choisie par le joueur pour cette action (Options › Touches). */
+export function texteAstuce(s: string): string { return s.replace(/\{(\w+)\}/g, (_, id: string) => nomAction(id) || '(sans touche)'); }
+/** Astuces du moment : celles de la 0.7 seulement là où la 0.7 se voit. */
+export function astucesVisibles(v07: boolean): string[] { return v07 ? [...VOYAGE.astuces, ...VOYAGE.astuces07] : VOYAGE.astuces; }
 const el = () => document.getElementById('chargement');
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 type ZoneVoyage = { sous: string; niveau: string };
@@ -30,12 +39,14 @@ function astucesDebut() {
 export const Chargement = {
   /** Astuce suivante (au hasard, jamais deux fois la même de suite). */
   astuce(): string {
-    const l = VOYAGE.astuces;
+    const l = astucesVisibles(ouvert07());
     let i = Math.floor(Math.random() * l.length);
     if (i === astuce) i = (i + 1) % l.length;
     astuce = i;
-    return l[i];
+    return texteAstuce(l[i]);
   },
+  /** ZoneScene : la 0.7 se voit-elle dans cette partie (réglage « vue publique » du panneau de test compris) ? */
+  voir07(f: () => boolean | undefined) { ouvert07 = () => f() ?? ouvert07Defaut(); },
   montrer(arrivee: Arrivee = null) {
     const e = el(); if (!e) return;
     montre = 0; Chargement.progres(0);
