@@ -34,7 +34,7 @@ const LIGNES_REPOS = 6;
 
 const CSS = `
 /* Thor : l'écran du bas relié a son onglet Tchat (et le journal) ; en haut, les lignes recouvraient la flèche de quête */
-html.bas-relie .chat-df:not(.ouvert){display:none}html.console.fen-ouverte .chat-df:not(.ouvert){display:none}
+html.bas-relie .chat-df:not(.ouvert){display:none}html.console.fen-ouverte .chat-df:not(.ouvert){display:none}html.tel.fen-ouverte .chat-df:not(.ouvert){display:none}
 html.tel .chat-df.ouvert{left:0 !important;top:0 !important;right:0;bottom:0 !important;width:auto !important;transform:none !important;background:#0d0c0af4;z-index:45;display:flex;flex-direction:column;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));font-size:15px}
 html.tel .chat-df.ouvert .ch-msgs{max-height:none !important;flex:1;overflow:auto !important}
 html.tel .chat-df.ouvert .ch-msgs>div.vieux{display:block}
