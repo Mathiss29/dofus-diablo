@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { Mesure } from './render/mesureImages';
 import { ZoneScene } from './render/zoneScene';
 import { Accueil } from './render/accueil';
-import { lirePersos, prendreSecours } from './render/persos';
+import { dernier, lirePersos, prendreSecours } from './render/persos';
 import './render/phaserRapide';
 import { brancherTexturesSures } from './render/texturesSures';
 import { brancherTexturesGrandes } from './render/texturesGrandes';
@@ -12,7 +12,7 @@ import { brancherDensite, reglerDensite } from './render/pixel';
 import { chargerReglages } from './render/ambiance';
 import { prevenirCarteGraphique } from './render/fluidite';
 import { adresseLadder } from './render/ladder';
-import { ecranTelephone, surTelephone } from './render/telephone';
+import { MODE_ORDRES } from './render/modeOrdres';
 import { demarrerManette, reglerControles } from './render/manette';
 import { noterReprise, reglerModeConsole, repriseEnAttente } from './render/console';
 import { brancherMiseAJour } from './render/miseAJour';
@@ -44,7 +44,8 @@ function lancer() {
   demarrerManette();
 
   // Téléphone et tablette (maquette « Accueil : » 7A) : écran léger, le jeu ne se charge que si on insiste
-  if (surTelephone()) ecranTelephone(demarrer); else demarrer();
+  // Diablofus en ordres (« Ordres téléphone : ») : fait pour le téléphone, pas d'écran « joue sur PC »
+  demarrer();   // « Téléphone : » le jeu se joue au doigt (render/tactile.ts) : plus d'écran « joue sur PC »
 }
 
 function demarrer() {
@@ -79,7 +80,9 @@ function demarrer() {
   if (dev) ZoneScene.clicJouer = 0;   // Arrivée 7A : en mode dév, chrono depuis l'ouverture de la page (console seulement)
   // « Confort 2 : » 8A : partie quittée en pleine console et page rechargée depuis : on reprend ce perso directement
   const reprise = dev || lad ? null : repriseEnAttente();
-  const persoRepris = reprise != null && lirePersos()[reprise] ? reprise : null;
+  // « Ordres téléphone : » 13A, 14A : bouton de notification ou raccourci de l'icône (#action=…) : droit dans la partie du dernier perso
+  const action = MODE_ORDRES && /action=\w+/.test(location.hash) ? dernier() : null;
+  const persoRepris = reprise != null && lirePersos()[reprise] ? reprise : action != null && lirePersos()[action] ? action : null;
   if (persoRepris != null) { prendreSecours(); ZoneScene.clicJouer = performance.now(); }
   game.scene.add('zone', ZoneScene, true, dev ? {} : persoRepris != null ? { slot: persoRepris } : { vitrine: true });
   const zone = () => game.scene.getScene('zone') as ZoneScene;

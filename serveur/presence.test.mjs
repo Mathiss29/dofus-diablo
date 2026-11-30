@@ -50,7 +50,7 @@ test('présence : qui est en ligne, passants du Bastion, invitation', async () =
   assert.ok(!JSON.stringify(vu).includes('Discord'));
   b.envoi({ k: 'pos', zone: 'bastion', x: 400, y: 300, f: 1, a: 'walk' });
   const p = await a.attendre(m => m.k === 'autres' && m.l[0]?.[1] === 400);
-  assert.deepEqual(p.l[0].slice(1), [400, 300, 1, 'walk']);
+  assert.deepEqual(p.l[0].slice(1), [400, 300, 1, 'walk', '']);   // '' = pas de monture (« Montures : » 14A)
   // ailleurs qu'au Bastion : on ne le voit plus passer, mais il reste dans l'onglet Discord
   b.envoi({ k: 'pos', zone: 'astrub', x: 0, y: 0 });
   await a.attendre(m => m.k === 'autres' && m.l.length === 0);

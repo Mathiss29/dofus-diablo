@@ -18,6 +18,7 @@ import { inviterJoueur, menuJoueur } from './social';
 import { sauverReglages, type Reglages } from './ambiance';
 import { COULEUR_CLASSE, COULEUR_INFO, FILTRES, LIEN, MAX_ONGLETS, ONGLETS_DEFAUT, VERSION_ONGLETS, completer, migrerOnglets, couleurRarete, deplier, ficheObjet, filtreDe, lienObjet, lireLien, nomLien, ongletsVisibles, regrouper, type Filtre } from './chatOutils';
 import { MANIFESTE, Son } from './son';
+import { tactileActif } from './tactile';
 import type { Item } from '../sim/items';
 
 /** Couleur de chaque canal. */
@@ -34,6 +35,18 @@ const LIGNES_REPOS = 6;
 const CSS = `
 /* Thor : l'écran du bas relié a son onglet Tchat (et le journal) ; en haut, les lignes recouvraient la flèche de quête */
 html.bas-relie .chat-df:not(.ouvert){display:none}html.console.fen-ouverte .chat-df:not(.ouvert){display:none}
+html.tel .chat-df.ouvert{left:0 !important;top:0 !important;right:0;bottom:0 !important;width:auto !important;transform:none !important;background:#0d0c0af4;z-index:45;display:flex;flex-direction:column;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));font-size:15px}
+html.tel .chat-df.ouvert .ch-msgs{max-height:none !important;flex:1;overflow:auto !important}
+html.tel .chat-df.ouvert .ch-msgs>div.vieux{display:block}
+html.tel .chat-df.ouvert .ch-t span{padding:8px 12px;font-size:14px}
+html.tel .chat-df.ouvert input{font-size:16px;padding:10px}
+html.tel .chat-df .ch-tel{display:none}
+html.tel .chat-df.ouvert .ch-tel{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+html.tel .chat-df .ch-tel span{padding:9px 14px;border-radius:18px;background:#2a2820;border:1px solid #6b6650;font-weight:600}
+html.tel .chat-df .ch-tel .ch-env{margin-left:auto;background:linear-gradient(#d3f46f,#a2d332);color:#1d2a06;border:0}
+html.tel .chat-df .ch-telx{display:none}
+html.tel .chat-df.ouvert .ch-telx{display:block;position:absolute;right:max(12px,env(safe-area-inset-right));top:8px;font-size:24px;padding:4px 10px;z-index:2}
+html.tel .chat-df .ch-rond{transform:scale(1.4);transform-origin:0 100%}
 .chat-df{position:fixed;left:12px;bottom:160px;width:360px;z-index:25;font:13px/1.35 Lexend,sans-serif;color:#ece6d4;transform-origin:0 100%;transform:scale(var(--echelle,1))}
 .chat-df .ch-msgs{max-height:170px;overflow:hidden;display:flex;flex-direction:column;padding:4px 8px;border-radius:5px 5px 0 0}
 .chat-df .ch-msgs>div{text-shadow:0 1px 2px #000,0 0 3px #000;word-wrap:break-word}
@@ -146,7 +159,21 @@ export class ChatVue {
     for (const ev of ['pointerdown', 'pointerup', 'wheel', 'contextmenu'] as const) this.root.addEventListener(ev, e => e.stopPropagation());
     this.champ.addEventListener('keydown', e => this.touche(e));
     this.champ.addEventListener('keyup', e => e.stopPropagation());
-    this.champ.addEventListener('blur', () => { this.root.classList.remove('ouvert'); this.rendreRond(); });
+    this.champ.addEventListener('blur', () => { if (this.telOuvert) return; this.root.classList.remove('ouvert'); this.rendreRond(); });
+    // « Menus suite » 7A+7B (téléphone) : plein écran à l'ouverture, réponses rapides, ✕ et bouton d'envoi
+    if (tactileActif()) {
+      const r = document.createElement('div'); r.className = 'ch-tel';
+      r.innerHTML = `${['gg', 'On y va ?', 'Merci !', '2 min', '😄', '👍'].map(t => `<span data-rr="${t}">${t}</span>`).join('')}<span class="ch-env" data-env>➤</span>`;
+      r.addEventListener('pointerdown', e => e.preventDefault());   // le champ garde le clavier
+      r.addEventListener('click', e => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-rr],[data-env]'); if (!b) return;
+        const v = b.dataset.rr ?? this.champ.value; if (!v.trim()) return;
+        this.envoyer(v); if (!b.dataset.rr) this.champ.value = '';
+      });
+      const x = document.createElement('span'); x.className = 'ch-telx'; x.textContent = '✕';
+      x.addEventListener('click', () => { this.telOuvert = false; this.fermer(); this.rendreRond(); });
+      this.root.querySelector('.ch-bas')?.appendChild(r); this.root.appendChild(x);
+    }
     this.champ.addEventListener('focus', () => { const avant = this.deploye(); this.root.classList.add('ouvert'); if (!avant) this.enBas(); });
     this.rond.addEventListener('click', () => this.ouvrir());
     this.canalBt.addEventListener('click', e => { e.stopPropagation(); this.menuCanal(); });
@@ -203,8 +230,11 @@ export class ChatVue {
 
   get ecrit() { return document.activeElement === this.champ; }
   /** Entrée : ouvre le champ (avec un début de texte, ex. « /w Lyra »). */
+  /** Téléphone : le tchat reste ouvert en plein écran jusqu'au ✕ (le clavier peut se fermer). */
+  private telOuvert = false;
   ouvrir(debut = '') {
     this.root.classList.add('ouvert');
+    if (tactileActif()) this.telOuvert = true;
     const w = /^\/w (\S+) $/.exec(debut);
     if (w) { this.cible = w[1]; this.canal = 'prive'; this.rendreCanal(); }
     else { if (debut) this.champ.value = debut; this.canalSituation(); }
@@ -421,7 +451,7 @@ export class ChatVue {
   private touche(e: KeyboardEvent) {
     e.stopPropagation();
     const c = this.champ;
-    if (e.key === 'Enter') { const v = c.value; this.envoyer(v); if (v.trim()) { this.historique.push(v); if (this.historique.length > 30) this.historique.shift(); } c.value = ''; this.poses.clear(); this.fermer(); }
+    if (e.key === 'Enter') { const v = c.value; this.envoyer(v); if (v.trim()) { this.historique.push(v); if (this.historique.length > 30) this.historique.shift(); } c.value = ''; this.poses.clear(); if (!this.telOuvert) this.fermer(); }
     else if (e.key === 'Escape') { c.value = ''; this.poses.clear(); this.fermer(); }
     else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       // 8A : messages déjà envoyés

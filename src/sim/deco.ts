@@ -42,7 +42,7 @@ export class DecoHavreSac {
   installer() {
     const w = this.w, h = w.zone.open?.havreSac, R = this.reserve, wg = this.wg;
     const ici = (x: number, y: number) => this.locale(wg.cellAtWorld(x, y));
-    if (h) {   // l'allée de l'arche à l'arrivée (en demi-cases : 2 de part et d'autre)
+    if (h?.arche != null) {   // l'allée de l'arche à l'arrivée (en demi-cases : 2 de part et d'autre)
       const pos = (c: number) => [c % 14 * 2 + Math.floor(c / 14) % 2, Math.floor(c / 14)];
       const [ax, ay] = pos(h.arche), [bx, by] = pos(h.arrivee), L = Math.hypot(bx - ax, by - ay) || 1;
       for (let c = 0; c < CASES_CARTE; c++) {
@@ -52,6 +52,7 @@ export class DecoHavreSac {
     }
     const l0 = new Set<number>();
     for (const po of w.postes) l0.add(ici(po.x, po.y));
+    for (const po of w.portes) l0.add(ici(po.ends[0].x, po.ends[0].y));   // « Enclos : 1A » : la porte de l'enclos reste libre
     for (const n of w.quetes?.pnjs ?? []) l0.add(ici(n.x, n.y));
     const pt = w.monsters.find(m => m.id === w.poutch); if (pt) l0.add(ici(pt.x, pt.y));
     for (const c of l0) if (c >= 0) { R.add(c); for (const n of this.voisines(c)) R.add(n); }

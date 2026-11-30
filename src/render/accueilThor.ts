@@ -117,6 +117,37 @@ export const CSS_THOR = `
 #acc .ta .choixT canvas.vivant,#acc .ta .choixT .hero{left:calc(50% - 70px);top:70px;width:166px;height:225px}
 #acc .ta .choixT .socleT{position:absolute;left:50%;top:262px;width:170px;transform:translateX(-50%);filter:sepia(.55) saturate(1.3) brightness(.95) drop-shadow(0 0 10px #8fe8ff99)}
 #acc .ta .choixT .actT{position:absolute;left:0;right:0;bottom:4px;justify-content:center}
+/* « Menus suite » : téléphone (pages de la console au doigt) — 1A+1B, 2A+2B+2C */
+#acc.thor.tel .kthor,#acc.thor.tel .aideT{display:none}
+html.console #acc.tel .side .play::after{content:none}
+#acc.thor.tel .side{top:auto;bottom:0;height:calc(${HAUT_ONGLETS + 8}px + env(safe-area-inset-bottom));padding:0 130px env(safe-area-inset-bottom) 48px;border-bottom:0;border-top:1px solid #2c3242}
+#acc.thor.tel .nav{border-bottom:0;border-top:3px solid transparent;font-size:14px;padding:0 12px}
+#acc.thor.tel .nav.on{border-top-color:var(--lime)}
+#acc.thor.tel .side .play{top:8px;font-size:17px;padding:6px 18px}
+#acc.thor.tel .pg{top:0;bottom:calc(${HAUT_ONGLETS + 8}px + env(safe-area-inset-bottom));left:env(safe-area-inset-left);right:env(safe-area-inset-right)}
+#acc.thor.tel .pg.pc{left:-48px}
+#acc .ta.deux .col{width:min(430px,48%)}
+#acc .ta .persTel{position:absolute;right:24px;top:14px;bottom:14px;width:min(360px,44%);display:flex;flex-direction:column;gap:8px;overflow:auto}
+#acc .ta .persTel .tt{font:700 13px Lexend,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
+#acc .ta .persTel .pc{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;background:#1b1c13f0;border:1px solid #4c4b3a;border-radius:10px;padding:10px 12px;min-height:52px}
+#acc .ta .persTel .pc img{width:46px;height:46px;border-radius:50%;background:#2a2c1f;object-fit:contain;flex:none}
+#acc .ta .persTel .pc span{display:flex;flex-direction:column}
+#acc .ta .persTel .pc b{font-family:var(--disp);font-weight:400;font-size:18px;color:#f6f1dc}
+#acc .ta .persTel .pc small{font-size:12.5px;color:#c9c4ab;font-weight:600}
+#acc .ta .persTel .pc.nv{border-style:dashed}
+#acc .ta .persTel .pc .plus{width:46px;text-align:center;font-size:26px;color:var(--lime)}
+#acc.thor.tel .tc .fle{width:54px;height:54px;font-size:30px}
+#acc.thor.tel .tc .carr button{min-width:44px;min-height:44px}
+#acc.thor.tel .app .mini{min-width:40px;min-height:40px;font-size:16px}
+#acc.thor.tel .lbtn,#acc.thor.tel .dbtn{min-height:42px}
+#acc.thor.tel .tc .app,#acc.thor.tel .tc .nomF{top:8px;bottom:8px;overflow:auto;align-content:start;box-sizing:border-box}
+#acc.thor.tel .tc .app{width:min(400px,46%)}
+#acc.thor.tel .tc .app .l{padding:5px 10px;grid-template-columns:62px minmax(0,1fr)}
+#acc.thor.tel .tc .info{top:28px}
+#acc.tel .pg[data-p=journal] .grille{display:flex !important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:8px}
+#acc.tel .pg[data-p=journal] .grille .jc{flex:0 0 78%;scroll-snap-align:center}
+#acc.tel .pg[data-p=journal] .som{display:none}
+#acc.tel .pg[data-p=journal] .cn{grid-template-columns:1fr !important}
 `;
 
 /** Syllabes des noms au hasard (5A) : des noms qui sonnent Monde des Douze, 5 à 11 lettres. */

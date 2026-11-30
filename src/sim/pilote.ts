@@ -4,12 +4,14 @@ import type { Monster } from './monster';
 import type { Vec } from './iso';
 import type { SkillId } from './defs';
 import type { Stat } from './items';
-import { RARITIES } from './items';
+import { RARITIES, type Rarity } from './items';
 import { NO_INPUT, type PlayerInput } from './input';
 import { porteeSort } from './apercu';
 import { liensAPied, plusCourt, type Lien } from './trajet';
 import ORDRES from '../data/ordres.json';
 import { GAME_DATA } from './data';
+import { COFFRE } from './coffre';
+import { relever } from './estimations';
 
 /** « Diablofus en ordres » (V1, 2026-11-29) : le pilote joue le perso tout seul. Il ne fait que produire les entrées d'un pas
  *  (comme un joueur au clavier) ; la partie reste celle de Diablofus. Le joueur lui donne une file d'ordres (Chasser, Donjon,
@@ -29,7 +31,12 @@ export type Ordre =
   /** Fabriquer n fois une recette (index dans items.recipes), à un atelier de la zone. */
   | { k: 'fabriquer'; recette: number; n: number }
   /** Aller au Bastion : défaire l'équipement en trop chez Kerubim et vendre les ressources aux marchands. */
-  | { k: 'vendre' };
+  | { k: 'vendre' }
+  /** « Ordres téléphone : » 20A + 20C : aller au coffre partagé le plus proche (Banque d'Astrub ou Havre-Sac), y ranger
+   *  l'équipement de rareté `min` et plus, puis (si `vendre`) passer chez Kerubim et les marchands pour le reste. */
+  | { k: 'coffre'; min: Rarity; vendre: boolean };
+/** « Ordres téléphone : » 21A : ce que fait le pilote quand le sac est plein. */
+export type RegleSac = 'coffre' | 'vendre' | 'defaire' | 'demander';
 
 export type Posture = 'prudent' | 'equilibre' | 'agressif';
 /** Règle d'un sort : toujours, seulement sur un groupe (3 monstres ou plus autour), seulement sur un élite ou un boss, jamais,
@@ -38,7 +45,9 @@ export type RegleSort = 'toujours' | 'groupe' | 'elite' | 'jamais' | 'pvBas';
 export interface Reflexes { sacPlein: boolean; archi: boolean; pvBas: boolean; defaites: boolean }
 export interface Reglages { posture: Posture; potion: number; sorts: Record<string, RegleSort>; reflexes: Reflexes; distance: number; soin: number;
   /** Message privé Discord quand la file est finie ou le hors ligne plein (page ordres, connecté). */
-  alerte?: boolean }
+  alerte?: boolean;
+  /** Sac plein (21A). Absent (parties d'avant) : le réflexe « demander », sinon vendre. */
+  sac?: RegleSac }
 
 export interface Decision { id: 'archi' | 'sacPlein' | 'defaites' | 'legendaire'; texte: string; options: string[]; defaut: number; reste: number; total: number; m?: number; uid?: number }
 export interface LigneJournal { t: number; texte: string; genre: 'ordre' | 'mort' | 'butin' | 'niveau' | 'decision' | 'info' }
@@ -77,6 +86,8 @@ export interface EtatPilote {
   /** Monstres de la file déjà connus (archimonstres signalés) ; niveau au dernier contrôle (Maîtrise). */
   vus: number[];
   niveauVu: number;
+  /** Règle du sac plein déjà appliquée pour ce sac plein (pas de boucle si rien ne peut sortir du sac). */
+  sacVu?: boolean;
 }
 
 export const PILOTE = {
@@ -122,7 +133,7 @@ export function reglagesDeClasse(p: Player): Reglages {
     if (sp.soin && sp.soinLanceur !== false) sorts[id] = 'pvBas';   // Eniripsa : ses mots soignent d'abord lui-même
     else if (sp.hit?.shape === 'circle' && !sp.move && sp.hit.radius >= 90) sorts[id] = 'groupe';   // grande zone : sur un groupe
   }
-  return { posture: d.posture, potion: d.potion, sorts, reflexes: { sacPlein: true, archi: true, pvBas: true, defaites: true }, distance: d.distance ?? 0, soin: d.soin ?? 0.6 };
+  return { posture: d.posture, potion: d.potion, sorts, reflexes: { sacPlein: true, archi: true, pvBas: true, defaites: true }, distance: d.distance ?? 0, soin: d.soin ?? 0.6, sac: 'coffre' };
 }
 export const texteClasse = (cls: string) => CLASSES[cls]?.texte ?? '';
 
@@ -273,6 +284,7 @@ export function nomOrdre(w: World | null, o: Ordre): string {
     case 'recolter': return `Récolter ${w?.opts.recoltes?.ressources[o.item]?.nom ?? o.item} (${nomZone(o.zone)})${fin(o.fin)}`;
     case 'fabriquer': { const r = w?.opts.items?.recipes?.[o.recette]; const n = r ? (w?.opts.items?.equipment[r.result]?.name ?? w?.opts.items?.resources[r.result]?.name ?? r.result) : '?'; return `Fabriquer ${n} × ${o.n}`; }
     case 'vendre': return 'Vendre au Bastion';
+    case 'coffre': return `Déposer au coffre${o.vendre ? ' puis vendre' : ''}`;
   }
 }
 
@@ -301,6 +313,7 @@ const ici = (p: Player) => ({ ...NO_INPUT, aim: { x: p.x, y: p.y } });
 
 function pas(w: World, p: Player, e: EtatPilote, dt: number): PlayerInput {
   e.horloge += dt;
+  relever(e, p);   // « Ordres téléphone : » 12B, 12C, 21B : rendement des dernières minutes
   if (e.potionsVues != null && p.potions < e.potionsVues) e.bilan.potions += e.potionsVues - p.potions;   // potions vraiment bues
   e.potionsVues = p.potions;
   if (p.level > e.niveauVu) {   // Maîtrise : un point par niveau gagné pendant qu'il joue ici
@@ -335,6 +348,7 @@ function pas(w: World, p: Player, e: EtatPilote, dt: number): PlayerInput {
     case 'recolter': return recolter(w, p, e, o, c, dt);
     case 'fabriquer': return fabriquer(w, p, e, o, c, dt);
     case 'vendre': return vendre(w, p, e, c, dt);
+    case 'coffre': return deposer(w, p, e, o, c, dt);
   }
 }
 
@@ -389,6 +403,21 @@ function dernierTueur(w: World, p: Player): string | null {
   return best?.def.name ?? null;
 }
 
+/** Choix de la décision « Sac plein » (règle « Me demander »), dans l'ordre de appliquerSac. */
+export const SAC_OPTIONS = ['Coffre puis vendre', 'Aller vendre au Bastion', 'Défaire le Commun et le Rare ici', 'Continuer sans ramasser'];
+export const regleSac = (e: EtatPilote): RegleSac => e.reglages.sac ?? (e.reglages.reflexes.sacPlein ? 'demander' : 'vendre');
+/** Ordre placé en tête même si la file est pleine (le sac plein passe avant tout). */
+function enTete(w: World, e: EtatPilote, o: Ordre) {
+  e.file.unshift(o); e.cours = null; e.cible = null; e.voie = null; e.vers = null;
+  noter(e, `Sac plein : ${nomOrdre(w, o)}`, 'ordre');
+}
+/** Sac plein, règle choisie (21A) : il le fait tout seul, puis revient à son ordre. */
+function appliquerSac(w: World, e: EtatPilote, r: Exclude<RegleSac, 'demander'>) {
+  if (r === 'coffre') enTete(w, e, { k: 'coffre', min: 'rare', vendre: true });
+  else if (r === 'vendre') enTete(w, e, { k: 'vendre' });
+  else { const n = w.briserLot('rare'); noter(e, `Sac plein : ${n} objet${n > 1 ? 's' : ''} Commun et Rare défait${n > 1 ? 's' : ''} sur place`, 'info'); }
+}
+
 function poserDecision(e: EtatPilote, d: Decision, toutDeSuite = false) {
   const total = toutDeSuite ? 0 : PILOTE.decision + bonus(e, 'decision');
   e.decision = { ...d, reste: total, total };
@@ -404,10 +433,11 @@ function appliquerDecision(w: World, p: Player, e: EtatPilote, d: Decision, i: n
       if (i === 0 && d.m != null) { e.cible = d.m; e.cibleHp = w.monsters.find(m => m.id === d.m)?.hp ?? 0; }
       else if (d.m != null) e.ecartes[d.m] = e.horloge + 600;
       break;
-    case 'sacPlein':
-      if (i === 0 && !(o?.k === 'vendre')) ajouterOrdre(w, p, { k: 'vendre' }, true);
-      else if (i === 1) { w.briserLot('rare'); noter(e, 'Équipement Commun et Rare défait sur place', 'info'); }
+    case 'sacPlein': {
+      const r = (['coffre', 'vendre', 'defaire', null] as const)[i];
+      if (r) appliquerSac(w, e, r);
       break;
+    }
     case 'defaites':
       if (!o || !e.cours) break;
       if (d.options.length === 3 && i === 0 && o.k === 'chasser') {
@@ -424,9 +454,11 @@ function appliquerDecision(w: World, p: Player, e: EtatPilote, d: Decision, i: n
 // --- Réflexes (sac plein, archimonstre, PV bas, 2 défaites) -----------------------------------------------------------
 function reflexes(w: World, p: Player, e: EtatPilote) {
   const R = e.reglages.reflexes;
-  if (R.sacPlein && !e.decision && p.bag.length >= p.tailleSac && e.file[0]?.k !== 'vendre' && !e.file.some(o => o.k === 'vendre')) {
-    poserDecision(e, { id: 'sacPlein', texte: 'Sac plein.', options: ['Aller vendre au Bastion', 'Défaire le Commun et le Rare ici', 'Continuer sans ramasser'], defaut: 0, reste: 0, total: 0 });
-  }
+  if (!e.decision && p.bag.length >= p.tailleSac && !e.file.some(o => o.k === 'vendre' || o.k === 'coffre')) {
+    const r = regleSac(e);
+    if (r === 'demander') poserDecision(e, { id: 'sacPlein', texte: 'Sac plein.', options: SAC_OPTIONS, defaut: 0, reste: 0, total: 0 });
+    else if (!e.sacVu) { e.sacVu = true; appliquerSac(w, e, r); }
+  } else if (p.bag.length < p.tailleSac) e.sacVu = false;
   if (R.archi && !e.decision) {
     for (const m of w.monsters) {
       if (m.dead || !m.def.archiDe || e.vus.includes(m.id) || Math.hypot(m.x - p.x, m.y - p.y) > PILOTE.vue) continue;
@@ -835,6 +867,17 @@ function vendre(w: World, p: Player, e: EtatPilote, c: Cours, dt: number): Playe
   if (c.phase === '') { c.phase = 'voyage'; c.t = PILOTE.voyage * (1 - bonus(e, 'voyage')); noter(e, 'Part au Bastion vendre son butin', 'ordre'); p.stopMove(); }
   if (c.phase === 'voyage') {
     if ((c.t -= dt) > 0) return ici(p);
+    auBastion(w, p, e);
+    c.phase = 'retour'; c.t = PILOTE.voyage * (1 - bonus(e, 'voyage')) / 2;
+    return ici(p);
+  }
+  if (c.phase === 'retour' && (c.t -= dt) <= 0) c.phase = 'fini';
+  return ici(p);
+}
+
+/** Chez Kerubim et les marchands du Bastion (ordre Vendre, et la fin de « Déposer au coffre puis vendre »). */
+function auBastion(w: World, p: Player, e: EtatPilote) {
+  {
     // chez Kerubim : tout l'équipement jusqu'à Épique (sauf cadenas et ce qui vaut mieux que le porté)
     const avant = p.kamas, I = w.opts.items;
     // (le cadenas posé tout seul sur les objets de panoplie ne les protège pas ici : seuls les Légendaires et mieux restent)
@@ -852,7 +895,37 @@ function vendre(w: World, p: Player, e: EtatPilote, c: Cours, dt: number): Playe
     p.kamas += k;
     const gain = p.kamas - avant; e.bilan.kamas += gain;
     noter(e, `Bastion : ${n} objet${n > 1 ? 's' : ''} défait${n > 1 ? 's' : ''}, ${nr} ressource${nr > 1 ? 's' : ''} vendue${nr > 1 ? 's' : ''}, +${gain} kamas`, 'butin');
-    c.phase = 'retour'; c.t = PILOTE.voyage * (1 - bonus(e, 'voyage')) / 2;
+  }
+}
+
+/** « Déposer au coffre » (20A + 20C) : voyage jusqu'au coffre partagé le plus proche (Banque d'Astrub ou Havre-Sac), range
+ *  l'équipement de rareté `min` et plus (sans les familiers ni ce qui vaut mieux que le porté), puis vend le reste au Bastion.
+ *  Coffre plein (21C) : ce qui n'a pas trouvé de place est vendu, et le journal le dit. */
+function deposer(w: World, p: Player, e: EtatPilote, o: Extract<Ordre, { k: 'coffre' }>, c: Cours, dt: number): PlayerInput {
+  { const f = combattre(w, p, e, null, true); if (f) return f; }
+  const voyage = PILOTE.voyage * (1 - bonus(e, 'voyage'));
+  if (c.phase === '') { c.phase = 'voyage'; c.t = voyage * 0.6; noter(e, 'Part ranger son butin au coffre', 'ordre'); p.stopMove(); }
+  if (c.phase === 'voyage') {
+    if ((c.t -= dt) > 0) return ici(p);
+    const I = w.opts.items, seuil = RARITIES.indexOf(o.min);
+    const l = p.bag.filter(it => RARITIES.indexOf(it.rarity) >= seuil && !I?.equipment[it.id]?.familier && !w.meilleurQuePorte(it));
+    let n = 0, refus = 0;
+    for (const it of l) {
+      const onglet = w.coffre.onglets.find(t => t.length < COFFRE.places);
+      if (!onglet) { refus++; it.cadenas = false; continue; }
+      const i = p.bag.indexOf(it); if (i < 0) continue;
+      onglet.push(p.bag.splice(i, 1)[0]); n++;
+    }
+    if (n) w.emit({ k: 'coffre' });
+    noter(e, `Coffre : ${n} objet${n > 1 ? 's' : ''} rangé${n > 1 ? 's' : ''}${refus ? `, coffre plein : ${refus} à vendre` : ''}`, 'butin');
+    if (o.vendre || refus) { c.phase = 'bastion'; c.t = voyage * 0.5; return ici(p); }
+    c.phase = 'retour'; c.t = voyage * 0.4;
+    return ici(p);
+  }
+  if (c.phase === 'bastion') {
+    if ((c.t -= dt) > 0) return ici(p);
+    auBastion(w, p, e);
+    c.phase = 'retour'; c.t = voyage * 0.4;
     return ici(p);
   }
   if (c.phase === 'retour' && (c.t -= dt) <= 0) c.phase = 'fini';

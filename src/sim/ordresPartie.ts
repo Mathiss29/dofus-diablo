@@ -3,13 +3,16 @@ import { WorldGrid } from './gridmap';
 import { World } from './world';
 import type { Player } from './player';
 import { BOUTIQUES, FAMILIERS, GAME_DATA, ITEMS, QUETES, RECOLTES } from './data';
+import type { Coffre } from './coffre';
 import { exporterJoueur, restaurerJoueur, type EtatJoueur } from './sauvegarde';
 import { PLAN } from './planificateur';
-import { entreesPilote, exporterPilote, noter, nomOrdre, oublierMonde, restaurerPilote, bonus, type SauvePilote, type EtatPilote } from './pilote';
+import { entreesPilote, exporterPilote, regleSac, noter, nomOrdre, oublierMonde, restaurerPilote, bonus, type SauvePilote, type EtatPilote } from './pilote';
 
 /** « Diablofus en ordres » : une partie sans affichage, conduite par le pilote (hors ligne dans un Web Worker, Coach, tests).
  *  Les changements de zone (portail Incarnam ↔ Astrub) recréent le monde, comme l'affichage le fait en relançant la scène. */
-export interface PartieOpts { mondes: Record<string, WorldData>; zone: string; classId: string; seed: number; etat?: EtatJoueur | null; pilote?: SauvePilote | null; aujourdhui?: string }
+export interface PartieOpts { mondes: Record<string, WorldData>; zone: string; classId: string; seed: number; etat?: EtatJoueur | null; pilote?: SauvePilote | null; aujourdhui?: string;
+  /** Coffre partagé des persos en ordres : l'ordre « Déposer au coffre » y range pendant le hors ligne. */
+  coffre?: Coffre }
 
 export class PartieOrdres {
   w!: World;
@@ -29,7 +32,7 @@ export class PartieOrdres {
     if (!data) { this.manque = monde; return; }
     const seed = (this.o.seed + (this.w ? Math.floor(this.w.time * 1000) : 0)) >>> 0;
     const w = new World({ data: GAME_DATA, zone, map: new WorldGrid(data), seed, classId: this.o.classId, items: ITEMS, quetes: QUETES, boutiques: BOUTIQUES,
-      familierXp: FAMILIERS.xp, recoltes: RECOLTES, aujourdhui: this.o.aujourdhui ?? '2026-11-29', tuto: false, arrivee, reprise: etat?.quetes });
+      familierXp: FAMILIERS.xp, recoltes: RECOLTES, coffre: this.w?.coffre ?? this.o.coffre, aujourdhui: this.o.aujourdhui ?? '2026-11-29', tuto: false, arrivee, reprise: etat?.quetes });
     if (etat) restaurerJoueur(w, etat);
     else w.player.learnSpells(null);
     w.player.pilote = restaurerPilote(w.player, pilote);
@@ -117,7 +120,7 @@ export function horsLigne(pa: PartieOrdres, secondes: number, avance?: (part: nu
         let f = reste / sim * HORS_LIGNE.calage;
         // le sac se remplit aussi pendant le reste : autant d'allers-retours au Bastion en moins de temps de chasse
         const objets = (b.objets - a.objets) * f, voyages = objets / Math.max(10, pa.p.tailleSac);
-        if (voyages > 0 && pa.e.reglages.reflexes.sacPlein) f *= Math.max(0.3, 1 - voyages * HORS_LIGNE.voyage / reste);
+        if (voyages > 0 && regleSac(pa.e) !== 'defaire') f *= Math.max(0.3, 1 - voyages * HORS_LIGNE.voyage / reste);
         const c = pa.e.cours, dk = b.tues - a.tues;
         // ne pas dépasser la fin de l'ordre (monstres ou minutes)
         if (o1 && c && (o1.k === 'chasser' || o1.k === 'recolter')) {
@@ -164,17 +167,20 @@ function appliquerEstime(pa: PartieOrdres, a: Mesure, b: Mesure, f: number, xpOr
 
 // --- Coach (idée 9) ------------------------------------------------------------------------------------------------
 /** Coach simple : lit les défaites du journal et donne un conseil. */
-export function coachSimple(pa: { e: EtatPilote; p: Player }): string[] {
-  const e = pa.e, p = pa.p, out: string[] = [];
+export function coachSimple(pa: { e: EtatPilote; p: Player }): string[] { return coachConseils(pa).map(c => c.texte); }
+
+/** Les conseils du Coach, chacun avec le réglage qu'« Appliquer » met en place (« Ordres téléphone : » 8B). */
+export function coachConseils(pa: { e: EtatPilote; p: Player }): { texte: string; reglage?: { posture?: 'prudent'; potion?: number } }[] {
+  const e = pa.e, p = pa.p, out: { texte: string; reglage?: { posture?: 'prudent'; potion?: number } }[] = [];
   const morts = e.journal.filter(l => l.genre === 'mort');
   if (!morts.length) return out;
   const tueurs = new Map<string, number>();
   for (const l of morts) { const m = /sous les coups de (.+)$/.exec(l.texte); if (m) tueurs.set(m[1], (tueurs.get(m[1]) ?? 0) + 1); }
   const pire = [...tueurs.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (pire && pire[1] >= 2) out.push(`${pire[0]} t'a fait tomber ${pire[1]} fois : passe en posture Prudent sur cet ordre, ou prends « Prudence » dans la branche Survie.`);
-  if (p.potions <= 0) out.push('Plus aucune potion : il en reprend au Zaap. Monte le seuil de potion pour les boire plus tôt, ou prends « Gorgée ».');
-  if (e.reglages.potion < 0.3 && !pire) out.push('Ton seuil de potion est bas : il boit tard. Remonte-le à 40 % si les défaites continuent.');
-  if (morts.length >= 3 && !out.length) out.push('Trois défaites ou plus : choisis une sous-zone de quelques niveaux plus bas, puis reviens plus fort.');
+  if (pire && pire[1] >= 2) out.push({ texte: `${pire[0]} t'a fait tomber ${pire[1]} fois : passe en posture Prudent sur cet ordre, ou prends « Prudence » dans la branche Survie.`, reglage: e.reglages.posture !== 'prudent' ? { posture: 'prudent' } : undefined });
+  if (p.potions <= 0) out.push({ texte: 'Plus aucune potion : il en reprend au Zaap. Monte le seuil de potion pour les boire plus tôt, ou prends « Gorgée ».', reglage: e.reglages.potion < 0.5 ? { potion: 0.5 } : undefined });
+  if (e.reglages.potion < 0.3 && !pire) out.push({ texte: 'Ton seuil de potion est bas : il boit tard. Remonte-le à 40 % si les défaites continuent.', reglage: { potion: 0.4 } });
+  if (morts.length >= 3 && !out.length) out.push({ texte: 'Trois défaites ou plus : choisis une sous-zone de quelques niveaux plus bas, puis reviens plus fort.' });
   return out;
 }
 
@@ -210,22 +216,31 @@ export { nomOrdre };
 
 /** Alerte Discord (8B) : heure prévue où la file sera finie (temps de jeu converti en temps réel : 100 % 2 h, puis 75 %),
  *  ou bien la fin des 8 h comptées si la file ne s'arrête pas d'elle-même. `nom` : le nom du perso. */
-export function finEstimee(e: EtatPilote, depuis: number, nom: string): { fin: number; texte: string } {
-  let jeu = 0, borne = e.file.length > 0;
-  e.file.forEach((o, i) => {
-    if (!borne) return;
+/** « Ordres téléphone : » 2B : minutes de jeu qui restent à chaque ordre de la file (null : il ne s'arrête pas de lui-même). */
+export function minutesOrdres(e: EtatPilote): (number | null)[] {
+  return e.file.map((o, i) => {
     const c = i === 0 ? e.cours : null;
     if (o.k === 'chasser' || o.k === 'recolter') {
       let m = Infinity;
       if (o.fin.minutes) m = Math.min(m, o.fin.minutes - (c ? c.duree / 60 : 0));
       if (o.fin.tues) m = Math.min(m, (o.fin.tues - (c?.tues ?? 0)) / PLAN.tuesParMinute);
-      if (!Number.isFinite(m)) { borne = false; return; }
-      jeu += Math.max(0, m);
-    } else if (o.k === 'donjon') jeu += 5 * Math.max(0, o.fois - (c?.faits ?? 0));
-    else jeu += o.k === 'vendre' ? 1.5 : 1;
+      return Number.isFinite(m) ? Math.max(0, m) : null;
+    }
+    if (o.k === 'donjon') return 5 * Math.max(0, o.fois - (c?.faits ?? 0));
+    return o.k === 'vendre' ? 1.5 : o.k === 'coffre' ? (o.vendre ? 2 : 1) : 1;
   });
-  const plein = (HORS_LIGNE.plein + bonus(e, 'pleinHorsLigne')) / 60, max = HORS_LIGNE.max / 60;
-  const reel = jeu <= plein ? jeu : plein + (jeu - plein) / HORS_LIGNE.reduit;
+}
+
+/** Minutes réelles d'absence pour `jeu` minutes de jeu du pilote (100 % pendant 2 h, puis 75 %). */
+export function reelDepuisJeu(e: EtatPilote, jeu: number): number {
+  const plein = (HORS_LIGNE.plein + bonus(e, 'pleinHorsLigne')) / 60;
+  return jeu <= plein ? jeu : plein + (jeu - plein) / HORS_LIGNE.reduit;
+}
+
+export function finEstimee(e: EtatPilote, depuis: number, nom: string): { fin: number; texte: string } {
+  let jeu = 0, borne = e.file.length > 0;
+  for (const m of minutesOrdres(e)) { if (m == null) { borne = false; break; } jeu += m; }
+  const max = HORS_LIGNE.max / 60, reel = reelDepuisJeu(e, jeu);
   if (!borne || reel >= max) return { fin: depuis + max * 60e3, texte: `Diablofus en ordres : ${nom} a fait ses 8 h d'absence, la plus longue qui compte. Reviens lui donner de nouveaux ordres !` };
   return { fin: depuis + reel * 60e3, texte: `Diablofus en ordres : ${nom} a fini sa file d'ordres. Viens voir ce qu'il a rapporté !` };
 }

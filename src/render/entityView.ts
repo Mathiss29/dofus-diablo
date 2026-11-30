@@ -34,6 +34,8 @@ export class EntityView {
   static barresAllies = false;
   /** Réglages 4C : barres de vie des monstres toujours, blessés seulement, ou seulement le monstre survolé (EntityView.survol). */
   static barresVie: 'toujours' | 'blesses' | 'survol' = 'blesses';
+  /** « Menus suite » 5C (téléphone) : nom, rang et vie toujours au-dessus des élites et des boss. */
+  static nomsElites = false;
   static survol: number | null = null;
   readonly sprite: Phaser.GameObjects.Sprite;
   /** Losange de quête seulement (vide sinon : un Graphics vide ne coûte rien à l'affichage). */
@@ -48,6 +50,7 @@ export class EntityView {
   private k = 1;
   /** Enutrof (interface du coffre 1B) : pièces au-dessus du coffre au trésor (créé seulement pour lui). */
   private pieces: Phaser.GameObjects.Text | null = null;
+  private nomEl: Phaser.GameObjects.Text | null = null;
   /** « Archis : » 2C : halo doré au sol sous un archimonstre (créé seulement pour eux). */
   private halo: Phaser.GameObjects.Image | null = null;
   /** Écaflip 15A : les cartes de la Main qui tournent autour de lui (créé seulement pour lui). */
@@ -122,7 +125,7 @@ export class EntityView {
   changerVivant(v: PersoVivant) { this.vivant = v; Object.assign(this.counts, v.compte); }
 
   /** Hors de l'écran : rien à dessiner (on ne recalcule pas l'animation). */
-  hide() { this.sprite.setVisible(false); this.bar.setVisible(false); this.shadow.setVisible(false); this.fond.setVisible(false); this.vie.setVisible(false); this.pieces?.setVisible(false); this.halo?.setVisible(false); this.cartes?.setVisible(false); this.infecte?.setVisible(false); this.proie?.setVisible(false); }
+  hide() { this.sprite.setVisible(false); this.bar.setVisible(false); this.shadow.setVisible(false); this.fond.setVisible(false); this.vie.setVisible(false); this.pieces?.setVisible(false); this.nomEl?.setVisible(false); this.halo?.setVisible(false); this.cartes?.setVisible(false); this.infecte?.setVisible(false); this.proie?.setVisible(false); }
   sync(e: Entity) {
     if (!this.sprite.visible) { this.sprite.setVisible(true); this.bar.setVisible(true); }
     const L = this.look, p = ISO.toScreen(e.x, e.y);
@@ -207,7 +210,12 @@ export class EntityView {
     const g = this.bar; g.clear();
     let barre = false;
     const bv = EntityView.barresVie;
-    if (e.faction === 'monster' && !e.dead && (bv === 'toujours' || (bv === 'survol' ? EntityView.survol === e.id : e.hp < e.maxHp))) {
+    const rang = e.faction === 'monster' && !e.dead && EntityView.nomsElites && this.sprite.visible ? (e as Monster).def.boss ? 'Boss' : (e as Monster).def.elite ? 'Élite' : '' : '';
+    if (rang) {
+      const t = this.nomEl ??= this.sprite.scene.add.text(0, 0, '', { fontFamily: 'Lexend, sans-serif', fontSize: '13px', fontStyle: 'bold', color: '#ffd98a', stroke: '#000', strokeThickness: 3, align: 'center' }).setOrigin(0.5, 1);
+      t.setVisible(true).setText(`${(e as Monster).def.name} · ${rang}`).setPosition(p.x, p.y - L.height * L.scale - 12).setDepth(p.y + 1).setAlpha(alpha);
+    } else this.nomEl?.setVisible(false);
+    if (e.faction === 'monster' && !e.dead && (rang || bv === 'toujours' || (bv === 'survol' ? EntityView.survol === e.id : e.hp < e.maxHp))) {
       const elite = (e as Monster).def.boss || (e as Monster).def.elite;
       this.barre(p.x, p.y - L.height * L.scale - 6, Math.max(30, e.radius * 2.2), e.hp / e.maxHp, elite ? 0xe0a030 : 0xc93c3c, p.y + 1);
       barre = true;
@@ -279,5 +287,5 @@ export class EntityView {
     return Math.hypot(px - (r.x + r.w / 2), py - (r.y + r.h / 2)) * k;
   }
 
-  destroy() { this.sprite.destroy(); this.bar.destroy(); this.shadow.destroy(); this.fond.destroy(); this.vie.destroy(); this.pieces?.destroy(); this.halo?.destroy(); this.cartes?.destroy(); this.infecte?.destroy(); this.proie?.destroy(); }
+  destroy() { this.sprite.destroy(); this.bar.destroy(); this.shadow.destroy(); this.fond.destroy(); this.vie.destroy(); this.pieces?.destroy(); this.nomEl?.destroy(); this.halo?.destroy(); this.cartes?.destroy(); this.infecte?.destroy(); this.proie?.destroy(); }
 }

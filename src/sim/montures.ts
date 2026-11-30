@@ -77,10 +77,16 @@ export interface Monture {
   /** Horloge (s) de naissance ou de capture. */
   nee: number;
   /** Fécondée : naissance à `fin` (horloge), avec ce qu'apporte le père. */
-  gestation?: { fin: number; pere: string; pereCapa: number[]; pereTraits: [number, number, number] } | null;
+  gestation?: { fin: number; pere: string; pereCapa: number[]; pereTraits: [number, number, number];
+    /** « Enclos : 7B » : nom et parents (races) du père, pour l'arbre généalogique des petits. */
+    pereNom?: string; pereParents?: [string, string] | null } | null;
   /** 2D : partie en expédition jusqu'à `fin`, dans la sous-zone `sub`. */
   expedition?: { sub: string; fin: number; duree: number } | null;
   parents?: [string, string];
+  /** « Enclos : 7B » : noms de la mère et du père, et parents (races) de chacun (grands-parents). */
+  parentsNoms?: [string, string]; grands?: [[string, string] | null, [string, string] | null];
+  /** « Enclos : 6A » : devenue adulte (annoncé une fois). */
+  adulte?: boolean;
   /** 2B : dernière heure (horloge) où l'enclos lui a été compté. */
   enclosA?: number;
 }
@@ -114,9 +120,27 @@ export interface Ecurie {
   remonte: boolean;
   /** 3C + 7C : bulles d'aide déjà vues. */
   aides: string[];
+  /** « Enclos : 5A » : ce qui s'est passé à l'enclos (horloge `t`), pour le résumé « Pendant ton absence ». */
+  journal: JournalEnclos[];
+  /** 5A : dernière heure (horloge) où l'élevage a avancé en jeu ; `depuis` = celle de la sauvegarde relue (début de l'absence). */
+  vuA: number; depuis?: number;
+  /** 6C : nouvelles pas encore vues dans la fenêtre (pastille sur l'icône Montures). */
+  nouvelles: number;
 }
+/** « Enclos : 5A » : une ligne du journal de l'enclos. */
+export type JournalEnclos =
+  | { t: number; k: 'naissance'; nom: string; race: string; nouvelle: boolean }
+  | { t: number; k: 'plein'; nom: string }
+  | { t: number; k: 'adulte'; nom: string }
+  | { t: number; k: 'expedition'; nom: string; n: number }
+  | { t: number; k: 'traits'; fougue: number; robustesse: number; flair: number };
 export const ecurieVide = (): Ecurie => ({ montures: [], active: 0, enclos: [], loueJusqua: 0, enclosLoue: [], objets: [], generations: { dragodinde: 0, muldo: 0 }, apparence: '', apparences: [], prochainUid: 1,
-  capture: '', partXp: 0, captures: 0, races: [], naissances: 0, remonte: true, aides: [] });
+  capture: '', partXp: 0, captures: 0, races: [], naissances: 0, remonte: true, aides: [], journal: [], vuA: 0, nouvelles: 0 });
+/** 5A : garde le journal court (40 lignes, 7 jours). */
+function noter(e: Ecurie, l: JournalEnclos) {
+  e.journal.push(l);
+  e.journal = e.journal.filter(x => x.t > l.t - 7 * 86400).slice(-40);
+}
 
 /** « Montures : » 1A-1D : Filets de capture officiels (items de Dofus 3) ; le renforcé ne prend que sa famille. */
 export const FILETS: Record<string, { chance: number; famille?: Famille }> = {
@@ -444,7 +468,7 @@ export function accoupler(p: Player, w: World, a1: number, a2: number): string |
   if (!enclos.includes(f.uid) || !enclos.includes(m.uid)) return 'Les deux doivent être dans un enclos.';
   if (!feconde(f, now) || !feconde(m, now)) return 'Elles doivent être adultes, fertiles et disponibles.';
   const duree = MONTURE.gestation * (p.ecurie.objets.includes('abri') ? MONTURE.abri : 1) * (a(f, CAPA.amoureuse) || a(m, CAPA.amoureuse) ? 0.7 : 1);
-  f.gestation = { fin: now + duree, pere: m.race, pereCapa: [...m.capa], pereTraits: [m.fougue, m.robustesse, m.flair] };
+  f.gestation = { fin: now + duree, pere: m.race, pereCapa: [...m.capa], pereTraits: [m.fougue, m.robustesse, m.flair], pereNom: m.nom, pereParents: m.parents ?? null };
   m.portees++;
   w.emit({ k: 'status', x: p.x, y: p.y - 70, text: `${f.nom} attend des petits`, color: '#f2a0c0' });
   return null;
@@ -493,18 +517,29 @@ export function majElevage(p: Player, w: World) {
         if (w.rng.next() < 0.05) capa.push(1 + Math.floor(w.rng.next() * 9));
         // les petits naissent avec un quart des traits moyens des parents
         const tr = TRAITS.map((t, k) => Math.round((f[t] + g.pereTraits[k]) / 8));
-        const b = nouvelle(p, w, r, { capa: [...new Set(capa)], parents: [f.race, g.pere], nee: g.fin, fougue: tr[0], robustesse: tr[1], flair: tr[2] });
+        const neuve = !e.races.includes(r);
+        const b = nouvelle(p, w, r, { capa: [...new Set(capa)], parents: [f.race, g.pere], nee: g.fin, fougue: tr[0], robustesse: tr[1], flair: tr[2],
+          parentsNoms: [f.nom, g.pereNom ?? RACES[g.pere]?.nom ?? '?'], grands: [f.parents ?? null, g.pereParents ?? null] });   // 7B
         if (!b) break;
         const place = enclosLibre(p, now);
-        if (place) place.push(b.uid);
+        if (place) { place.push(b.uid); b.enclosA = now; }
+        else { noter(e, { t: g.fin, k: 'plein', nom: b.nom }); w.emit({ k: 'enclosPlein', joueur: p.id, nom: b.nom }); }   // 6B : plus de place, elle attend à l'étable
+        noter(e, { t: g.fin, k: 'naissance', nom: b.nom, race: r, nouvelle: neuve }); e.nouvelles++;
         e.naissances++;
         if (w.quetes && p === w.players[0]) w.quetes.compteurs.naissancesMontures = e.naissances;   // 11B : succès officiels des naissances
         w.emit({ k: 'montureNee', joueur: p.id, race: r, nom: b.nom, gen: RACES[r].gen });
       }
     }
     const x = f.expedition;
-    if (x && x.fin <= now) { f.expedition = null; retourExpedition(p, w, f, x); }
+    if (x && x.fin <= now) { f.expedition = null; const n = retourExpedition(p, w, f, x); noter(e, { t: x.fin, k: 'expedition', nom: f.nom, n }); e.nouvelles++; }
   }
+  // 6A : devenue adulte (annoncée une fois ; une monture déjà adulte depuis plus d'une semaine l'est sans bruit), petits nés à l'instant compris
+  for (const f of e.montures) if (!f.adulte && mure(f, now)) {
+    f.adulte = true;
+    const quand = f.nee + MONTURE.maturite * (a(f, CAPA.precoce) ? 0.5 : 1);
+    if (quand > now - 7 * 86400) { noter(e, { t: quand, k: 'adulte', nom: f.nom }); e.nouvelles++; if (quand > now - 60) w.emit({ k: 'montureAdulte', joueur: p.id, nom: f.nom }); }
+  }
+  const gains = { fougue: 0, robustesse: 0, flair: 0 };
   // 2B et 7B : chaque heure passée dans l'enclos compte (même partie fermée)
   const enclos = [e.enclos, e.loueJusqua > now ? e.enclosLoue : []];
   for (const rang of enclos) rang.forEach((u, i) => {
@@ -518,10 +553,25 @@ export function majElevage(p: Player, w: World) {
       const o = v != null ? monture(p, v) : undefined;
       if (!o) continue;
       const t = TEMPERAMENTS[o.temp].trait;
-      if (t) monterTrait(m, t, MONTURE.voisinage * h);
-      else for (const k of TRAITS) monterTrait(m, k, MONTURE.voisinage * h / 3);
+      for (const k of t ? [t] : TRAITS) { const av = m[k]; monterTrait(m, k, MONTURE.voisinage * h / (t ? 1 : 3)); gains[k] += m[k] - av; }
     }
     if (e.objets.includes('arene')) gagnerXpMonture(m, MONTURE.areneXp * h, null, w);
+  });
+  if (gains.fougue + gains.robustesse + gains.flair > 0) noter(e, { t: now, k: 'traits', ...gains });
+  e.vuA = now;
+}
+
+/** « Enclos : 4A » : ce que chaque place de la rangée gagne par heure avec cet ordre (les deux voisins comptent). */
+export function gainsRangee(p: Player, ordre: number[]): Record<Trait, number>[] {
+  return ordre.map((_, i) => {
+    const g = { fougue: 0, robustesse: 0, flair: 0 };
+    for (const v of [ordre[i - 1], ordre[i + 1]]) {
+      const o = v != null ? monture(p, v) : undefined;
+      if (!o) continue;
+      const t = TEMPERAMENTS[o.temp].trait;
+      if (t) g[t] += MONTURE.voisinage; else for (const k of TRAITS) g[k] += MONTURE.voisinage / 3;
+    }
+    return g;
   });
 }
 
@@ -579,7 +629,7 @@ export function envoyerExpedition(p: Player, w: World, uid: number, sub: string,
   return null;
 }
 
-function retourExpedition(p: Player, w: World, m: Monture, x: NonNullable<Monture['expedition']>) {
+function retourExpedition(p: Player, w: World, m: Monture, x: NonNullable<Monture['expedition']>): number {
   const sz = w.zone.open?.subareas[x.sub], I = w.opts.items;
   const heures = x.duree / 3600, niv = sz?.level ?? 1;
   const trop = niv > m.niveau + 20;   // région trop dure : elle revient blessée, avec moins
@@ -590,6 +640,7 @@ function retourExpedition(p: Player, w: World, m: Monture, x: NonNullable<Montur
   for (let i = 0; i < n && res.length; i++) { const id = res[Math.floor(w.rng.next() * res.length)]; butin[id] = (butin[id] ?? 0) + 1; }
   for (const [id, q] of Object.entries(butin)) p.resources[id] = (p.resources[id] ?? 0) + q;
   w.emit({ k: 'montureExpedition', joueur: p.id, nom: m.nom, butin, blessee: trop });
+  return Object.values(butin).reduce((t, q) => t + q, 0);
 }
 
 /** Relecture d'une sauvegarde : écurie vide si absente ou abîmée, montures de races inconnues écartées. */
@@ -598,7 +649,7 @@ export function lireEcurie(s: unknown): Ecurie {
   if (!s || typeof s !== 'object') return e;
   const o = s as Partial<Ecurie>;
   e.montures = Array.isArray(o.montures) ? o.montures.filter(m => m && typeof m.uid === 'number' && RACES[m.race]) : [];
-  const uids = new Set(e.montures.map(m => m.uid)), ok = (l: unknown) => Array.isArray(l) ? l.filter(u => uids.has(u)) : [];
+  const uids = new Set(e.montures.map(m => m.uid)), ok = (l: unknown) => Array.isArray(l) ? [...new Set(l.filter(u => uids.has(u)))] : [];
   e.active = uids.has(o.active as number) ? o.active as number : 0;
   e.enclos = ok(o.enclos).slice(0, MONTURE.enclos); e.enclosLoue = ok(o.enclosLoue).slice(0, MONTURE.enclosLoue);
   e.loueJusqua = typeof o.loueJusqua === 'number' ? o.loueJusqua : 0;
@@ -613,15 +664,20 @@ export function lireEcurie(s: unknown): Ecurie {
   e.races = [...new Set([...(Array.isArray(o.races) ? o.races.filter(r => typeof r === 'string' && RACES[r]) : []), ...e.montures.map(m => m.race)])];
   e.naissances = typeof o.naissances === 'number' ? o.naissances : 0;
   e.remonte = o.remonte !== false;
+  e.journal = Array.isArray(o.journal) ? o.journal.filter(l => l && typeof l.t === 'number' && typeof l.k === 'string').slice(-40) : [];
+  e.vuA = typeof o.vuA === 'number' ? o.vuA : 0; e.depuis = e.vuA;   // 5A : l'absence commence à la dernière avancée sauvegardée
+  e.nouvelles = typeof o.nouvelles === 'number' ? Math.max(0, Math.min(99, o.nouvelles)) : 0;
   e.aides = Array.isArray(o.aides) ? o.aides.filter(x => typeof x === 'string').slice(0, 50) : [];
   return e;
 }
 
 /** 7B : objets du Bricoleur posés dans l'enclos (noms officiels, effets à nous), fabriqués à son atelier. */
-export const OBJETS_ENCLOS: Record<string, { nom: string; niveau: number; recette: [string, number][]; effet: string }> = {
-  mangeoire: { nom: 'Mangeoire', niveau: 10, recette: [['303', 30], ['289', 40]], effet: 'La nourriture compte double.' },
-  abri: { nom: 'Abri', niveau: 30, recette: [['473', 30], ['400', 30]], effet: 'Gestation un quart plus courte.' },
-  arene: { nom: 'Arène de dressage', niveau: 50, recette: [['476', 40], ['533', 40]], effet: `+${MONTURE.areneXp} XP par heure à chaque monture de l'enclos.` },
+export const OBJETS_ENCLOS: Record<string, { nom: string; niveau: number; recette: [string, number][]; effet: string;
+  /** « Enclos : 8A » : objet d'enclos officiel dessiné dans l'annexe (icône de Mangeoire, Abreuvoir et Baffeur en Bambou). */
+  icone: number }> = {
+  mangeoire: { nom: 'Mangeoire', niveau: 10, recette: [['303', 30], ['289', 40]], effet: 'La nourriture compte double.', icone: 93028 },
+  abri: { nom: 'Abri', niveau: 30, recette: [['473', 30], ['400', 30]], effet: 'Gestation un quart plus courte.', icone: 93017 },
+  arene: { nom: 'Arène de dressage', niveau: 50, recette: [['476', 40], ['533', 40]], effet: `+${MONTURE.areneXp} XP par heure à chaque monture de l'enclos.`, icone: 93056 },
 };
 
 /** Sous-zones où envoyer une monture en expédition (2D) : celles du monde ouvert jusqu'au niveau du perso. */
@@ -643,7 +699,9 @@ export type CmdElevage =
   | { k: 'accoupler'; a: number; b: number } | { k: 'expedition'; uid: number; sub: string; duree: number }
   | { k: 'louer' } | { k: 'fabriquer'; id: string } | { k: 'renommer'; uid: number; nom: string } | { k: 'liberer'; uid: number }
   | { k: 'apparence'; id: string }
-  | { k: 'partXp'; n: number } | { k: 'remonte'; oui: boolean } | { k: 'capture'; id: string } | { k: 'vu'; cle: string };
+  | { k: 'partXp'; n: number } | { k: 'remonte'; oui: boolean } | { k: 'capture'; id: string } | { k: 'vu'; cle: string }
+  /** « Enclos : 3A » : poser une monture à la place `i` d'un enclos (glisser-déposer) ; 9B : nourrir la rangée à la Mangeoire ; 6C : nouvelles lues. */
+  | { k: 'placerA'; uid: number; ou: 'havre' | 'amakna'; i: number } | { k: 'mangeoire'; res: string; n: number } | { k: 'lu' };
 
 export function commandeElevage(p: Player, w: World, c: CmdElevage): string | null {
   const e = p.ecurie;
@@ -688,6 +746,21 @@ export function commandeElevage(p: Player, w: World, c: CmdElevage): string | nu
     case 'remonte': e.remonte = !!c.oui; if (!c.oui) p.aPied = false; return null;   // 4B
     case 'capture': return equiperCapture(p, c.id) ? null : 'Rien à mettre ici.';   // 2A
     case 'vu': if (!e.aides.includes(c.cle) && e.aides.length < 50) e.aides.push(c.cle); return null;   // 7C
+    case 'placerA': {   // 3A : glisser-déposer dans la rangée
+      const liste = () => c.ou === 'havre' ? e.enclos : e.enclosLoue;
+      if (!liste().includes(c.uid)) { const r = placer(p, w, c.uid, c.ou); if (r) return r; }
+      const l = liste(), i = l.indexOf(c.uid);
+      if (i < 0) return null;
+      l.splice(i, 1); l.splice(Math.max(0, Math.min(l.length, Math.round(c.i))), 0, c.uid);
+      return null;
+    }
+    case 'mangeoire': {   // 9B : toute la rangée du Havre-Sac mange d'un coup
+      if (!e.objets.includes('mangeoire')) return 'Fabrique d\'abord une Mangeoire (Bricoleur).';
+      let n = 0;
+      for (const u of e.enclos) n += nourrir(p, u, c.res, c.n);
+      return n ? null : 'Personne n\'en veut.';
+    }
+    case 'lu': e.nouvelles = 0; return null;   // 6C
     case 'apparence': {
       if (c.id && !e.apparences.includes(c.id)) return 'Apparence pas encore achetée.';
       e.apparence = c.id;

@@ -3,6 +3,7 @@ import { FILETS, RACES, objetCapture, statsMonture, monture as montureActive } f
 import { ALLEGEMENTS } from './allege';
 import { reculPetitEcran } from './pixel';
 import { modeConsole, reglerModeConsole } from './console';
+import { tactileActif } from './tactile';
 import { brancherPoseAuToucher, CSS_POSE } from './poseAuToucher';
 import { appliNative, manetteActive, reglerControles, reglerVibrations, capturerBouton, carteDisposition, echangerBouton, NOMS_BOUTONS, BTN } from './manette';
 import * as Touches from './touches';
@@ -1239,9 +1240,15 @@ export class Windows {
   }
   /** 0.7 (Élevage 8A) : montures, enclos, croisements, expéditions. */
   private elevageEtat = etatElevageVide();
+  /** « Enclos : 2C » : ouvre la fenêtre sur une monture (clic dans l'enclos du Havre-Sac). */
+  ouvrirElevage(uid?: number) {
+    if (uid) { this.elevageEtat.sel = uid; this.elevageEtat.onglet = 'ecurie'; }
+    this.show('elevage');
+  }
   private renderElevage() {
     const w = this.win!;
     if (!this.world.player.v07) { this.close(false); return; }
+    if (this.world.player.ecurie.nouvelles) this.world.elevage({ k: 'lu' });   // « Enclos : 6C » : la pastille du bouton s'efface
     w.innerHTML = elevageHtml(this.world, this.title('Montures et élevage', 'mount'), this.elevageEtat);
     this.elevageEtat.msg = '';
     brancherElevage(w, this.world, this.elevageEtat, () => this.changed());
@@ -1286,6 +1293,12 @@ export class Windows {
   private ladderLu = 0;
   /** Relu au plus une fois par minute pendant que la fenêtre est ouverte. */
   private ladderVieux() { const t = Date.now(); if (t - this.ladderLu < 60_000) return false; this.ladderLu = t; return true; }
+  /** « Menus téléphone : » appelé après chaque dessin d'une fenêtre (render/menusTel.ts). */
+  apresRendu: ((mode: Mode, w: HTMLElement) => void) | null = null;
+  /** Redessine et sauve, comme après un clic (menusTel.ts). */
+  changeTel() { this.changed(); }
+  /** 9A : le sac montre seulement les objets de cet emplacement (toucher à nouveau : tout). */
+  filtrerSac(kind: string) { this.kind = this.kind === kind ? '' : kind; this.tab = 'tout'; this.render(); }
   get open() { return !!this.win; }
   /** Fenêtre ouverte, pour la manette (render/manette.ts). */
   get fenetre(): HTMLElement | null { return this.win; }
@@ -1337,10 +1350,12 @@ export class Windows {
   /** Échelle qui fait tenir la fenêtre ouverte dans l'écran (1 = taille normale ; jamais plus grande, jamais sous 0,5). */
   private ajuster() {
     // les fenêtres se mettent en page comme sur un écran d'au moins 720 px de haut (--vw / --vh remplacent vw / vh), puis rétrécissent d'autant
-    const k = reculPetitEcran(), racine = document.documentElement.style;
+    const tel = document.documentElement.classList.contains('tel');   // « Menus téléphone : » la fenêtre prend tout l'écran, sans rétrécir
+    const k = tel ? 1 : reculPetitEcran(), racine = document.documentElement.style;
     if (k < 1) { racine.setProperty('--vw', `${(innerWidth / k / 100).toFixed(2)}px`); racine.setProperty('--vh', `${(innerHeight / k / 100).toFixed(2)}px`); }
     else { racine.removeProperty('--vw'); racine.removeProperty('--vh'); }
     const w = this.win; if (!w) return;
+    if (tel) { w.style.setProperty('--ajuste', '1'); return; }
     const e = Number(getComputedStyle(document.documentElement).getPropertyValue('--echelle')) || 1;
     const ow = w.offsetWidth * e * k, oh = w.offsetHeight * e * k;
     const a = ow && oh ? k * Math.max(0.5, Math.min(1, (innerWidth - 8) / ow, (innerHeight - 8) / oh)) : k;
@@ -1364,6 +1379,7 @@ export class Windows {
     else if (this.mode === 'succes') this.renderSucces(); else if (this.mode === 'emp') this.renderEmp(); else if (this.mode === 'zaap') this.renderZaap();
     else if (this.mode === 'garde') this.renderGarde(); else if (this.mode === 'bestiaire') this.renderBestiaire(); else if (this.mode === 'forge') this.renderForge(); else if (this.mode === 'coffre') this.renderCoffre(); else if (this.mode === 'almanax') this.renderAlmanax(); else if (this.mode === 'dofus') this.renderDofus(); else if (this.mode === 'menu') this.renderMenu(); else if (this.mode === 'social') this.renderSocial(); else if (this.mode === 'ladder') this.renderLadder(); else if (this.mode === 'tresor') this.renderTresor(); else if (this.mode === 'boutique') this.renderBoutique(); else if (this.mode === 'idoles') this.renderIdoles(); else if (this.mode === 'elevage') this.renderElevage(); else if (this.mode === 'campagne') this.renderCampagne(); else if (this.mode === 'arene') this.renderArene(); else if (this.mode === 'hdv') this.renderHdv(); else this.renderInv();
     this.win!.querySelector('[data-close]')!.addEventListener('click', () => this.close());
+    this.apresRendu?.(this.mode, this.win!);   // « Menus téléphone : » render/menusTel.ts
     this.imageVivant = -1; this.majPerso(this.tVivant);   // perso dessiné dès cette image (pas un canevas vide jusqu'à la suivante)
   }
   private title(name: string, icon: string) {
@@ -2452,6 +2468,20 @@ export class Windows {
     const droit = r.deplacement === 'droit';
     const GROUPES: { nom: string; desc: string; secs: Sec[] }[] = [
       { nom: 'Interface', desc: 'Ces options règlent la façon de jouer et ce que l\'écran montre en jeu.', secs: [
+        // « Jeu au doigt : » 18A : toutes les options du téléphone ensemble
+        ...(tactileActif() ? [{ id: 'telephone', titre: 'Téléphone', opts: [
+          { k: 'telDisposition', nom: 'Disposition des boutons', aide: 'Droitier : Attaque et sorts à droite. Gaucher : tout en miroir. Petites mains : plus près du bord, un peu plus petits. Honor déplié : plus grands.', t: 'select', choix: [['droitier', 'Droitier'], ['gaucher', 'Gaucher'], ['petites', 'Petites mains'], ['deplie', 'Honor déplié']] },
+          { k: 'telTaille', nom: 'Taille des boutons', t: 'range', min: 70, max: 140 },
+          { k: 'telTexte', nom: 'Taille du texte des fenêtres', t: 'range', min: 90, max: 140 },
+          { k: 'telFps', nom: 'Images par seconde', aide: '30 chauffe beaucoup moins et use moins la batterie ; sous 20 % de batterie, le jeu repasse à 30 tout seul.', t: 'select', choix: [['30', '30'], ['60', '60']] },
+          { k: 'telOpacite', nom: 'Opacité des boutons', t: 'range', min: 30, max: 100 },
+          { k: 'telPotionAuto', nom: 'Potion auto sous (0 = jamais)', aide: 'Une potion se boit toute seule quand ta vie passe sous ce seuil.', t: 'range', min: 0, max: 60 },
+          { k: 'telBondBouton', nom: 'Bouton Bond en plus du balayage', aide: 'Le balayage vers le haut, du côté des sorts, marche toujours.', t: 'check' },
+          { k: 'telAttaqueAuto', nom: 'Attaque auto', aide: 'Ton perso frappe tout seul le monstre à portée quand tu ne touches à rien.', t: 'check' },
+          { k: 'telVibrer', nom: 'Vibrations', aide: 'Bond, verrou d\'un monstre, vie basse, objet meilleur que le tien.', t: 'check' },
+          { k: 'aideVisee', nom: 'Aide à la visée', aide: 'Jusqu\'où un sort touché sans glisser va chercher un monstre : faible 6 cases, normale 10, forte 14.', t: 'select', choix: [['faible', 'Faible'], ['normale', 'Normale'], ['forte', 'Forte']] },
+        ], reset: () => { window.dispatchEvent(new CustomEvent('diablofus:tactile', { detail: 'disposition' })); },
+          html: '<div class="obtns"><span class="btn" data-obtn="tactile">Personnaliser les boutons</span></div><div class="keys"><b>Pouce gauche</b><span>joystick (n\'importe où à gauche)</span><b>Toucher le sol</b><span>y aller ; doigt maintenu : il suit</span><b>Toucher un monstre</b><span>le verrouiller</span><b>Glisser depuis un sort</b><span>viser ; ✕ en haut ou retour au bouton : annuler</span><b>Balayer vers le haut</b><span>Bond</span><b>Pincer</b><span>zoom</span><b>Potion maintenue</b><span>roue des consommables</span></div>' }] as Sec[] : []),
         { id: 'general', titre: 'Général', opts: [
           { k: 'lancer', nom: 'Lancer un sort', t: 'select', choix: [['relache', 'Maintenir pour voir, relâcher pour lancer'], ['immediat', 'Tout de suite (aperçu avec Alt)'], ['dofus', 'Comme Dofus : touche puis clic']] },
           { k: 'approche', nom: 'Monstre hors de portée : s\'approcher avant de lancer', t: 'check' },
@@ -2552,6 +2582,8 @@ export class Windows {
         ] },
       ] },
     ];
+    // « Menus suite » 9C : au téléphone sans manette, ni page Touches ni page Manette
+    if (tactileActif() && !manetteActive()) for (const g of GROUPES) g.secs = g.secs.filter(sc => sc.id !== 'touches' && sc.id !== 'manette');
     const R = r as unknown as Record<string, unknown>;
     const val = (k: string): unknown => k === 'juice' ? this.juice.get() : k === 'pleinEcran' ? (document.fullscreenElement ? 'plein' : 'fenetre') : k === 'fps' ? String(r.fps ?? 0) : R[k];
     const q = this.optRecherche.trim().toLowerCase();
@@ -2623,6 +2655,7 @@ export class Windows {
       if (k === 'controles') reglerControles(r.controles);
       if (k === 'vibrations') reglerVibrations(r.vibrations);
       if (k === 'modeConsole') reglerModeConsole(r.modeConsole);
+      if (k === 'telDisposition') window.dispatchEvent(new CustomEvent('diablofus:tactile', { detail: 'disposition' }));
       if (k === 'disposition') { r.boutons = undefined; this.boutonEcoute = null; capturerBouton(null); }
       apply(); this.render();
     }));
@@ -2656,6 +2689,7 @@ export class Windows {
       if (b === 'touches') { this.touchesVue = true; this.touchesEcoute = null; this.touchesMsg = ''; }
       if (b === 'rtouches') { r.touches = {}; this.touchesEcoute = null; this.touchesMsg = ''; apply(); }
       if (b === 'modules') { r.modules = {}; apply(); }
+      if (b === 'tactile') { this.close(); window.dispatchEvent(new CustomEvent('diablofus:tactile', { detail: 'personnaliser' })); return; }
       this.render();
     }));
     this.brancherCompte(w);

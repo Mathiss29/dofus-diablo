@@ -77,7 +77,7 @@ export const evenementPartage = (e: SimEvent) => EVENEMENTS.has(e.k);
 /** Événements propres à l'invité (World.evenementsDe) qu'il peut jouer chez lui : bandeaux, butin, quêtes, métiers. */
 const PERSONNELS_AFFICHES = new Set<SimEvent['k']>(['levelUp', 'newSpell', 'enterArea', 'enterLieu', 'loot', 'lootResource', 'lootKamas', 'bagFull',
   'queteInfo', 'objetQuete', 'succes', 'checkpoint', 'zaapDecouvert', 'lieuDecouvert', 'recolteFin', 'recolteStop', 'metierLevel', 'dofusGagne', 'portal', 'itemDrop', 'guerreDebut', 'guerreFin', 'siegeDebut', 'siegeFin',
-  'bossMondeVaincu', 'invasionPleine', 'invasionCoffre', 'evenementFin', 'montureCapturee', 'montureNee', 'montureExpedition', 'filetCede', 'aideMonture']);
+  'bossMondeVaincu', 'invasionPleine', 'invasionCoffre', 'evenementFin', 'montureCapturee', 'montureNee', 'montureExpedition', 'montureAdulte', 'enclosPlein', 'filetCede', 'aideMonture']);
 
 const arrondir = (v: number) => (Number.isInteger(v) || !Number.isFinite(v) ? v : Math.round(v * COOP.arrondi) / COOP.arrondi);
 const estEntite = (v: object): v is Entity => v instanceof Entity;

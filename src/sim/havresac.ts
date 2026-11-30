@@ -4,7 +4,9 @@
 import type { ZoneDef } from './defs';
 import type { Coffre } from './coffre';
 
-export interface ThemeHavreSac { id: number; nom: string; carte: number; monde?: string; arrivee?: number; arche?: number; poutch?: number; coffre?: number; etabli?: number; absent?: boolean }
+export interface ThemeHavreSac { id: number; nom: string; carte: number; monde?: string; arrivee?: number; arche?: number; poutch?: number; coffre?: number; etabli?: number; absent?: boolean;
+  /** « Enclos : 1A » : case de la porte de l'annexe d'enclos dans ce thème (tools/extraction/enclos_annexe.py). */
+  enclos?: number }
 export interface ThemesHavreSac { prix: number; defaut: number; themes: ThemeHavreSac[] }
 export interface Teinture { id: string; nom: string; /** cheveux puis 4 zones de tenue (0xRRGGBB) */ c: number[] }
 export interface Teintures { prix: number; teintures: Teinture[] }
@@ -21,7 +23,8 @@ export function themeChoisi(T: ThemesHavreSac, c: Coffre): ThemeHavreSac {
 /** La zone du Havre-Sac habillée du thème : son monde, l'arrivée, l'arche, le Poutch et le coffre du thème. Les autres zones restent telles quelles. */
 export function zoneAvecTheme(z: ZoneDef, t: ThemeHavreSac | null | undefined): ZoneDef {
   const o = z.open, h = o?.havreSac;
-  if (!o || !h || !t?.monde || t.arrivee == null || t.arche == null) return z;
-  return { ...z, open: { ...o, world: t.monde, havreSac: { ...h, arrivee: t.arrivee, arche: t.arche, poutch: t.poutch ?? h.poutch, theme: t.id },
+  if (!o || !h || h.annexe || !t?.monde || t.arrivee == null || t.arche == null) return z;
+  const portes = (o.portes ?? []).flatMap(p => p.zone !== 'enclos' ? [p] : t.enclos != null ? [{ ...p, a: [p.a[0], t.enclos] as [string, number] }] : []);
+  return { ...z, open: { ...o, world: t.monde, portes, havreSac: { ...h, arrivee: t.arrivee, arche: t.arche, poutch: t.poutch ?? h.poutch, theme: t.id },
     coffres: (o.coffres ?? []).map(c => ({ ...c, case: t.coffre ?? c.case })), etablis: (o.etablis ?? []).map(e => ({ ...e, case: t.etabli ?? e.case })) } };
 }
