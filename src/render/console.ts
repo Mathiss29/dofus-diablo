@@ -44,7 +44,15 @@ export const REGLAGE_THOR_V4 = { fps: 0 };
 
 /** « Confort 2 : » 5A : l'interface a sa propre échelle en mode console (celle du PC ne bouge pas). */
 export function echelleInterface(r: { echelle: number; echelleConsole?: number }): number {
+  const t = echelleEcranTel();
+  if (t !== 1) return Math.max(0.5, Math.min(1.5, (modeConsole() ? r.echelleConsole ?? 1 : r.echelle || 1) * t));
   return modeConsole() ? Math.max(0.6, Math.min(1.5, r.echelleConsole ?? 1)) : Math.max(0.8, Math.min(1.5, r.echelle || 1));
+}
+/** Téléphone : l'interface est réglée pour un écran de 915 x 412 px CSS (téléphone courant en paysage). Un écran plus petit
+ *  (Honor plié : ~670 x 300) la réduit d'autant, pour que le cadre du perso, la carte et les fenêtres tiennent. 1 hors téléphone. */
+export function echelleEcranTel(): number {
+  if (typeof window === 'undefined' || !ecranAuDoigt()) return 1;
+  return Math.max(0.6, Math.min(1.2, innerHeight / 412, innerWidth / 915));
 }
 
 // « Confort 2 : » 2A : l'écran reste allumé pendant une partie (Wake Lock ; l'appli Android le fait aussi de son côté).

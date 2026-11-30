@@ -279,7 +279,7 @@ export class Tactile {
     this.el.appendChild(d);
   };
 
-  private taille() { return Math.min(this.larg(), innerHeight) * (this.jeu.reglages().taille ?? 1); }
+  private taille() { return Math.min(this.larg(), innerHeight, 460) * (this.jeu.reglages().taille ?? 1); }   // 460 : l'Honor déplié (~720 px de haut) ne fait pas des boutons géants qui se chevauchent
   /** Pose chaque commande selon sa place ; l'arc de sorts (4A) entoure Attaque, côté intérieur de l'écran. */
   private placer() {
     const W = this.larg(), H = innerHeight, k = this.taille(), r = this.jeu.reglages();

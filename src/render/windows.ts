@@ -2867,7 +2867,8 @@ export class Windows {
         ${cmp}
         <div class="hint">Glisse un sort débloqué dans la barre, ou clique-le puis clique une case. Petite icône à droite : la variante (un seul des deux, comme dans Dofus). Clic droit sur une case de la barre : la vider.</div>`;
     }
-    const KEYS = [...[1, 2, 3, 4, 5, 6].map(i => Touches.nomAction(`sort${i}`)), this.reglages.deplacement === 'droit' ? 'Clic G' : 'Clic D', Touches.nomAction('deplacement')];
+    const KEYS = tactileActif() && !manetteActive() ? ['', '', '', '', '', '', '', 'Bond']   // téléphone : pas de touches du clavier sous les cases
+      : [...[1, 2, 3, 4, 5, 6].map(i => Touches.nomAction(`sort${i}`)), this.reglages.deplacement === 'droit' ? 'Clic G' : 'Clic D', Touches.nomAction('deplacement')];
     const slot = (i: number) => {
       const id = p.bar[i], d = id ? p.cls.spells[id] : null;
       return `<div class="bs ${i === 6 || i === 7 ? 'gap' : ''}"><i data-slot="${i}" title="${d?.name ?? 'vide'}" style="${d ? `background-image:url(assets/ui/sorts/sort_${d.icon}.png)` : ''}"></i>${KEYS[i] ?? ""}</div>`;
