@@ -2,7 +2,7 @@ import type { World } from '../sim/world';
 import {
   ARBRE, BRANCHES, CHASSE_V1, DONJONS_V1, PILOTE, ajouterOrdre, bonus, cleClasse, monterOrdre, nomOrdre, oublierArbre, ordreChasserIci,
   pauserPilote, peutPrendre, pointsLibres, prendreNoeud, repondre, retirerOrdre, tailleFile, texteClasse,
-  type EtatPilote, type Fin, type Ordre, type Posture, type RegleSort,
+  regleSac, type EtatPilote, type Fin, type Ordre, type Posture, type RegleSac, type RegleSort,
 } from '../sim/pilote';
 import { planifier, recettesVisables, type Plan } from '../sim/planificateur';
 import { coachSimple, type RapportHorsLigne } from '../sim/ordresPartie';
@@ -78,21 +78,27 @@ export const GANYMEDE = [
   'Donne-lui des ordres et il s\'en charge seul : chasser, faire un donjon, récolter, fabriquer, aller vendre. Il en garde toute une file et passe au suivant quand l\'un est fini.',
   'Règle sa façon de combattre, dépense ses points de Maîtrise dans son arbre, et laisse-le partir pendant ton absence : à ton retour, il te racontera tout.',
 ];
-const CLE_INTRO = 'diablofus.ordres.intro';
+export const CLE_INTRO = 'diablofus.ordres.intro';
 type Onglet = 'file' | 'combat' | 'arbre' | 'fabriquer' | 'journal';
 const ONGLETS: [Onglet, string][] = [['file', 'File'], ['combat', 'Combat'], ['arbre', 'Arbre'], ['fabriquer', 'Fabriquer'], ['journal', 'Journal']];
-const POSTURES: [Posture, string, string][] = [
+export const POSTURES: [Posture, string, string][] = [
   ['prudent', 'Prudent', 'Boit plus tôt, garde des PA, évite les groupes trop forts.'],
   ['equilibre', 'Équilibre', 'Le réglage de base.'],
   ['agressif', 'Agressif', 'Va chercher les groupes et les élites, boit plus tard.'],
 ];
-const REGLES: [RegleSort, string][] = [['toujours', 'Toujours'], ['groupe', 'Sur un groupe'], ['elite', 'Élites et boss'], ['pvBas', 'PV bas (soin)'], ['jamais', 'Jamais']];
-const REFLEXES: [keyof EtatPilote['reglages']['reflexes'], string][] = [
-  ['pvBas', 'Boire une potion quand les PV baissent'], ['sacPlein', 'Sac plein : demander quoi faire'],
-  ['archi', 'Archimonstre en vue : demander'], ['defaites', 'Deux défaites : demander'],
+export const REGLES: [RegleSort, string][] = [['toujours', 'Toujours'], ['groupe', 'Sur un groupe'], ['elite', 'Élites et boss'], ['pvBas', 'PV bas (soin)'], ['jamais', 'Jamais']];
+export const REFLEXES: [keyof EtatPilote['reglages']['reflexes'], string][] = [
+  ['pvBas', 'Boire une potion quand les PV baissent'], ['archi', 'Archimonstre en vue : demander'], ['defaites', 'Deux défaites : demander'],
 ];
-const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const duree = (min: number) => (min < 1 ? 'moins d\'1 min' : min < 60 ? `${Math.round(min)} min` : `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')}`);
+/** « Ordres téléphone : » 21A : ce qu'il fait quand le sac est plein. */
+export const REGLES_SAC: [RegleSac, string, string][] = [
+  ['coffre', 'Coffre puis vendre', 'Range le Rare et mieux au coffre partagé, vend le reste au Bastion, puis revient.'],
+  ['vendre', 'Vendre', 'Va au Bastion : défait chez Kerubim et vend aux marchands, puis revient.'],
+  ['defaire', 'Défaire ici', 'Défait sur place le Commun et le Rare, sans quitter la zone.'],
+  ['demander', 'Me demander', 'Te pose la question ; sans réponse, il prend le premier choix.'],
+];
+export const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+export const duree = (min: number) => { if (min < 1) return 'moins d\'1 min'; const m = Math.round(min); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
 
 export interface OptionsPanneau {
   /** Rapport du hors ligne à montrer à l'arrivée (une fois). */
@@ -219,7 +225,7 @@ export class PanneauOrdres {
     let h = '';
     if (this.onglet === 'file') {
       const pleine = e.file.length >= tailleFile(e);
-      h = `<h4>Nouvel ordre</h4><div class="champ">${(['chasser', 'donjon', 'recolter', 'vendre'] as const).map(k => `<label class="choix ${k === this.sorte ? 'on' : ''}"><input type="radio" name="sorte" value="${k}" ${k === this.sorte ? 'checked' : ''}>${{ chasser: 'Chasser', donjon: 'Donjon', recolter: 'Récolter', vendre: 'Vendre' }[k]}</label>`).join('')}</div>`;
+      h = `<h4>Nouvel ordre</h4><div class="champ">${(['chasser', 'donjon', 'recolter', 'vendre', 'coffre'] as const).map(k => `<label class="choix ${k === this.sorte ? 'on' : ''}"><input type="radio" name="sorte" value="${k}" ${k === this.sorte ? 'checked' : ''}>${{ chasser: 'Chasser', donjon: 'Donjon', recolter: 'Récolter', vendre: 'Vendre', coffre: 'Coffre' }[k]}</label>`).join('')}</div>`;
       if (this.sorte === 'chasser') {
         h += `<div class="champ"><select data-f="sub"><option value="ici">Ici (cette carte et ses voisines)</option>${Object.entries(CHASSE_V1).map(([z, subs]) =>
           `<optgroup label="${esc(w.opts.data.zones[z]?.name ?? z)}">${subs.map(s => { const d = w.opts.data.zones[z]?.open?.subareas[String(s)]; return d ? `<option value="${z}:${s}">${esc(d.name)} (niv. ${d.level})</option>` : ''; }).join('')}</optgroup>`).join('')}</select></div>`;
@@ -233,7 +239,8 @@ export class PanneauOrdres {
           const d = R?.ressources[l[2]]; if (d && !items.has(`${z}:${l[2]}`)) items.set(`${z}:${l[2]}`, `${d.nom}${d.metier ? ` (${R!.metiers[d.metier]?.nom ?? d.metier} ${d.niveau})` : ''} · ${w.opts.data.zones[z]?.name ?? z}`);
         }
         h += `<div class="champ"><select data-f="item">${[...items.entries()].sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></div>${finHtml(true)}`;
-      } else h += '<p class="mini">Il va au Bastion : défait chez Kerubim l\'équipement en trop (jusqu\'à Épique, sauf mieux que le porté) et vend aux marchands les ressources brutes qui ne servent pas à sa file (jamais ce qu\'il a fabriqué).</p>';
+      } else if (this.sorte === 'coffre') h += '<p class="mini">Il range au coffre partagé l\'équipement Rare et mieux (jamais ce qu\'il porte ni mieux que le porté), puis vend le reste au Bastion. Coffre plein : ce qui ne rentre pas est vendu.</p>';
+      else h += '<p class="mini">Il va au Bastion : défait chez Kerubim l\'équipement en trop (jusqu\'à Épique, sauf mieux que le porté) et vend aux marchands les ressources brutes qui ne servent pas à sa file (jamais ce qu\'il a fabriqué).</p>';
       h += `<div class="champ"><button type="button" data-o="ajouter" ${pleine ? 'disabled' : ''}>Ajouter à la file</button><button type="button" class="g" data-o="maintenant" ${pleine ? 'disabled' : ''}>Tout de suite</button>${pleine ? '<span class="mini">File pleine</span>' : ''}</div>
         <label class="ligne" style="cursor:pointer;margin-top:10px"><input type="checkbox" data-f="alerte" ${e.reglages.alerte !== false ? 'checked' : ''}><span class="t">Me prévenir sur Discord (message privé) quand la file est finie ou après 8 h d'absence</span></label>
         <p class="mini">${connecte() ? 'Connecté avec Discord : ta partie est aussi gardée sur ton compte.' : 'Connecte-toi avec Discord à l\'accueil pour garder ta partie sur ton compte et recevoir le message.'}</p>`;
@@ -248,6 +255,7 @@ export class PanneauOrdres {
         const sp = p.spell(id); if (!sp || sp.move) continue;
         h += `<div class="ligne"><span class="t">${esc(sp.name)}</span><select data-sort="${id}">${REGLES.map(([k, n]) => `<option value="${k}" ${(R.sorts[id] ?? 'toujours') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
       }
+      h += `<h4>Sac plein</h4><div class="champ">${REGLES_SAC.map(([k, n, t]) => `<label class="choix ${regleSac(e) === k ? 'on' : ''}" title="${esc(t)}"><input type="radio" name="sac" value="${k}" ${regleSac(e) === k ? 'checked' : ''}>${n}</label>`).join('')}</div>`;
       h += `<h4>Réflexes</h4>${REFLEXES.map(([k, n]) => `<label class="ligne" style="cursor:pointer"><input type="checkbox" data-reflexe="${k}" ${R.reflexes[k] ? 'checked' : ''}><span class="t">${n}</span></label>`).join('')}
         <p class="mini">Sans réponse en ${PILOTE.decision + bonus(e, 'decision')} s, il prend le choix surligné.</p>
         <h4>Vrai Coach (donjons)</h4><p class="mini">Il rejoue le donjon depuis l'entrée, avec le même perso, sous trois réglages, et te dit lequel passe.</p>
@@ -314,6 +322,7 @@ export class PanneauOrdres {
     const R = e.reglages;
     if (t.name === 'sorte') { this.sorte = t.value as Ordre['k']; this.dessinerForm(); return; }
     if (t.name === 'posture') { R.posture = t.value as Posture; this.dessinerForm(); }
+    else if (t.name === 'sac') { R.sac = t.value as RegleSac; e.sacVu = false; this.dessinerForm(); }
     else if (t.dataset.f === 'potion') R.potion = Math.max(0.1, Math.min(0.9, Number(t.value) / 100 || R.potion));
     else if (t.dataset.f === 'distance') R.distance = Math.max(0, Math.min(400, Number(t.value) || 0));
     else if (t.dataset.sort) R.sorts[t.dataset.sort] = t.value as RegleSort;
@@ -347,6 +356,7 @@ export class PanneauOrdres {
       return zone && item ? { k: 'recolter', zone, item, fin: fin() } : null;
     }
     if (this.sorte === 'vendre') return { k: 'vendre' };
+    if (this.sorte === 'coffre') return { k: 'coffre', min: 'rare', vendre: true };
     return null;
   }
 
@@ -399,7 +409,7 @@ function finHtml(objet = false) {
   return `<div class="champ"><span>Jusqu'à</span><select data-f="fin"><option value="">ce que tu le changes</option><option value="tues">N monstres vaincus</option><option value="minutes">N minutes</option><option value="niveau">le niveau N</option></select>
     <input type="number" data-f="finn" min="1" max="999" value="${objet ? 30 : 100}"></div>`;
 }
-function avance(e: EtatPilote, o: Ordre): string {
+export function avance(e: EtatPilote, o: Ordre): string {
   const c = e.cours!;
   if (o.k === 'donjon') return `${c.faits} / ${o.fois}`;
   if (o.k === 'fabriquer') return `${c.faits} / ${o.n}`;
@@ -412,6 +422,6 @@ function avance(e: EtatPilote, o: Ordre): string {
   }
   return c.phase === 'voyage' ? 'en route' : '';
 }
-const horloge = (t: number) => { const s = Math.floor(t); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`; };
-const connecte = () => { try { return !!localStorage.getItem('diablofus.jeton'); } catch { return false; } };
-function vu(): boolean { try { return localStorage.getItem(CLE_INTRO) === '1'; } catch { return false; } }
+export const horloge = (t: number) => { const s = Math.floor(t); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`; };
+export const connecte = () => { try { return !!localStorage.getItem('diablofus.jeton'); } catch { return false; } };
+export function vu(): boolean { try { return localStorage.getItem(CLE_INTRO) === '1'; } catch { return false; } }

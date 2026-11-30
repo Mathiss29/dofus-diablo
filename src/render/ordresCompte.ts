@@ -8,7 +8,9 @@ const ECART = 60_000;
 const jeton = () => { try { return localStorage.getItem('diablofus.jeton'); } catch { return null; } };
 const derniers = new Map<number, number>();
 
-export interface Alerte { fin: number | null; alerte: boolean; texte: string }
+/** Notification du téléphone prévue (serveur/push.mjs). */
+export interface AlertePush { sorte: 'fin' | 'niveau' | 'sac'; quand: number; titre: string; texte: string; actions?: { action: string; titre: string }[] }
+export interface Alerte { fin: number | null; alerte: boolean; texte: string; alertes?: AlertePush[] }
 
 /** Envoie le perso de l'emplacement i (au plus une fois par minute, sauf `tout`). */
 export function envoyerOrdres(i: number, perso: Perso, a: Alerte, tout = false) {
@@ -18,7 +20,7 @@ export function envoyerOrdres(i: number, perso: Perso, a: Alerte, tout = false) 
   derniers.set(i, t);
   fetch(`${API}/ordres/${i}`, {
     method: 'PUT', keepalive: tout, headers: { authorization: `Bearer ${j}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ perso, maj: perso.maj, fin: a.fin, alerte: a.alerte, texte: a.texte }),
+    body: JSON.stringify({ perso, maj: perso.maj, fin: a.fin, alerte: a.alerte, texte: a.texte, alertes: a.alertes ?? [] }),
   }).catch(() => { /* hors ligne : la copie du navigateur suffit */ });
 }
 

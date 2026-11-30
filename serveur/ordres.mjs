@@ -4,6 +4,9 @@
 //   GET  /ordres          → { persos: [{ emplacement, perso, maj, fin, alerte }] }
 //   PUT  /ordres/<i>      ← { perso, maj, fin (horodatage ms ou null), alerte (vrai/faux), texte } : sauve et (re)programme l'alerte
 //   DELETE /ordres/<i>    → efface
+//   PUT /ordres/<i> peut aussi porter { alertes: [{ sorte, quand, titre, texte, actions }] } : notifications du téléphone (push.mjs)
+import { creerPush } from './push.mjs';
+
 export const ORDRES = {
   emplacements: 5,
   /** Taille maximale d'une sauvegarde idle. */
@@ -31,6 +34,8 @@ export function creerOrdres({ db, connecte, lireCorps, env = process.env, fetch:
   const json = (res, code, corps) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(corps)); };
   const emplacement = s => { const i = Number(s); return Number.isInteger(i) && i >= 0 && i < ORDRES.emplacements ? i : null; };
   const robot = env.DISCORD_BOT_TOKEN ?? '';
+  // « Ordres téléphone : » 12-14 : notifications du téléphone (serveur/push.mjs)
+  const push = creerPush({ db, fetch: f, maintenant });
 
   /** Message privé Discord : ouvre la conversation avec le joueur, puis y écrit. */
   async function messagePrive(discord, texte) {
@@ -52,19 +57,20 @@ export function creerOrdres({ db, connecte, lireCorps, env = process.env, fetch:
       catch (err) { console.warn('alerte ordres :', err.message); }
     }
   }
-  const minuterie = setInterval(() => { tour().catch(() => {}); }, ORDRES.periode);
+  const minuterie = setInterval(() => { tour().catch(() => {}); push.tour().catch(() => {}); }, ORDRES.periode);
   minuterie.unref();
 
   async function route(req, res, url) {
     const p = url.pathname, m = req.method;
     if (p !== '/ordres' && !p.startsWith('/ordres/')) return false;
+    if (await push.route(req, res, url, connecte, lireCorps)) return true;
     const c = connecte(req);
     if (!c) return json(res, 401, { erreur: 'connexion' }), true;
     if (m === 'GET' && p === '/ordres')
       return json(res, 200, { persos: q.tous.all(c.id).map(r => ({ emplacement: r.emplacement, perso: JSON.parse(r.donnees), maj: r.maj, fin: r.fin, alerte: !!r.alerte })), robot: !!robot }), true;
     const i = emplacement(p.slice('/ordres/'.length));
     if (i == null) return json(res, 404, { erreur: 'emplacement' }), true;
-    if (m === 'DELETE') { q.effacer.run(c.id, i); return json(res, 200, { ok: true }), true; }
+    if (m === 'DELETE') { q.effacer.run(c.id, i); push.planifier(c.id, i, null); return json(res, 200, { ok: true }), true; }
     if (m !== 'PUT') return json(res, 405, { erreur: 'methode' }), true;
     let b;
     try { b = await lireCorps(req); } catch (err) { return json(res, err.code === 413 ? 413 : 400, { erreur: err.code === 413 ? 'trop-gros' : 'json' }), true; }
@@ -73,7 +79,8 @@ export function creerOrdres({ db, connecte, lireCorps, env = process.env, fetch:
     if (donnees.length > ORDRES.tailleMax) return json(res, 413, { erreur: 'trop-gros' }), true;
     const fin = Number.isFinite(b.fin) && b.fin > 0 ? Math.round(b.fin) : null;
     q.ecrire.run(c.id, i, donnees, Number(b.maj) || maintenant(), fin, b.alerte ? 1 : 0, typeof b.texte === 'string' ? b.texte.slice(0, 500) : '');
+    push.planifier(c.id, i, b.alertes);
     return json(res, 200, { ok: true, robot: !!robot }), true;
   }
-  return { route, tour, fermer: () => clearInterval(minuterie) };
+  return { route, tour, push, fermer: () => clearInterval(minuterie) };
 }

@@ -1,11 +1,13 @@
 import type { World } from '../sim/world';
 import { exporterJoueur } from '../sim/sauvegarde';
-import { DONJONS_V1, exporterPilote, type SauvePilote } from '../sim/pilote';
-import { finEstimee, type RapportHorsLigne } from '../sim/ordresPartie';
+import { DONJONS_V1, exporterPilote, regleSac, type EtatPilote, type SauvePilote } from '../sim/pilote';
+import { finEstimee, reelDepuisJeu, type RapportHorsLigne } from '../sim/ordresPartie';
+import { estimer } from '../sim/estimations';
+import type { Player } from '../sim/player';
 import type { Demande, Reponse } from './horsLigneWorker';
 import { v } from './assetUrl';
 import type { Perso } from './persos';
-import { envoyerOrdres } from './ordresCompte';
+import { envoyerOrdres, type AlertePush } from './ordresCompte';
 
 /** « Diablofus en ordres » côté scène : hors ligne au retour (calculé dans un fil à part), vrai Coach, et ce que la
  *  sauvegarde du perso emporte (pilote, heure de départ, alerte Discord). */
@@ -46,8 +48,9 @@ function demander<K extends Reponse['k']>(d: Demande, attendu: K, avance?: (x: n
 
 /** Le hors ligne : la partie du perso jouée `secondes` (par tranches) dans le fil à part. */
 export function horsLigneFil(w: World, classId: string, secondes: number, avance: (x: number) => void) {
+  const coffre = w.coffre;
   const p = w.players[0], pilote: SauvePilote = { ...exporterPilote(p.pilote!), pause: false };
-  return demander({ k: 'horsLigne', urls: urls(), zone: w.opts.zone, classId, seed: (Math.random() * 2 ** 32) >>> 0, etat: exporterJoueur(w), pilote, secondes }, 'horsLigne', avance);
+  return demander({ k: 'horsLigne', urls: urls(), zone: w.opts.zone, classId, seed: (Math.random() * 2 ** 32) >>> 0, etat: exporterJoueur(w), pilote, secondes, coffre }, 'horsLigne', avance);
 }
 /** Vrai Coach (8C) : le donjon rejoué depuis l'entrée avec trois réglages. */
 export function coachFil(w: World, classId: string, donjon: string) {
@@ -62,5 +65,19 @@ export function sauverOrdres(w: World, perso: Perso, slot: number, tout = false)
   if (!e) return;
   perso.ordres = exporterPilote(e); perso.ordresQuitte = Date.now();
   const f = finEstimee(e, perso.ordresQuitte, perso.nom);
-  envoyerOrdres(slot, perso, { fin: f.fin, alerte: e.reglages.alerte !== false && !e.pause, texte: f.texte }, tout);
+  envoyerOrdres(slot, perso, { fin: f.fin, alerte: e.reglages.alerte !== false && !e.pause, texte: f.texte, alertes: e.pause ? [] : alertesPush(e, w.players[0], perso, f.fin) }, tout);
+}
+
+/** « Ordres téléphone : » 12A-12C : les notifications prévues au moment où l'on quitte (fin, niveau et sac estimés). */
+function alertesPush(e: EtatPilote, p: Player, perso: Perso, fin: number): AlertePush[] {
+  const t = perso.ordresQuitte ?? Date.now(), nom = perso.nom, est = estimer(e, p), l: AlertePush[] = [];
+  const quand = (s: number) => t + reelDepuisJeu(e, s / 60) * 60e3;
+  if (e.file.length) l.push({ sorte: 'fin', quand: fin, titre: `${nom} a fini sa file d'ordres`, texte: 'Viens voir ce qu\'il a rapporté, ou relance une file.',
+    actions: [{ action: 'rapport', titre: 'Voir le rapport' }, { action: 'nuit', titre: 'Relancer « Ma nuit »' }] });
+  if (est.niveau != null && quand(est.niveau) < fin) l.push({ sorte: 'niveau', quand: quand(est.niveau), titre: `${nom} passe niveau ${p.level + 1}`, texte: 'Estimé quand tu as quitté, à 20 % près.', actions: [{ action: 'pause', titre: 'Pause' }] });
+  if (est.sacPlein != null && est.sacPlein > 0 && quand(est.sacPlein) < fin) {
+    const r = regleSac(e), q = { coffre: 'range au coffre puis vend le reste', vendre: 'va vendre au Bastion', defaire: 'défait le Commun et le Rare sur place', demander: 'prend le premier choix (Coffre puis vendre)' }[r];
+    l.push({ sorte: 'sac', quand: quand(est.sacPlein), titre: `Sac plein pour ${nom}`, texte: `Comme tu l'as réglé, il ${q}, puis reprend son ordre.` });
+  }
+  return l;
 }

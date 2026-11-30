@@ -52,5 +52,6 @@
     { "id": "t6", "b": "stratege", "nom": "Plan B", "texte": "Après deux défaites, il change de zone sans attendre ta réponse.", "e": { "planB": 1 } },
     { "id": "t7", "b": "stratege", "nom": "Nuit blanche", "texte": "Le hors ligne compte à 100 % pendant 3 h au lieu de 2.", "e": { "pleinHorsLigne": 3600 } },
     { "id": "t8", "b": "stratege", "nom": "Grand stratège", "texte": "+10 % de rendement hors ligne.", "e": { "horsLigne": 0.1 } }
-  ]
+  ],
+  "positions": {"30":[0.5,-31.6],"95":[4,-18],"96":[10,-18],"97":[-0.6,-22.2],"98":[5.3,-25.8],"102":[-0.7,-11.3],"173":[6.7,-11.4],"335":[10.3,-26],"442":[-0.9,-0.6],"443":[1.9,-1.1],"444":[-1.5,-5],"445":[2.3,-4.4],"449":[4,0],"450":[1,-3]}
 }

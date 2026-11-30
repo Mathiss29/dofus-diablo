@@ -66,7 +66,7 @@ export function elementDominant(l: CoupRecu[]): string {
 }
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]!));
 /** 3C : le récapitulatif de mort en HTML. nomMonstre : type → nom ; res : résistance (%) du joueur à l'élément dominant. */
-export function recapMort(l: CoupRecu[], nomMonstre: (type: string) => string, res: number, plafond = 50): { tueur: string; html: string } {
+export function recapMort(l: CoupRecu[], nomMonstre: (type: string) => string, res: number, plafond = 50): { tueur: string; html: string; conseil: string } {
   const dernier = [...l].reverse().find(c => c.de), tueur = dernier?.de ? nomMonstre(dernier.de) : 'un coup venu de loin';
   const lignes = l.map(c => {
     const qui = c.de ? nomMonstre(c.de) : '', quoi = c.sort ? `${c.sort}${qui ? ` (${qui})` : ''}` : qui || 'Coup';
@@ -79,5 +79,5 @@ export function recapMort(l: CoupRecu[], nomMonstre: (type: string) => string, r
     : `Ta résistance ${nomElement(el)} est déjà au plafond : plus de Vitalité ou de soins aideront.`;
   const html = `<div class="t">Tué par ${esc(tueur)}</div>${lignes || '<div class="l"><span>Aucun coup noté</span></div>'}`
     + (l.length ? `<div class="l tot"><span>${l.length} dernier${l.length > 1 ? 's' : ''} coup${l.length > 1 ? 's' : ''}${d > 0 ? ` en ${d.toFixed(1).replace('.', ',')} s` : ''}</span><b>−${fr(tot)} PV</b></div><div class="c">${conseil}</div>` : '');
-  return { tueur, html };
+  return { tueur, html, conseil };
 }

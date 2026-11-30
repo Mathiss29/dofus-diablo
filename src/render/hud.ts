@@ -475,6 +475,10 @@ export class Hud {
   /** Place un module (6A) : position de départ + décalage choisi, gardé dans l'écran. */
   /** Écran du bas relié (« Écran du bas : » 6B) : le cadre du perso et le suivi des quêtes passent en bas, le haut s'allège. */
   basRelie = false;
+  /** « Ordres téléphone : » 1A : le monde est montré dans la vignette de l'écran des ordres, sans mini-carte. */
+  enVignette = false;
+  /** « Jeu au doigt : » les boutons tactiles remplacent la barre de sorts et la colonne de menus. */
+  tactile = false;
   /** Interfaces Thor 1C+1D : barre mini en mode console, qui glisse hors de l'écran après 5 s sans combat (0 = là, 1 = cachée). */
   private cacheBarre = 0; private combatT = 0;
   private enCombat(): boolean {
@@ -1157,19 +1161,21 @@ export class Hud {
     const Bv = this.boss, vis = !!boss;
     Bv.skull.setVisible(vis); Bv.name.setVisible(vis); Bv.hp.setVisible(vis);
     if (boss) {
-      const w = Math.min(520, W * 0.36), x = W / 2 - w / 2, y = 48;
-      panel(x - 40, y - 26, w + 60, 50);
-      bar(x, y + 2, w, 14, boss.hp / boss.maxHp, boss.furieux ? 0xe8471c : 0xc8352b);
-      g.fillStyle(C.gold, 1); g.fillRect(x + w * DANGER.furieux.seuil - 1, y - 1, 2, 20);   // 5A : marque de la phase Furieux
-      Bv.skull.setPosition(x - 20, y + 9).setDisplaySize(28, 28);
-      Bv.name.setPosition(W / 2, y - 10).setText(boss.furieux ? `${boss.def.name} · Furieux` : boss.def.name).setColor(boss.furieux ? '#ff8a6a' : '#ffe3b0');
+      // « Menus suite » 14C (téléphone) : barre fine tout en haut, le nom dessus, l'écran reste libre
+      const fine = this.tactile, w = fine ? Math.min(420, W * 0.34) : Math.min(520, W * 0.36), x = W / 2 - w / 2, y = fine ? 22 : 48;
+      if (!fine) panel(x - 40, y - 26, w + 60, 50);
+      bar(x, y + 2, w, fine ? 6 : 14, boss.hp / boss.maxHp, boss.furieux ? 0xe8471c : 0xc8352b);
+      g.fillStyle(C.gold, 1); g.fillRect(x + w * DANGER.furieux.seuil - 1, y - 1, 2, fine ? 10 : 20);   // 5A : marque de la phase Furieux
+      Bv.skull.setPosition(x - 20, y + (fine ? 5 : 9)).setDisplaySize(fine ? 18 : 28, fine ? 18 : 28);
+      Bv.hp.setVisible(!fine);
+      Bv.name.setPosition(W / 2, y - (fine ? 8 : 10)).setText(boss.furieux ? `${boss.def.name} · Furieux` : boss.def.name).setColor(boss.furieux ? '#ff8a6a' : '#ffe3b0');
       Bv.hp.setPosition(W / 2, y + 9).setText(`${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}`);
     }
 
     // --- Mini-carte et colonne de menus (haut droite) ---
     // Thor (2026-11-25, accord de Mathis) : écran du bas relié = pas de mini-carte en haut (la carte est en bas). Sa caméra
     // redessinait tout le monde une 2e fois à chaque image. Le nom du lieu, les images/s et les textes d'arène restent, remontés.
-    const sansMini = this.basRelie;
+    const sansMini = this.basRelie || this.enVignette;
     const colX = W - 12 - 36, mw = 210, mh = sansMini ? 0 : 150, [mx, my] = this.place('mini', colX - 10 - mw, 10, mw, mh + 20);
     // cadre seulement : l'intérieur est filmé par la caméra de la mini-carte, dessinée avant l'interface
     this.miniRect = [mx, my, mw, mh];
@@ -1313,7 +1319,7 @@ export class Hud {
     const gm = cleMenus !== this.cleMenus ? this.scene.make.graphics({}, false) : null;
     this.menus.forEach((m, i) => {
       // Thor : l'écran du bas relié a tous les menus (onglet Perso), la colonne de boutons de 10 px ne sert plus en haut
-      const y = top + bs / 2 + i * step, x = this.basRelie ? -9000 : colX + (36 - bs) / 2;
+      const y = top + bs / 2 + i * step, x = this.basRelie || this.tactile ? -9000 : colX + (36 - bs) / 2;
       this.rects.push([x, y - bs / 2, bs, bs]);
       if (gm) {
         const lx = (36 - bs) / 2, ly = y - top;
@@ -1336,7 +1342,7 @@ export class Hud {
       gm.generateTexture(k, 36, Math.max(1, this.menus.length * step)); gm.destroy();
       this.imMenus.setTexture(k).setPosition(colX, top).setVisible(true);
     }
-    if (this.imMenus.visible === this.basRelie && this.cleMenus) this.imMenus.setVisible(!this.basRelie);
+    if (this.imMenus.visible === (this.basRelie || this.tactile) && this.cleMenus) this.imMenus.setVisible(!(this.basRelie || this.tactile));
 
     // --- Barre du bas : XP, 6 sorts, clic droit, déplacement, potion, Rage ---
     // Interfaces Thor 1C+1D : en mode console, rangée fine sans cadre (icônes 40 % plus petites) qui se cache hors combat
@@ -1346,6 +1352,7 @@ export class Hud {
       const vise = this.combatT > 0 ? 0 : 1;
       this.cacheBarre += Phaser.Math.Clamp(vise - this.cacheBarre, -dt * 6, dt * 2.5);
     } else this.cacheBarre = 0;
+    if (this.tactile) this.cacheBarre = 1;
     const slot = mini ? 34 : 54, gap = mini ? 3 : 5, n = 6, hBarre = mini ? slot + 12 : slot + 44;
     const barW = n * slot + (n - 1) * gap, extra = slot + 14 + 10 + slot + gap + 16 + slot + gap + slot + 16 + 64;
     const totalW = barW + extra + 24, x0 = Math.round(W / 2 - totalW / 2), y0 = H - (mini ? 2 : 12) - hBarre + Math.round(this.cacheBarre * (hBarre + 60));

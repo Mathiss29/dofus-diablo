@@ -1,3 +1,4 @@
+import { tactileActif } from './tactile';
 import type { World } from '../sim/world';
 import { regions, renommee } from '../sim/renommee';
 import { v } from './assetUrl';
@@ -213,6 +214,11 @@ export class CarteMonde {
     if (!this.dispo) return false;
     await this.charger(this.monde);
     const u = this.versUnites(wx, wy); if (!u) return false;
+    this.suivreUnites(u, note);
+    return true;
+  }
+  /** Drapeau suivi par la flèche sur un point de la carte (unités de la carte). */
+  private suivreUnites(u: { x: number; y: number }, note: string) {
     const p = this.world.player, l = p.drapeaux.filter(d => d.note !== note.slice(0, NOTE_MAX));
     while (l.length >= MAX_DRAPEAUX) l.shift();
     l.push({ zone: this.zoneId, x: Math.round(u.x * 100) / 100, y: Math.round(u.y * 100) / 100, note: note.slice(0, NOTE_MAX) });
@@ -220,7 +226,6 @@ export class CarteMonde {
     this.onGeste({ drapeaux: l });
     p.drapeaux = l;   // tout de suite à l'écran ; la partie confirme à la prochaine image
     this.suivi = l.length - 1; this.dernierDyn = '';
-    return true;
   }
   fermer(silence = false) {
     if (!this.root) return;
@@ -284,7 +289,7 @@ export class CarteMonde {
     const ongs = Object.entries(CD.mondes).map(([m, d]) => `<span data-o="${m}">${esc(d.nom)}</span>`).join('') + '<span data-o="_douze">Monde des Douze</span>';
     root.innerHTML = `<div class="win carte"><div class="ttl"><b>Carte du monde</b><div class="ong">${ongs}</div><span class="xp"></span><span class="x" title="Fermer (Échap)"></span></div>
       <div class="corps"><div class="vue"><div class="cplan"></div><div class="nuit"></div>
-      <div class="zb"><span data-z="+" title="Zoomer">+</span><span data-z="-" title="Dézoomer">−</span><span data-z="moi" class="mot" title="Me recentrer (Espace)">Moi</span><span data-z="tout" class="mot" title="Tout le monde">Tout</span></div>
+      <div class="zb"><span data-z="+" title="Zoomer">+</span><span data-z="-" title="Dézoomer">−</span><span data-z="moi" class="mot" title="Me recentrer (Espace)">Moi</span><span data-z="tout" class="mot" title="Tout le monde">Tout</span>${tactileActif() ? '<span data-z="tiroir" title="Filtres">☰</span>' : ''}</div>
       <div class="co"></div></div>
       <div class="panneau"><input type="text" placeholder="Chercher un lieu, un monstre, une ressource, un PNJ…" spellcheck="false"><div class="res"></div>
       <h5>Afficher</h5>${FILTRES.map(([f, n]) => `<label class="ck"><input type="checkbox" data-f="${f}" ${this.filtres[f] ? 'checked' : ''}>${n}</label>`).join('')}
@@ -305,7 +310,7 @@ export class CarteMonde {
     root.querySelectorAll<HTMLElement>('.zb span').forEach(b => b.addEventListener('click', () => {
       const z = b.dataset.z;
       if (z === '+' || z === '-') { const r = this.vue.getBoundingClientRect(); this.zoomer(r.width / 2, r.height / 2, z === '+' ? 1.4 : 1 / 1.4); }
-      else if (z === 'moi') this.recentrer(); else this.toutVoir();
+      else if (z === 'moi') this.recentrer(); else if (z === 'tiroir') root.classList.toggle('tiroir'); else this.toutVoir();
     }));
     const champ = root.querySelector('.panneau input[type=text]') as HTMLInputElement;
     champ.addEventListener('input', () => this.chercher(champ.value));
@@ -330,8 +335,17 @@ export class CarteMonde {
   private ecouterVue() {
     const vue = this.vue;
     let drag: { x: number; y: number; bouge: boolean; u: { x: number; y: number } | null } | null = null;
+    // « Menus téléphone » 13B : pincer à deux doigts pour zoomer
+    const doigts = new Map<number, { x: number; y: number }>();
+    let pince: { d: number } | null = null;
+    const ecart = () => { const [a, b] = [...doigts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
     vue.addEventListener('pointerdown', e => {
-      if ((e.target as HTMLElement).closest('.edit, .zb, .dr')) return;
+      if ((e.target as HTMLElement).closest('.edit, .zb, .dr, .bulle')) return;
+      if (e.pointerType === 'touch') {
+        if (e.isPrimary) { doigts.clear(); pince = null; }
+        doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (doigts.size === 2) { drag = null; pince = { d: ecart().d }; this.root?.querySelector('.bulle')?.remove(); return; }
+      }
       this.fermerEdit();
       const r = vue.getBoundingClientRect(), u = this.P ? this.p2u((e.clientX - r.left - this.pos.x) / this.zoom, (e.clientY - r.top - this.pos.y) / this.zoom) : null;
       if (u && e.button === 2 && this.estIci()) { this.poserDrapeau(u.x, u.y); return; }
@@ -339,10 +353,40 @@ export class CarteMonde {
       drag = { x: e.clientX - this.pos.x, y: e.clientY - this.pos.y, bouge: false, u: e.button === 0 ? u : null }; vue.classList.add('drag'); vue.setPointerCapture(e.pointerId);
     });
     vue.addEventListener('pointermove', e => {
+      if (doigts.has(e.pointerId)) doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pince && doigts.size === 2) {
+        const c = ecart(), r = vue.getBoundingClientRect();
+        if (pince.d > 0) this.zoomer(c.mx - r.left, c.my - r.top, c.d / pince.d);
+        pince.d = c.d; return;
+      }
+      if (drag && e.pointerType === 'touch' && !drag.bouge && Math.hypot(e.clientX - this.pos.x - drag.x, e.clientY - this.pos.y - drag.y) < 8) return;
       if (drag) { this.pos = { x: e.clientX - drag.x, y: e.clientY - drag.y }; drag.bouge = true; this.appliquer(); return; }
       this.survoler(e);
     });
-    vue.addEventListener('pointerup', () => {
+    const lacher = (e: PointerEvent) => { doigts.delete(e.pointerId); if (doigts.size < 2) pince = null; };
+    vue.addEventListener('pointercancel', e => { lacher(e); drag = null; vue.classList.remove('drag'); });
+    vue.addEventListener('pointerup', e => {
+      const pincait = !!pince || doigts.size > 1; lacher(e);
+      if (pincait) { drag = null; vue.classList.remove('drag'); return; }
+      // « Menus téléphone » 13C : toucher un lieu = sa fiche, avec « Y aller » (la flèche des quêtes)
+      if (e.pointerType === 'touch' && drag && !drag.bouge && drag.u && !this.world.player.monte) {
+        const u = drag.u; drag = null; vue.classList.remove('drag');
+        this.survol = -1; this.survoler(e);
+        let b = this.root?.querySelector<HTMLElement>('.bulle') ?? null;
+        if (!b && this.root && this.estIci() && this.onglet !== '_douze') {
+          b = document.createElement('div'); b.className = 'bulle'; b.innerHTML = `<h4>[${Math.floor(u.x)}, ${Math.floor(u.y)}]</h4>`; this.vue.appendChild(b);
+        }
+        if (b && this.estIci()) {
+          const nom = b.querySelector('h4')?.textContent ?? 'Lieu';
+          const y = document.createElement('div'); y.className = 'aller'; y.innerHTML = '<span data-a="y">Y aller</span><span data-a="x">Fermer</span>';
+          y.addEventListener('click', ev => {
+            const a = (ev.target as HTMLElement).dataset.a;
+            if (a === 'y') { this.suivreUnites(u, nom); this.fermer(); } else { b.remove(); this.survol = -1; }
+          });
+          b.appendChild(y);
+        }
+        return;
+      }
       // « Montures : » 10A : monté, un clic (sans glisser) sur la carte = la monture y court toute seule
       const d = drag; drag = null; vue.classList.remove('drag');
       if (d?.u && !d.bouge && this.world.player.monte && this.estIci()) {
@@ -350,7 +394,7 @@ export class CarteMonde {
         if (q) { this.onGeste({ course: q }); this.fermer(); }
       }
     });
-    vue.addEventListener('pointerleave', () => { this.survol = -1; this.root?.querySelector('.bulle')?.remove(); if (this.surCanvas) this.surCanvas.style.display = 'none'; });
+    vue.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; this.survol = -1; this.root?.querySelector('.bulle')?.remove(); if (this.surCanvas) this.surCanvas.style.display = 'none'; });
     vue.addEventListener('wheel', e => {
       e.preventDefault(); e.stopPropagation();
       const rr = vue.getBoundingClientRect();

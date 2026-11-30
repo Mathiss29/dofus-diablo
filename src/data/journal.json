@@ -2533,10 +2533,31 @@
               "Touche 8",
               "Montures"
             ]
+          },
+          {
+            "titre": "Diablofus se joue au téléphone",
+            "phrase": "Joystick au pouce, sorts en arc autour d'Attaque, Bond d'un balayage : tout se joue au doigt.",
+            "details": "Fenêtres en plein écran, sac au doigt, carte qu'on pince, tchat à réponses rapides et accueil refait. Tout se règle dans Options › Téléphone.",
+            "icone": "options",
+            "etiquettes": [
+              "Téléphone",
+              "Options › Téléphone"
+            ]
+          },
+          {
+            "titre": "Diablofus en ordres dans la poche",
+            "phrase": "La page des ordres passe en portrait, avec des notifications et des raccourcis sur l'écran d'accueil.",
+            "details": "Une décision à prendre arrive en notification à boutons. Le rapport se lit en cartes.",
+            "icone": "quete",
+            "etiquettes": [
+              "Diablofus en ordres",
+              "Téléphone"
+            ]
           }
         ],
         "Corrections": [
-          "Un petit né dans un enclos plein prévient enfin qu'il attend à l'étable, au lieu de s'y ranger sans rien dire."
+          "Un petit né dans un enclos plein prévient enfin qu'il attend à l'étable, au lieu de s'y ranger sans rien dire.",
+          "Téléphone : l'accueil n'affiche plus les boutons de la manette et la page ne zoome plus au pincement."
         ],
         "En coulisses": [
           "Arbre généalogique, races possibles des croisements et couples déjà possédés reliés au carnet des races."
