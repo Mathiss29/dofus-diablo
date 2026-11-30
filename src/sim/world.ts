@@ -503,7 +503,7 @@ export class World {
     // (l'éditeur de placement les refait à la demande), un monde du serveur passe d'environ 80 à 20 Mo
     if (open && !opts.sansGroupes) { this.spawnGroups(); this.analyses.clear(); }
     if (open?.havreSac?.poutch != null) this.poserPoutch(open.havreSac.poutch);
-    if (open?.havreSac && this.player.v06 && this.map instanceof WorldGrid) { this.deco = new DecoHavreSac(this, this.map); this.deco.installer(); }
+    if (open?.havreSac && !open.havreSac.annexe && this.player.v06 && this.map instanceof WorldGrid) { this.deco = new DecoHavreSac(this, this.map); this.deco.installer(); }
     if (open) this.visiter(opts.zonesVues ?? []);
     if (open && (opts.arrivee || opts.position || opts.zaap)) this.proteger();
   }
@@ -745,6 +745,11 @@ export class World {
   arriver([tag, c]: [string, number]) {
     const wg = this.worldGrid;
     if (!wg?.mapByTag(tag)) return;
+    if (c < 0) {   // retour de l'annexe d'enclos : devant la porte de l'enclos du thème posé
+      const po = this.portes.find(p => p.vers?.zone === 'enclos');
+      if (po) { this.traverser(po.ends[0], ''); this.events.length = 0; }
+      return;
+    }
     const q = wg.cellToWorld(wg.cellOf(tag, c));
     this.traverser({ tag, ...wg.nearestFree(q.x, q.y, wg.freeByMap.get(tag)!) }, '');
     this.events.length = 0;   // pas d'annonce de porte à l'arrivée
@@ -783,6 +788,7 @@ export class World {
     for (const dj of this.zone.open!.donjons ?? []) if (dj.arene && !Object.keys(dj.salles).length) ancienne.set(dj.arene.tag, dj);
     for (const d of this.zone.open!.portes ?? []) {
       if (d.v03 && !this.player.v03) continue;
+      if (d.v07 && !this.v07Ouvert) continue;   // enclos du Havre-Sac (0.7)
       if (wg.mapByTag(d.a[0])?.essai && !this.essaiOuvert) continue;   // 0.4 cachée : portes d'Amakna en partie de test
       if ((wg.mapByTag(d.a[0])?.v06 || wg.mapByTag(d.b[0])?.v06) && !this.v06Ouvert) continue;   // 0.6 cachée (bateau de Frigost…)
       if ((wg.mapByTag(d.a[0])?.v07 || wg.mapByTag(d.b[0])?.v07) && !this.v07Ouvert) continue;   // 0.7 cachée (bateaux d'Otomaï et de Pandala…)
@@ -799,7 +805,7 @@ export class World {
         const q = wg.cellToWorld(wg.cellOf(d.a[0], d.a[1])), a = { tag: d.a[0], ...wg.nearestFree(q.x, q.y, wg.freeByMap.get(d.a[0])!) };
         const dz = d.dessin && wg.cellToWorld(wg.cellOf(d.a[0], d.dessin[0]));
         this.portes.push({ nom: d.nom, ends: [a, a], verrou: false, sens: true, vers: { zone: d.zone, arrivee: d.b },
-          dessin: dz ? { ...dz, rx: d.dessin![1], ry: d.dessin![2] } : undefined });
+          dessin: dz ? { ...dz, rx: d.dessin![1], ry: d.dessin![2] } : undefined, ...(d.marque ? { marque: true } : {}) });
         continue;
       }
       if (!wg.mapByTag(d.a[0]) || !wg.mapByTag(d.b[0])) continue;   // intérieur pas (encore) exporté dans ce monde
@@ -850,7 +856,7 @@ export class World {
       p.stopMove(); q.t -= dt;
       if (q.t > 0) return;
       this.passage = null;
-      if (q.vers) { this.emit({ k: 'changeZone', zone: q.vers.zone, arrivee: q.vers.arrivee, nom: q.nom }); return; }
+      if (q.vers) { this.emit({ k: 'changeZone', zone: q.vers.zone, arrivee: q.vers.arrivee, nom: q.nom, ...(this.dansHavreSac && this.retour ? { retour: this.retour } : {}) }); return; }
       this.traverser(q.to, q.nom);
       return;
     }

@@ -540,6 +540,8 @@ export class Hud {
   private pastille!: Txt;
   /** Menu des succès 8C : pastille sur le bouton Succès (récompenses à récupérer). */
   private pastilleSucces!: Txt;
+  /** « Enclos : 6C » : pastille sur le bouton Montures (naissances, adultes, retours d'expédition pas encore vus). */
+  private pastilleMontures!: Txt;
   /** 8B : clic sur la ligne « Succès : … » du suivi, branché par la scène (ouvre la fiche). */
   onSucces: (id: string) => void = () => {};
   private succesId = '';
@@ -719,6 +721,7 @@ export class Hud {
     this.menuTip = txt(12, { backgroundColor: '#14130f', padding: { x: 6, y: 3 } }, 9).setOrigin(1, 0.5).setVisible(false);
     this.pastille = txt(10, { ...bold, color: '#ffffff', backgroundColor: '#d8402f', padding: { x: 4, y: 1 }, strokeThickness: 0 }, 6).setOrigin(0.5).setVisible(false);
     this.pastilleSucces = txt(10, { ...bold, color: '#ffffff', backgroundColor: '#d8402f', padding: { x: 4, y: 1 }, strokeThickness: 0 }, 6).setOrigin(0.5).setVisible(false);
+    this.pastilleMontures = txt(10, { ...bold, color: '#ffffff', backgroundColor: '#d8402f', padding: { x: 4, y: 1 }, strokeThickness: 0 }, 6).setOrigin(0.5).setVisible(false);
     for (const [icon, label, key] of MENUS) {
       if (icon === 'campagne' && !world.quetes?.campagneOuverte) continue;
       if (icon === 'hdv' && !world.opts.hdv) continue;
@@ -1324,6 +1327,7 @@ export class Hud {
       m.zone.setPosition(x + bs / 2, y).setSize(bs, bs);
       if (m.label === 'Social') { const n = this.pastilleSocial(); this.pastille.setVisible(n > 0).setText(String(n)).setPosition(x + bs - 3, y - bs / 2 + 4); }
       if (m.label === 'Succès') { const n = world.quetes?.nbARecuperer ?? 0; this.pastilleSucces.setVisible(n > 0).setText(String(n)).setPosition(x + bs - 3, y - bs / 2 + 4); }
+      if (m.label === 'Montures') { const n = world.player.ecurie.nouvelles; this.pastilleMontures.setVisible(n > 0).setText(String(n)).setPosition(x + bs - 3, y - bs / 2 + 4); }
     });
     if (gm) {
       this.cleMenus = cleMenus;

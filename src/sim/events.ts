@@ -217,6 +217,8 @@ export type SimEvent =
   | { k: 'sauvageRare'; x: number; y: number; race: string }
   | { k: 'montureNee'; joueur: number; race: string; nom: string; gen: number }
   | { k: 'montureExpedition'; joueur: number; nom: string; butin: Record<string, number>; blessee: boolean }
+  /** « Enclos : 6A-6B » : une monture devient adulte ; un petit né sans place à l'enclos attend à l'étable. */
+  | { k: 'montureAdulte'; joueur: number; nom: string } | { k: 'enclosPlein'; joueur: number; nom: string }
   /** « Familiers : » 6A : nouveau familier dans la Ménagerie (n = combien en tout). */
   | { k: 'menagerie'; id: string; nom: string; n: number }
   | { k: 'fusion'; de: string; vers: string; n: number }
