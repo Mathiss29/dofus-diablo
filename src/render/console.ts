@@ -2,6 +2,7 @@
 // barre de sorts mini qui se cache hors combat, textes plus grands, réglage « Thor » appliqué au premier lancement.
 // Options › Manette › Mode console : auto (petit écran tactile ou manette branchée), oui, non. Le PC ne change pas.
 import { appliNative, manetteActive } from './manette';
+import { ecranAuDoigt } from './tactile';
 
 export type ReglageConsole = 'auto' | 'oui' | 'non';
 let reglage: ReglageConsole = 'auto';
@@ -15,7 +16,7 @@ function manetteBranchee(): boolean {
 /** Petit écran (≤ 720 px CSS de haut) tenu à la main : tactile sans souris, ou manette branchée. */
 export function petitEcranConsole(): boolean {
   if (typeof window === 'undefined' || window.innerHeight > 720) return false;
-  const tactile = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+  const tactile = ecranAuDoigt();
   return tactile || manetteBranchee() || manetteActive() || !!appliNative();   // « Confort 2 : » 1A : l'appli Thor
 }
 export function modeConsole(): boolean {

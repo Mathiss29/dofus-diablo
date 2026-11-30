@@ -18,6 +18,13 @@ export function tactileActif(): boolean {
   if (typeof window === 'undefined') return false;
   try { const f = localStorage.getItem('diablofus.tactile'); if (f === 'oui' || f === 'non') return f === 'oui'; } catch { /* rien */ }
   if (/doigt/.test(location.hash)) return true;
+  return ecranAuDoigt();
+}
+/** Écran tenu au doigt. Un téléphone Android qui accepte un stylet (Honor Magic V5…) annonce aussi un pointeur « fin » :
+ *  tout Android tactile passe donc au doigt (forçable par `diablofus.tactile` = 'non'). */
+export function ecranAuDoigt(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (/Android/i.test(navigator.userAgent) && navigator.maxTouchPoints > 0) return true;
   return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 }
 

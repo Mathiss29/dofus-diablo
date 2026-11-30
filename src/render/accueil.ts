@@ -606,10 +606,11 @@ export class Accueil {
   }
 
   private render() {
-    const thor = this.thor = modeConsole();
+    // « Menus suite » (téléphone) : pages de la console, au doigt (pas de boutons de manette, onglets en bas).
+    // Un téléphone déplié (Honor Magic V5 : ~830 px CSS de haut) dépasse la hauteur « console » : le doigt suffit.
+    const tel = this.tel = tactileActif() && !manetteActive();
+    const thor = this.thor = modeConsole() || tel;
     this.root.classList.toggle('thor', thor);
-    // « Menus suite » (téléphone) : pages de la console, au doigt (pas de boutons de manette, onglets en bas)
-    const tel = this.tel = thor && tactileActif() && !manetteActive();
     this.root.classList.toggle('tel', tel);
     document.documentElement.classList.toggle('tel', tel || !!document.getElementById('tactile'));
     // Accueil Thor : pages refaites pour l'écran de la console (création hors potion, accueil, persos) ; les autres gardent celles du PC, mises à l'échelle
