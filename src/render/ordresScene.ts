@@ -46,8 +46,9 @@ function demander<K extends Reponse['k']>(d: Demande, attendu: K, avance?: (x: n
 
 /** Le hors ligne : la partie du perso jouée `secondes` (par tranches) dans le fil à part. */
 export function horsLigneFil(w: World, classId: string, secondes: number, avance: (x: number) => void) {
+  const coffre = w.coffre;
   const p = w.players[0], pilote: SauvePilote = { ...exporterPilote(p.pilote!), pause: false };
-  return demander({ k: 'horsLigne', urls: urls(), zone: w.opts.zone, classId, seed: (Math.random() * 2 ** 32) >>> 0, etat: exporterJoueur(w), pilote, secondes }, 'horsLigne', avance);
+  return demander({ k: 'horsLigne', urls: urls(), zone: w.opts.zone, classId, seed: (Math.random() * 2 ** 32) >>> 0, etat: exporterJoueur(w), pilote, secondes, coffre }, 'horsLigne', avance);
 }
 /** Vrai Coach (8C) : le donjon rejoué depuis l'entrée avec trois réglages. */
 export function coachFil(w: World, classId: string, donjon: string) {

@@ -716,6 +716,7 @@ export class ZoneScene extends Phaser.Scene {
           horsLigneFil(this.world, this.classId, s, ecran.avance).then(r => {
             perso.etat = { ...r.etat, zone: r.zone }; perso.ordres = r.pilote; perso.ordresQuitte = Date.now(); perso.maj = Date.now();
             sauverPerso(this.slot, perso); garderRapport(r.rapport);
+            if (r.coffre) sauverCoffre(this.sorteCoffre, r.coffre);   // « Ordres téléphone : » 20A : rangé au coffre pendant l'absence
             ecran.fin(); this.scene.restart({ slot: this.slot });
           }, err => {
             console.warn('hors ligne :', err);

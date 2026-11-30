@@ -3,13 +3,16 @@ import { WorldGrid } from './gridmap';
 import { World } from './world';
 import type { Player } from './player';
 import { BOUTIQUES, FAMILIERS, GAME_DATA, ITEMS, QUETES, RECOLTES } from './data';
+import type { Coffre } from './coffre';
 import { exporterJoueur, restaurerJoueur, type EtatJoueur } from './sauvegarde';
 import { PLAN } from './planificateur';
-import { entreesPilote, exporterPilote, noter, nomOrdre, oublierMonde, restaurerPilote, bonus, type SauvePilote, type EtatPilote } from './pilote';
+import { entreesPilote, exporterPilote, regleSac, noter, nomOrdre, oublierMonde, restaurerPilote, bonus, type SauvePilote, type EtatPilote } from './pilote';
 
 /** « Diablofus en ordres » : une partie sans affichage, conduite par le pilote (hors ligne dans un Web Worker, Coach, tests).
  *  Les changements de zone (portail Incarnam ↔ Astrub) recréent le monde, comme l'affichage le fait en relançant la scène. */
-export interface PartieOpts { mondes: Record<string, WorldData>; zone: string; classId: string; seed: number; etat?: EtatJoueur | null; pilote?: SauvePilote | null; aujourdhui?: string }
+export interface PartieOpts { mondes: Record<string, WorldData>; zone: string; classId: string; seed: number; etat?: EtatJoueur | null; pilote?: SauvePilote | null; aujourdhui?: string;
+  /** Coffre partagé des persos en ordres : l'ordre « Déposer au coffre » y range pendant le hors ligne. */
+  coffre?: Coffre }
 
 export class PartieOrdres {
   w!: World;
@@ -29,7 +32,7 @@ export class PartieOrdres {
     if (!data) { this.manque = monde; return; }
     const seed = (this.o.seed + (this.w ? Math.floor(this.w.time * 1000) : 0)) >>> 0;
     const w = new World({ data: GAME_DATA, zone, map: new WorldGrid(data), seed, classId: this.o.classId, items: ITEMS, quetes: QUETES, boutiques: BOUTIQUES,
-      familierXp: FAMILIERS.xp, recoltes: RECOLTES, aujourdhui: this.o.aujourdhui ?? '2026-11-29', tuto: false, arrivee, reprise: etat?.quetes });
+      familierXp: FAMILIERS.xp, recoltes: RECOLTES, coffre: this.w?.coffre ?? this.o.coffre, aujourdhui: this.o.aujourdhui ?? '2026-11-29', tuto: false, arrivee, reprise: etat?.quetes });
     if (etat) restaurerJoueur(w, etat);
     else w.player.learnSpells(null);
     w.player.pilote = restaurerPilote(w.player, pilote);
@@ -117,7 +120,7 @@ export function horsLigne(pa: PartieOrdres, secondes: number, avance?: (part: nu
         let f = reste / sim * HORS_LIGNE.calage;
         // le sac se remplit aussi pendant le reste : autant d'allers-retours au Bastion en moins de temps de chasse
         const objets = (b.objets - a.objets) * f, voyages = objets / Math.max(10, pa.p.tailleSac);
-        if (voyages > 0 && pa.e.reglages.reflexes.sacPlein) f *= Math.max(0.3, 1 - voyages * HORS_LIGNE.voyage / reste);
+        if (voyages > 0 && regleSac(pa.e) !== 'defaire') f *= Math.max(0.3, 1 - voyages * HORS_LIGNE.voyage / reste);
         const c = pa.e.cours, dk = b.tues - a.tues;
         // ne pas dépasser la fin de l'ordre (monstres ou minutes)
         if (o1 && c && (o1.k === 'chasser' || o1.k === 'recolter')) {
@@ -222,7 +225,7 @@ export function finEstimee(e: EtatPilote, depuis: number, nom: string): { fin: n
       if (!Number.isFinite(m)) { borne = false; return; }
       jeu += Math.max(0, m);
     } else if (o.k === 'donjon') jeu += 5 * Math.max(0, o.fois - (c?.faits ?? 0));
-    else jeu += o.k === 'vendre' ? 1.5 : 1;
+    else jeu += o.k === 'vendre' ? 1.5 : o.k === 'coffre' ? (o.vendre ? 2 : 1) : 1;
   });
   const plein = (HORS_LIGNE.plein + bonus(e, 'pleinHorsLigne')) / 60, max = HORS_LIGNE.max / 60;
   const reel = jeu <= plein ? jeu : plein + (jeu - plein) / HORS_LIGNE.reduit;
