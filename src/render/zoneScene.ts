@@ -1325,6 +1325,7 @@ export class ZoneScene extends Phaser.Scene {
     this.hud.reglages = r; this.hud.flecheQuete = r.flecheQuete;
     this.fx.chiffres = r.chiffres; this.fx.tailleChiffres = (r.tailleChiffres === 'petite' ? 0.8 : r.tailleChiffres === 'grande' ? 1.3 : 1) * (modeConsole() ? 1.3 : 1);   // Interfaces Thor 5A
     EntityView.barresVie = r.barresVie;
+    EntityView.nomsElites = !!this.tactile;
     // 7A : échelle de l'interface (caméra de l'interface zoomée depuis le coin haut gauche ; les fenêtres en CSS)
     // Fluidité 3A : résolution du rendu (le canevas est redimensionné, les caméras suivent à l'image suivante)
     if (modeDensite() !== r.resolution) { reglerDensite(r.resolution); this.game.scale.refresh(); this.time.delayedCall(400, () => this.game.scale.refresh()); }   // (2e passe : à la création de la scène, la première ne prenait pas)
@@ -1369,6 +1370,7 @@ export class ZoneScene extends Phaser.Scene {
         if (this.manRecolte) { this.manRecolte = false; this.recolteMaintenu = false; }
       },
       interaction: () => { const i = this.interactionA(); return i ? { verbe: verbeInteraction(i.k), faire: () => this.interagir(i) } : null; },
+      ficheSort: c => { const id = this.world.player.bar[c]; return id ? spellTipHtml(this.world.player, id) : ''; },
       sort: (c, phase) => {
         const id = p().bar[c];
         if (phase === 'debut') { if (id) { this.aimId = id; this.aimKey = 'tactile'; } return; }
@@ -1433,7 +1435,7 @@ export class ZoneScene extends Phaser.Scene {
   /** Chaque image : les commandes tactiles suivent la partie ; l'objet choisi dans la bulle (13A) se porte dès qu'il est dans le sac. */
   private suivreTactile() {
     if (!this.tactile) return;
-    this.tactile.maj(); this.suiviFenetre?.();
+    this.tactile.maj(); this.suiviFenetre?.(); EntityView.nomsElites = true;
     document.documentElement.style.setProperty('--tt', String(this.reglages.telTexte ?? 1.1));   // 22A + 22B
     const e = this.tactileEquiper, p = this.world.player;
     if (e && p.bag.some(it => it.uid === e.uid)) { this.tactileEquiper = null; if (!p.equip(e.uid)) this.hud.toast('Impossible d\'équiper cet objet'); }

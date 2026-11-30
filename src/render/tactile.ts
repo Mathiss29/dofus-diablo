@@ -37,6 +37,8 @@ export interface JeuTactile {
   /** Ce que le bouton Attaque fait ici hors combat (Parler, Voyager…), ou null. */
   interaction(): { verbe: string; faire(): void } | null;
   sort(caseBarre: number, phase: 'debut' | 'fin' | 'annule'): void;
+  /** « Menus suite » 4A+5A : la fiche d'un sort (HTML), montrée à l'appui long sans le lancer. */
+  ficheSort?(caseBarre: number): string;
   visee(d: Vec | null): void;
   bond(): void;
   potion(): void;
@@ -97,6 +99,8 @@ const CSS = `
 #tactile .rouge{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px 18px #c0392b;opacity:0;transition:opacity .3s}
 #tactile .rouge.on{opacity:1;animation:tac-bat 1s infinite}
 @keyframes tac-bat{50%{opacity:.55}}
+#tactile .fsort{position:absolute;max-width:min(360px,52vw);max-height:80vh;overflow:auto;background:#14130ff2;border:1px solid #e6b85c;border-radius:10px;padding:10px 12px;pointer-events:none;font:13px/1.4 Lexend,sans-serif;color:#e9e3cf;box-shadow:0 6px 18px #000a;z-index:5}
+#tactile .fsort small{display:block;margin-top:6px;color:#9b937c;font-size:11px}
 #tactile .mieux{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:min(92vw,520px);background:#14130ff0;border:1px solid #e6b85c;border-radius:12px;padding:6px 8px;pointer-events:auto;box-shadow:0 6px 18px #000a}
 #tactile .mieux img{width:38px;height:38px;object-fit:contain}
 #tactile .mieux span{font-size:12px;line-height:1.3;flex:1}
@@ -179,7 +183,7 @@ export class Tactile {
   /** Doigts posés sur la zone de jeu. */
   private doigts = new Map<number, { x0: number; y0: number; x: number; y: number; t0: number; mode: 'attente' | 'joy' | 'suivre' | 'balaye' | 'pince' | 'bord'; gauche: boolean }>();
   private pince: { d0: number; pas: number } | null = null;
-  private vise: { id: number; i: number; cx: number; cy: number; sorti: boolean; annule: boolean } | null = null;
+  private vise: { id: number; i: number; cx: number; cy: number; sorti: boolean; annule: boolean; fiche: boolean } | null = null;
   private attTenu: number | null = null;
   private attCtx: { verbe: string; faire(): void } | null = null;
   private potTenu: { id: number; t: number; roue: boolean; cx: number; cy: number } | null = null;
@@ -301,8 +305,10 @@ export class Tactile {
         const c = this.caseDe(i); if (c == null || this.vise) return;
         b.setPointerCapture(e.pointerId);
         const r = b.getBoundingClientRect();
-        this.vise = { id: e.pointerId, i: c, cx: r.left + r.width / 2, cy: r.top + r.height / 2, sorti: false, annule: false };
+        const v = this.vise = { id: e.pointerId, i: c, cx: r.left + r.width / 2, cy: r.top + r.height / 2, sorti: false, annule: false, fiche: false };
         b.classList.add('on'); this.jeu.sort(c, 'debut');
+        // 4A : doigt posé sans bouger = la fiche du sort ; on relâche, elle se ferme et le sort n'est pas lancé
+        setTimeout(() => { if (this.vise === v && !v.sorti) this.montrerFicheSort(v, b); }, 520);
       });
       b.addEventListener('pointermove', e => this.viseBouge(e));
       b.addEventListener('pointerup', e => this.viseFin(e, b, false));
@@ -434,12 +440,23 @@ export class Tactile {
   private viseFin(e: PointerEvent, b: HTMLElement, annule: boolean) {
     const s = this.vise; if (!s || s.id !== e.pointerId) return;
     this.vise = null; b.classList.remove('on');
+    if (s.fiche) { this.ficheEl?.remove(); this.ficheEl = null; this.el.classList.remove('vise'); this.jeu.sort(s.i, 'annule'); this.jeu.visee(null); return; }
     const dist = Math.hypot(e.clientX - s.cx, e.clientY - s.cy), k = +getComputedStyle(this.el).getPropertyValue('--k') || 1;
     const surX = this.annul.classList.contains('sur'), retour = s.sorti && dist < 24 * k;   // 5B + 5C
     this.el.classList.remove('vise'); this.annul.classList.remove('sur');
     this.jeu.sort(s.i, annule || surX || retour ? 'annule' : 'fin');
     this.jeu.visee(null);
     if (!annule && !surX && !retour) this.vibrer(10);
+  }
+  private ficheEl: HTMLElement | null = null;
+  private montrerFicheSort(v: { i: number; fiche: boolean }, b: HTMLElement) {
+    const html = this.jeu.ficheSort?.(v.i); if (!html) return;
+    v.fiche = true; this.jeu.visee(null); this.vibrer(8);
+    this.ficheEl?.remove();
+    const f = this.ficheEl = document.createElement('div'); f.className = 'fsort'; f.innerHTML = `${html}<small>Relâche : la fiche se ferme. Le sort n'est pas lancé.</small>`;
+    this.el.appendChild(f);
+    const r = b.getBoundingClientRect(), W = innerWidth;
+    f.style.right = `${Math.max(8, W - r.left + 12)}px`; f.style.bottom = `${Math.max(8, innerHeight - r.bottom)}px`;
   }
   private annulerTout() {
     for (const [id, d] of this.doigts) { if (d.mode === 'suivre') this.souris('mouseup', d.x, d.y); this.doigts.delete(id); }
