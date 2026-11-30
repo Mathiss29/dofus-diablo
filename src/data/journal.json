@@ -2487,7 +2487,8 @@
           "Chargement : astuces à jour (boss du monde, invasions, forgemagie, Sufokia), avec tes touches à toi.",
         "Havre-Sac : la rangée des métiers de l'établi ne recouvre plus les recettes, la fenêtre reprend sa place.",
         "Carnet des Fêlures : la liste des actes s'affiche en entier, plus de minuscule cadre vide à gauche.",
-          "Montures : ton perso est bien assis sur sa Dragodinde ou son Muldo, avec la pose officielle de Dofus 3."
+          "Montures : ton perso est bien assis sur sa Dragodinde ou son Muldo, avec la pose officielle de Dofus 3.",
+          "Monstres : 366 sorts retrouvent leur vrai geste et 120 sorts leur effet visuel officiel de Dofus 3."
         ],
         "En coulisses": [
           "Flèche de quête : « par le Zaap, vers Cimetière » dit que le Zaap nommé est celui d'arrivée.",
@@ -2496,7 +2497,71 @@
           "Panneau de test : Blop et dalas forcés, campagne au chapitre voulu, sorts 91-120 sous leur niveau.",
           "Panneau de test : vue « joueur public » et liste d'essai de toute la 0.7 avant la sortie.",
           "Panneau de test : un pilote qui joue ton perso seul, premier pas du jeu « Diablofus en ordres ».",
-        "Discord : les posts des forums bugs et idées ont un statut Ouvert, En cours ou Fermé, à changer soi-même."
+          "Diablofus en ordres : première page d'essai sur diablofus.com/ordres, avec ses persos à part et Ganymède.",
+          "Diablofus en ordres : file de 5 ordres, réglages de combat, arbre de 32 talents et décisions en 8 s.",
+          "Diablofus en ordres : il joue pendant ton absence (8 h au plus) et te prévient en message privé Discord.",
+        "Discord : les posts des forums bugs et idées ont un statut Ouvert, En cours ou Fermé, à changer soi-même.",
+          "Garde automatique : un sort de monstre sans son geste ou son effet officiel bloque la mise à jour."
+        ]
+      }
+    },
+    {
+      "date": "2026-11-30",
+      "titre": "Les montures s'installent au Havre-Sac",
+      "resume": "Un vrai enclos derrière une porte du Havre-Sac, une rangée qu'on règle à la souris et le résumé de ce qui s'est passé pendant ton absence.",
+      "capture": "assets/journal/2026-11-30.webp",
+      "legende": "L'enclos du Havre-Sac, 30 novembre 2026.",
+      "lignes": {
+        "Nouveautés": [
+          {
+            "titre": "L'enclos du Havre-Sac",
+            "phrase": "Une porte du Havre-Sac mène à une vraie salle d'enclos de Dofus où tes montures se promènent.",
+            "details": "Survole une monture pour voir son état, clique pour ouvrir sa fiche. Mangeoire, Abri et Arène de dressage y sont posés une fois fabriqués.",
+            "icone": "havre",
+            "etiquettes": [
+              "Havre-Sac",
+              "Touche H",
+              "Montures"
+            ]
+          },
+          {
+            "titre": "Choisir les voisins",
+            "phrase": "Glisse tes montures dans la rangée : chaque place affiche ce qu'elle gagnera par heure.",
+            "details": "Des traits colorés montrent qui donne quoi à qui. Au retour, une carte « Pendant ton absence » résume naissances, traits gagnés et expéditions.",
+            "icone": "succes",
+            "etiquettes": [
+              "Touche 8",
+              "Montures"
+            ]
+          },
+          {
+            "titre": "Diablofus se joue au téléphone",
+            "phrase": "Joystick au pouce, sorts en arc autour d'Attaque, Bond d'un balayage : tout se joue au doigt.",
+            "details": "Fenêtres en plein écran, sac au doigt, carte qu'on pince, tchat à réponses rapides et accueil refait. Tout se règle dans Options › Téléphone.",
+            "icone": "options",
+            "etiquettes": [
+              "Téléphone",
+              "Options › Téléphone"
+            ]
+          },
+          {
+            "titre": "Diablofus en ordres dans la poche",
+            "phrase": "La page des ordres passe en portrait, avec des notifications et des raccourcis sur l'écran d'accueil.",
+            "details": "Une décision à prendre arrive en notification à boutons. Le rapport se lit en cartes.",
+            "icone": "quete",
+            "etiquettes": [
+              "Diablofus en ordres",
+              "Téléphone"
+            ]
+          }
+        ],
+        "Corrections": [
+          "Un petit né dans un enclos plein prévient enfin qu'il attend à l'étable, au lieu de s'y ranger sans rien dire.",
+          "Téléphone : l'accueil n'affiche plus les boutons de la manette et la page ne zoome plus au pincement.",
+          "Téléphone : les Android qui acceptent un stylet (Honor pliant…) passent bien en mode doigt, accueil compris."
+        ],
+        "En coulisses": [
+          "Arbre généalogique, races possibles des croisements et couples déjà possédés reliés au carnet des races."
         ]
       }
     }

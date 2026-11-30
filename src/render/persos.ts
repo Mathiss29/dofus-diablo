@@ -1,7 +1,9 @@
 import type { EtatJoueur } from '../sim/sauvegarde';
+import type { SauvePilote } from '../sim/pilote';
 import { COFFRE, relireCoffre, type Coffre } from '../sim/coffre';
 import type { Apparence } from './squelette';
 import type { Session, StatsPerso } from './carnet';
+import { MODE_ORDRES, cleOrdres } from './modeOrdres';
 
 /** Un personnage sauvegardé (choix 16B : 3 emplacements, sauvegarde automatique dans le navigateur). */
 export interface Perso {
@@ -25,6 +27,9 @@ export interface Perso {
   /** Résumé (Accueil 4A) et dernière partie (4C), notés par l'affichage. */
   stats?: StatsPerso;
   session?: Session;
+  /** « Diablofus en ordres » : le pilote (file, réglages, arbre, journal) et l'heure où la page a été quittée (hors ligne). */
+  ordres?: SauvePilote;
+  ordresQuitte?: number;
 }
 
 /** 3 emplacements, plus ceux achetés au Marché (Magasin 6C), gardés avec le coffre du compte (normal ou Hardcore). */
@@ -32,15 +37,16 @@ export const EMPLACEMENTS = 3;
 /** Le plus d'emplacements possible (le serveur des comptes en garde autant). */
 export const EMPLACEMENTS_MAX = EMPLACEMENTS + COFFRE.emplacementsMax;
 export const nbEmplacements = () => EMPLACEMENTS + Math.max(lireCoffre('normal').emplacementsEnPlus ?? 0, lireCoffre('hardcore').emplacementsEnPlus ?? 0);
-const CLE = 'diablofus.persos';
-const CLE_DERNIER = 'diablofus.dernier';
+// « Diablofus en ordres » : ses persos sont à part (diablofus.ordres.persos)
+const CLE = cleOrdres('diablofus.persos');
+const CLE_DERNIER = cleOrdres('diablofus.dernier');
 
 // --- Persos en ligne (maquette « Vrai multi : » 4A) : quand le joueur est connecté et a choisi « En ligne », les mêmes
 // fonctions lisent et écrivent une copie locale des persos du compte, que compte.ts envoie au serveur.
 let enLigne = false;
 let surEcriture: ((quoi: 'persos' | SorteCoffre) => void) | null = null;
 /** Choisit les persos du navigateur ou ceux du compte (compte.ts). */
-export function sourceEnLigne(oui: boolean, ecoute?: (quoi: 'persos' | SorteCoffre) => void) { enLigne = oui; if (ecoute) surEcriture = ecoute; }
+export function sourceEnLigne(oui: boolean, ecoute?: (quoi: 'persos' | SorteCoffre) => void) { enLigne = oui && !MODE_ORDRES; if (ecoute) surEcriture = ecoute; }
 export const persosEnLigne = () => enLigne;
 const cle = () => (enLigne ? `${CLE}.enligne` : CLE);
 const cleDernier = () => (enLigne ? `${CLE_DERNIER}.enligne` : CLE_DERNIER);
@@ -98,7 +104,7 @@ export function dureeTexte(s: number): string {
 
 // --- Cimetière des héros (choix Accueil 11A) : un héros Hardcore mort y laisse une stèle ---------------------------
 export interface Stele { cree: number; nom: string; classe: string; sexe: 'm' | 'f'; niveau: number; temps: number; lieu: string; tueur: string; date: number }
-const CLE_CIMETIERE = 'diablofus.cimetiere';
+const CLE_CIMETIERE = cleOrdres('diablofus.cimetiere');
 export function lireCimetiere(): Stele[] {
   try {
     const l = JSON.parse(localStorage.getItem(CLE_CIMETIERE) ?? '[]');
@@ -140,7 +146,7 @@ export function importer(texte: string): string | null {
 /** Copies de secours : les 3 dernières, prises au lancement d'une partie (au plus une toutes les 10 minutes),
  *  avant un import et avant une suppression. */
 export interface Secours { date: number; resume: string; fichier: Fichier }
-const CLE_SECOURS = 'diablofus.secours';
+const CLE_SECOURS = cleOrdres('diablofus.secours');
 export const NB_SECOURS = 3;
 export function lireSecours(): Secours[] {
   try { const l = JSON.parse(localStorage.getItem(CLE_SECOURS) ?? '[]'); return Array.isArray(l) ? l : []; } catch { return []; }
@@ -165,7 +171,7 @@ export function restaurerSecours(i: number): string | null {
 
 /** Coffre partagé (0.3, 12A+12D) : un pour les persos normaux, un pour les Hardcore, un pour la partie de test. */
 export type SorteCoffre = 'normal' | 'hardcore' | 'test';
-const CLE_COFFRE: Record<SorteCoffre, string> = { normal: 'diablofus.coffre', hardcore: 'diablofus.coffre.hardcore', test: 'diablofus.coffre.test' };
+const CLE_COFFRE: Record<SorteCoffre, string> = { normal: cleOrdres('diablofus.coffre'), hardcore: cleOrdres('diablofus.coffre.hardcore'), test: 'diablofus.coffre.test' };
 /** En ligne, le coffre est celui du compte (copie locale envoyée au serveur), jamais celui du navigateur. */
 const cleCoffre = (sorte: SorteCoffre) => (enLigne && sorte !== 'test' ? `${CLE_COFFRE[sorte]}.enligne` : CLE_COFFRE[sorte]);
 export function lireCoffre(sorte: SorteCoffre): Coffre {

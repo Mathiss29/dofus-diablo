@@ -307,6 +307,8 @@ export interface SubAreaDef {
 export interface PorteDef { a: [string, number]; b: [string, number]; nom: string; verrou?: number; sens?: number;
   /** Seulement en 0.3 (ateliers de fabrication) : fermée hors partie de test tant que V03_PUBLIC est faux. */
   v03?: number;
+  /** Porte de la 0.7 (enclos du Havre-Sac) : cachée tant que la 0.7 l'est. */
+  v07?: boolean;
   /** Clé officielle demandée et prise en passant de a vers b (entrée d'un donjon, maquette 0.2 5B) : id de la ressource. */
   cle?: string;
   /** Traversée payante (« Wabbits : 2C », bateau du Capitaine Lily) : kamas pris en passant de a vers b ; le retour est gratuit. */
@@ -420,7 +422,10 @@ export interface OpenDef {
   etablis?: { nom: string; carte: string; case: number; pose?: number }[];
   /** Le Havre-Sac (maquette Hub) : case d'arrivée et case de l'arche officielle (le Zaap du Havre-Sac, 2C), case du Poutch (7A),
    *  thème officiel en jeu (src/data/havresac_themes.json, 5A : les autres thèmes se débloqueront). */
-  havreSac?: { arrivee: number; arche: number; poutch?: number; theme?: number };
+  havreSac?: { arrivee: number; arche?: number; poutch?: number; theme?: number;
+    /** « Enclos : 1A » : l'annexe d'enclos (vraie salle d'enclos de Dofus 3, tools/extraction/enclos_annexe.py), sans arche ni Poutch.
+     *  `parc` = ses cases d'enclos officielles (où les montures se promènent), `objets` = case de chaque objet du Bricoleur posé. */
+    annexe?: boolean; parc?: number[]; objets?: Record<string, number> };
   /** Bastion des Douze (maquette Ville, 1A 10B 11B) : notre ville en archipel, hors de la carte officielle. Case d'arrivée,
    *  case du Zaap (il ouvre la liste des Zaaps, 7A) et cases des PNJ de service (tools/extraction/bastion.py). */
   bastion?: { arrivee: number; zaap: number; pnj?: Record<string, number>;

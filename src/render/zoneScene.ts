@@ -1,5 +1,5 @@
 import { noterMemoire } from './diagGpu';
-import { RACES } from '../sim/montures';
+import { RACES, horloge } from '../sim/montures';
 import * as Masques from './masques';
 import { PORTABLE, TROPHEES } from '../sim/dofus';
 import { infoAutel } from '../sim/autels';
@@ -35,9 +35,15 @@ import type { PointDeRetour, RetourHavreSac, SimEvent } from '../sim/events';
 import { DialogueView } from './dialogueView';
 import { GridMap, WorldGrid, type MapData, type WorldData } from '../sim/gridmap';
 import { ISO } from '../sim/iso';
-import type { PlayerInput } from '../sim/input';
+import { NO_INPUT, type PlayerInput } from '../sim/input';
 import { entreesAllies } from '../sim/allie';
-import { entreesPilote } from '../sim/pilote';
+import { demarrerPilote, entreesPilote, restaurerPilote } from '../sim/pilote';
+import { MODE_ORDRES } from './modeOrdres';
+import { PanneauOrdres, attenteHorsLigne } from './enOrdres';
+import { EcranOrdres, ecranTelephoneOrdres } from './ordresTel';
+import { Tactile, anneauVie, tactileActif, verbeInteraction } from './tactile';
+import { CSS_TEL, MenusTel } from './menusTel';
+import { ORDRES_SCENE, absence, coachFil, garderRapport, horsLigneFil, prendreRapport, sauverOrdres } from './ordresScene';
 import type { SkillId } from '../sim/defs';
 import type { Entity } from '../sim/entity';
 import { ARCHI, World } from '../sim/world';
@@ -71,7 +77,9 @@ import { Assemblage, LANCE_EN_MAIN, apparenceValide, fiches, objetsPortes, type 
 import { SpellFx } from './spellFx';
 import { FX } from './fx';
 import { FamilierView } from './familierView';
-import { MontureView } from './montureView';
+import { MontureView, type Cavalier } from './montureView';
+import { EnclosVue } from './enclosVue';
+import { montrerResume, resumeAbsence } from './resumeEnclos';
 import { Hud } from './hud';
 import { LOOKS, type Look } from './looks';
 import { BETES, Bete } from '../sim/bete';
@@ -161,6 +169,11 @@ export class ZoneScene extends Phaser.Scene {
   private slot = -1;
   /** Vitrine : la partie tourne derrière l'écran d'accueil, sans joueur ni interface ; la caméra se promène. */
   private vitrine = false;
+  /** « Diablofus en ordres » : panneau de l'ordre en cours (page ordres.html seulement). */
+  private ordres: PanneauOrdres | EcranOrdres | null = null;
+  private ordresT = 0;
+  /** Hors ligne en cours de calcul (ou fini, la scène va repartir) : la sauvegarde ne doit plus écrire le monde affiché. */
+  private horsLigne = false;
   private vitrineT = 0;
   /** Accueil 8B : essai d'une classe, 60 s dans les Champs d'Astrub, sans perso ni sauvegarde (sexe choisi, temps écoulé). */
   private essai: { sexe: 'm' | 'f'; t: number; averti: boolean } | null = null;
@@ -206,6 +219,11 @@ export class ZoneScene extends Phaser.Scene {
   private manGardee: number | null = null;
   private manTenues = new Map<number, string>();
   private manAim: { x: number; y: number } | null = null;
+  /** « Jeu au doigt : » commandes tactiles (render/tactile.ts) ; visée glissée depuis un sort (5A) ; objet à porter dès qu'il est ramassé (13A). */
+  private tactile: Tactile | null = null;
+  private toucheVisee: { x: number; y: number } | null = null;
+  private tactileEquiper: { uid: number; jusque: number } | null = null;
+  private suiviFenetre: (() => void) | null = null;
   private chatEnLigne = false;
   /** Confort Thor (2026-11-16) : A court = frapper, maintenu = interagir (1D) avec sa bulle (1B) ; cercle de la cible (3A),
    *  pichenette du stick droit (3B), roue des consommables sur ↓ maintenue (7A), marche auto au clic de L3 (6A). */
@@ -482,6 +500,7 @@ export class ZoneScene extends Phaser.Scene {
       this.worldView.portes = this.world.portes.flatMap(p => p.ends.flatMap((e, i) => {
         const to = p.ends[1 - i], marche = !p.vers && !(i === 1 && p.sens);
         if (i === 1 && p.sens && open.donjons?.some(d => d.arene?.tag === e.tag)) return [];
+        if (p.vers) return i === 0 && p.marque ? [{ ...e, vers: undefined as string | undefined, sortie: true }] : [];   // « Enclos : 1A » : porte vers une autre zone, avec paillasson
         return [{ ...e, vers: marche ? to.tag : undefined, sortie: marche && (!!p.marque || dedans(e.tag) && !dedans(to.tag)) }];
       }));
       const parts = this.cache.json.get(`${open.world}_particules`) as Record<string, SysData[]> | undefined;
@@ -522,8 +541,18 @@ export class ZoneScene extends Phaser.Scene {
     this.events.once('shutdown', () => { fv.destroy(); if (this.familierView === fv) this.familierView = null; });
     const mv = this.montureView = new MontureView(this, a => this.planche({ atlas: a, multi: true } as Look));
     this.events.once('shutdown', () => { mv.destroy(); if (this.montureView === mv) this.montureView = null; });
+    // « Enclos : 1A » : l'annexe d'enclos du Havre-Sac, où se promènent les montures de l'enclos
+    if (zone.open?.havreSac?.annexe && this.world.worldGrid && !this.vitrine) {
+      const ev = this.enclosVue = new EnclosVue(this, this.world);
+      this.events.once('shutdown', () => { ev.destroy(); if (this.enclosVue === ev) this.enclosVue = null; });
+    }
     if (this.perso?.etat) restaurerJoueur(this.world, this.perso.etat);
     else if (this.test?.etat) restaurerJoueur(this.world, this.test.etat);
+    // « Enclos : 5A » : au premier lancement de la session, le résumé de l'élevage une fois le temps passé rattrapé
+    if (!ZoneScene.resumeEnclosVu && !this.vitrine && this.world.player.v07) {
+      this.resumeEnclos = 'attente';
+      this.time.delayedCall(3500, () => this.resumerEnclos());
+    } else this.resumeEnclos = null;
     // « Apparats : » 9 + 16-17 : achats Ogrines et abonnement du compte en ligne (le perso joué en profite)
     const compte = () => { const w = this.world, b = CompteEnLigne.boutique; if (!w || this.test) return; w.reglerAbo(w.players[0], CompteEnLigne.palier); if (CompteEnLigne.enLigne && b) w.recevoirAchats(b.achats, b.apparats); const v = CompteEnLigne.idlus; if (CompteEnLigne.enLigne && v) w.recevoirIdlus(v.palier, v.adieu); };
     compte();
@@ -683,15 +712,48 @@ export class ZoneScene extends Phaser.Scene {
       this.bindInput();
       this.brancherManette();
       this.brancherEcranDuBas();
+      if (!MODE_ORDRES && !this.vitrine && tactileActif()) this.brancherTactile();
+      if (ZoneScene.DIAG) (window as unknown as { __jeu: unknown }).__jeu = this;   // #diag : la page de test lit la partie
       this.hud.versBas = (t, c, uid) => annonceBas(t, c, uid);   // « Interfaces Thor : » 8A
       // Confort Thor 5B : console fermée ou appli quittée, le perso est sauvé tout de suite
       const cache = () => {
         if (!document.hidden || this.vitrine || !this.sys.isActive()) return;
         this.sauver();
-        if (this.perso && this.slot >= 0 && !this.test && (modeConsole() || appliNative())) noterReprise(this.slot);   // « Confort 2 : » 8A
+        if (this.perso && this.slot >= 0 && !this.test && (modeConsole() || appliNative() || this.tactile)) noterReprise(this.slot);   // + « Jeu au doigt : » 21B   // « Confort 2 : » 8A
       };
       document.addEventListener('visibilitychange', cache);
       this.events.once('shutdown', () => { document.removeEventListener('visibilitychange', cache); this.roue.fermer(); garderEcranAllume(false); });
+      // « Diablofus en ordres » : le pilote joue le perso dès l'arrivée (« Chasser ici »), le clavier ne le conduit plus
+      if (MODE_ORDRES && this.perso && !this.essai) {
+        const moi = this.world.player, perso = this.perso;
+        moi.pilote = restaurerPilote(moi, perso.ordres);
+        demarrerPilote(this.world, moi);
+        this.horsLigne = false;
+        const oo = { rapport: prendreRapport(), sauver: () => this.sauver(), coach: (d: string) => coachFil(this.world, this.classId, d) };
+        if (ecranTelephoneOrdres()) {
+          // « Ordres téléphone : » : écran entier pour le doigt, le monde en vignette sans l'interface du jeu (1A),
+          // et plus dessiné du tout quand la vignette est repliée ou l'appli cachée (17B)
+          this.cameras.cameras.find(c => c.name === 'ui')?.setVisible(false);
+          this.hud.enVignette = true;
+          this.ordres = new EcranOrdres(this.world, { ...oo, nom: perso.nom, game: this.game, veille: oui => this.sys.setVisible(!oui) });
+        } else this.ordres = new PanneauOrdres(this.world, oo);
+        this.events.once('shutdown', () => { this.ordres?.detruire(); this.ordres = null; });
+        // retour après une absence : le fil à part rejoue la file (idée 33), puis la scène repart avec le perso mis à jour
+        const s = absence(perso);
+        if (s >= ORDRES_SCENE.absenceMin && !moi.pilote.pause && moi.pilote.file.length) {
+          this.horsLigne = true; moi.pilote.pause = true;
+          const ecran = attenteHorsLigne(s);
+          horsLigneFil(this.world, this.classId, s, ecran.avance).then(r => {
+            perso.etat = { ...r.etat, zone: r.zone }; perso.ordres = r.pilote; perso.ordresQuitte = Date.now(); perso.maj = Date.now();
+            sauverPerso(this.slot, perso); garderRapport(r.rapport);
+            if (r.coffre) sauverCoffre(this.sorteCoffre, r.coffre);   // « Ordres téléphone : » 20A : rangé au coffre pendant l'absence
+            ecran.fin(); this.scene.restart({ slot: this.slot });
+          }, err => {
+            console.warn('hors ligne :', err);
+            ecran.fin(); this.horsLigne = false; if (moi.pilote) moi.pilote.pause = false;
+          });
+        }
+      }
     }
     if (this.perso || this.test) {
       const quitter = () => this.sauver(), cache = () => { if (document.hidden) this.sauver(); };
@@ -721,6 +783,10 @@ export class ZoneScene extends Phaser.Scene {
   private vivant: PersoVivant | null = null;
   private familierView: FamilierView | null = null;
   private montureView: MontureView | null = null;
+  private enclosVue: EnclosVue | null = null;
+  /** « Enclos : 5A » : le résumé « Pendant ton absence » attend que l'élevage ait rattrapé le temps passé (une fois par lancement). */
+  private resumeEnclos: 'attente' | 'fait' | null = null;
+  private static resumeEnclosVu = false;
   /** Tête, couleurs et objets visibles du perso dessiné : quand ils changent (objet porté, apparat, garde-robe), le perso est réassemblé. */
   private apparenceCle = '';
   private cleApparence(objets: string[]) { const a = this.perso?.apparence ?? this.apparenceEssai; return JSON.stringify([a?.tete, a?.couleurs, objets]); }
@@ -794,9 +860,10 @@ export class ZoneScene extends Phaser.Scene {
       const j = this.world.opts.aujourdhui; t.jour = j && j !== jourDuPC() ? j : undefined;   // Outil test 5A
       sauverTest(t); return;
     }
-    if (!this.perso || this.slot < 0 || this.mortDefinitive || !this.world) return;
+    if (!this.perso || this.slot < 0 || this.mortDefinitive || !this.world || this.horsLigne) return;
     const p = this.perso;
     p.etat = exporterJoueur(this.world); p.maj = Date.now();
+    if (this.ordres) sauverOrdres(this.world, p, this.slot, document.hidden || this.depart);
     p.lieu = this.world.area?.name ?? (this.world.dansHavreSac ? 'Havre-Sac' : this.world.dansBastion ? this.world.zone.name : p.lieu);
     sauverPerso(this.slot, p); sauverBestiaire(this.bestiaire);
   };
@@ -954,6 +1021,11 @@ export class ZoneScene extends Phaser.Scene {
       if (this.keys.ALT.isDown && this.world.zone.open) {
         const wp = p.positionToCamera(this.cameras.main) as Phaser.Math.Vector2, q = ISO.toWorld(wp.x, wp.y);
         this.carteGeste = { ...this.carteGeste, signal: { x: q.x, y: q.y } }; this.uiClick = true; return;
+      }
+      // « Enclos : 2C + 9B » : clic sur une monture de l'enclos (sa fiche) ou sur la Mangeoire (nourrir la rangée)
+      if (this.enclosVue && p.leftButtonDown()) {
+        const wp = p.positionToCamera(this.cameras.main) as Phaser.Math.Vector2, q = ISO.toWorld(wp.x, wp.y), su = this.enclosVue.sous(q.x, q.y);
+        if (su) { this.windows?.ouvrirElevage(su.uid); this.uiClick = true; return; }
       }
       this.holding = true;
       if (this.keys.SHIFT.isDown) { this.pressed = 'attaque'; this.clickMode = 'place'; return; }
@@ -1275,9 +1347,10 @@ export class ZoneScene extends Phaser.Scene {
     this.hud.reglages = r; this.hud.flecheQuete = r.flecheQuete;
     this.fx.chiffres = r.chiffres; this.fx.tailleChiffres = (r.tailleChiffres === 'petite' ? 0.8 : r.tailleChiffres === 'grande' ? 1.3 : 1) * (modeConsole() ? 1.3 : 1);   // Interfaces Thor 5A
     EntityView.barresVie = r.barresVie;
+    EntityView.nomsElites = !!this.tactile;
     // 7A : échelle de l'interface (caméra de l'interface zoomée depuis le coin haut gauche ; les fenêtres en CSS)
     // Fluidité 3A : résolution du rendu (le canevas est redimensionné, les caméras suivent à l'image suivante)
-    if (modeDensite() !== r.resolution) { reglerDensite(r.resolution); this.game.scale.refresh(); this.time.delayedCall(400, () => this.game.scale.refresh()); }   // (2e passe : à la création de la scène, la première ne prenait pas)
+    if (!this.telEco.allege && !this.telEco.batterie && modeDensite() !== r.resolution) { reglerDensite(r.resolution); this.game.scale.refresh(); this.time.delayedCall(400, () => this.game.scale.refresh()); }   // (2e passe : à la création de la scène, la première ne prenait pas)
     const k = echelleInterface(r), ui = this.cameras.getCamera('ui');
     garderEcranAllume(!this.vitrine && r.toujoursAllume !== false);   // « Confort 2 : » 2A
     reglerSticks(r.zoneMorte, r.vitesseCurseur); reglerBoutons(r.disposition, r.boutons);   // 4A + 4B
@@ -1285,12 +1358,159 @@ export class ZoneScene extends Phaser.Scene {
     document.documentElement.style.setProperty('--echelle', String(k));
     // 7C : images par seconde (0 = sans limite)
     const loop = this.game.loop, fps = r.fps > 0 ? r.fps : 0;
-    if (loop.fpsLimit !== fps) {
+    if (!this.tactile && loop.fpsLimit !== fps) {
       loop.fpsLimit = fps; loop.hasFpsLimit = fps > 0; (loop as unknown as { _limitRate: number })._limitRate = fps > 0 ? 1000 / fps : 0;
       loop.sleep(); loop.wake();
     }
   }
   /** Ferme ce qui est ouvert (fenêtre, carte, menu d'un PNJ, outils F1, menu Start) ; faux s'il n'y avait rien. */
+  /** « Jeu au doigt : » commandes tactiles. Les touches du canevas passent par elles (le moteur n'écoute plus le tactile). */
+  private brancherTactile() {
+    this.input.manager.touch?.stopListeners();
+    this.hud.tactile = true;
+    // 14C : au premier lancement au doigt, les Communs se défont au ramassage (réglable dans le sac)
+    const cleC = `diablofus.tactile.communs.${this.slot}`;
+    try { if (this.perso && !localStorage.getItem(cleC)) { localStorage.setItem(cleC, '1'); this.world.player.autoDefaire ??= 'commun'; } } catch { /* rien */ }
+    const r = () => this.reglages, p = () => this.world.player, ecran = this;
+    const t = this.tactile = new Tactile({
+      get world() { return ecran.world; },
+      canvas: this.game.canvas,
+      versEcran: (x, y) => {
+        const s = ISO.toScreen(x, y), cam = this.cameras.main, rc = this.game.canvas.getBoundingClientRect(), wv = cam.worldView;
+        return { x: rc.left + (s.x - wv.x) / wv.width * rc.width, y: rc.top + (s.y - wv.y) / wv.height * rc.height };
+      },
+      reglages: () => ({ taille: r().telTaille, opacite: r().telOpacite, potionAuto: r().telPotionAuto, vibrer: r().telVibrer, bondBouton: r().telBondBouton, attaqueAuto: r().telAttaqueAuto, disposition: r().telDisposition }),
+      joy: d => { this.manG = d; },
+      verrou: () => {
+        const m = this.monsterUnder(this.input.activePointer);
+        if (m && !m.dead) { this.manGardee = m.id; return true; }
+        this.manGardee = null; return false;
+      },
+      attaque: on => {
+        if (on) { this.manAttaque = true; this.pressed = 'attaque'; return; }
+        this.manAttaque = false;
+        if (this.manRecolte) { this.manRecolte = false; this.recolteMaintenu = false; }
+      },
+      interaction: () => { const i = this.interactionA(); return i ? { verbe: verbeInteraction(i.k), faire: () => this.interagir(i) } : null; },
+      ficheSort: c => { const id = this.world.player.bar[c]; return id ? spellTipHtml(this.world.player, id) : ''; },
+      sort: (c, phase) => {
+        const id = p().bar[c];
+        if (phase === 'debut') { if (id) { this.aimId = id; this.aimKey = 'tactile'; } return; }
+        if (phase === 'fin' && this.aimId && this.aimKey === 'tactile') this.pressed = this.aimId;
+        if (this.aimKey === 'tactile') { this.aimId = null; this.aimKey = null; }
+      },
+      visee: d => { this.toucheVisee = d; },
+      bond: () => { const id = p().bar[7]; if (id) this.pressed = id; },
+      potion: () => { this.potion = true; },
+      roue: (ph, d) => {
+        if (ph === 'ouvrir') this.roue.ouvrir(p());
+        else if (ph === 'viser') { if (d && (d.x || d.y)) this.roue.viser(d); else this.roue.fermer(); }
+        else { const c = this.roue.fermer(); if (c) this.consommer(c.id); }
+      },
+      menu: id => {
+        if (id === 'cote') {   // 19B : le sac reste ouvert à droite pendant qu'on joue (Honor déplié)
+          const on = document.documentElement.classList.contains('tel-cote');
+          if (on) this.windows?.show('inv'); else this.windows?.close(false);
+          for (const ms of [50, 400]) setTimeout(() => this.game.scale.refresh(), ms);
+          return;
+        }
+        if (id.startsWith('n:')) { if (this.carte?.ouverte) this.carte.fermer(); this.windows?.close(false); this.hud.onMenu?.(id.slice(2)); return; }   // « Menus suite » 12A : grille « ⋯ »
+        if (id === 'carte') { this.windows?.close(false); this.basculerCarte(); } else { if (this.carte?.ouverte) this.carte.fermer(); this.windows?.toggle(id as Parameters<Windows['toggle']>[0]); } },
+      equiper: uid => {
+        const d = this.world.drops.find(x => x.uid === uid); if (!d?.item) return;
+        this.pickClick = uid; this.tactileEquiper = { uid: d.item.uid, jusque: this.world.time + 8 };
+      },
+      enCombat: () => enCombat(this.world),
+      ui: () => !!(this.windows?.open || this.carte?.ouverte || this.dialogueView?.ouvert || this.dialogueView?.menuOuvert || this.menuStart?.ouvert || this.world.over),
+      cibleVerrouillee: () => this.manGardee,
+      pause: oui => { if (oui) this.scene.pause(); else this.scene.resume(); },
+      enGroupe: () => this.world.players.length > 1,
+      defaite: () => {
+        const w = this.world, m = this.derniereMort, a = w.arene as unknown as { vague?: number } | null;
+        const titre = a ? `Tombé${a.vague ? ` à la vague ${a.vague}` : ''}` : 'Vaincu';
+        const texte = m ? `${m.tueur} t'a eu. ${m.conseil}` : '';
+        return { titre, texte, bouton: w.zone.open && !a ? `Retour à ${w.checkpointName}` : 'Réessayer' };
+      },
+      recommencer: () => {
+        if (!this.world.over) return;
+        if (this.mortDefinitive) this.game.events.emit('accueil');
+        else if (this.world.zone.open) this.world.respawnPlayer();
+        else this.scene.restart({ zone: this.zoneId });
+      },
+      quitter: c => {
+        this.sauver();
+        if (c === 'seul') location.href = 'ordres.html#action=ici';
+        else this.game.events.emit('accueil');
+      },
+    });
+    // « Menus téléphone : » fenêtres plein écran et gestes du doigt (render/menusTel.ts)
+    const st = document.createElement('style'); st.textContent = CSS_TEL; document.head.appendChild(st);
+    const w = this.windows;
+    if (w) {
+      const m = new MenusTel({ world: this.world, change: () => w.changeTel(), fiche: (it, porte) => w.ficheObjet(it, porte), filtrerSac: k => w.filtrerSac(k), fermer: () => w.close(), dire: tx => this.hud.toast(tx) });
+      w.apresRendu = (mode, el) => m.apres(mode, el);
+    }
+    // 1C : le geste retour d'Android ferme la fenêtre ouverte (une entrée d'historique par fenêtre)
+    let ouverte = false, retourNous = false;
+    const retour = () => { if (retourNous) { retourNous = false; return; } if (ouverte) { ouverte = false; this.fermerOuvert(); } };
+    window.addEventListener('popstate', retour);
+    this.suiviFenetre = () => {
+      const o = !!(this.windows?.open || this.carte?.ouverte || this.dialogueView?.menuOuvert);
+      if (o && !ouverte) { ouverte = true; history.pushState({ telFenetre: 1 }, ''); }
+      else if (!o && ouverte) { ouverte = false; if ((history.state as { telFenetre?: number } | null)?.telFenetre) { retourNous = true; history.back(); } }
+    };
+    this.events.once('shutdown', () => { t.detruire(); if (this.tactile === t) this.tactile = null; st.remove(); window.removeEventListener('popstate', retour); if (this.windows) this.windows.apresRendu = null; });
+  }
+  /** Chaque image : les commandes tactiles suivent la partie ; l'objet choisi dans la bulle (13A) se porte dès qu'il est dans le sac. */
+  private suivreTactile() {
+    if (!this.tactile) return;
+    this.tactile.maj(); this.suiviFenetre?.(); EntityView.nomsElites = true;
+    document.documentElement.style.setProperty('--tt', String(this.reglages.telTexte ?? 1.1));   // 22A + 22B
+    this.batterieTel();
+    const e = this.tactileEquiper, p = this.world.player;
+    if (e && p.bag.some(it => it.uid === e.uid)) { this.tactileEquiper = null; if (!p.equip(e.uid)) this.hud.toast('Impossible d\'équiper cet objet'); }
+    else if (e && this.world.time > e.jusque) this.tactileEquiper = null;
+  }
+  // « Menus suite » 16A-16C : 30 images/s par défaut, économie sous 20 % de batterie, décors allégés si le téléphone rame
+  /** « Menus suite » 14B : de quoi expliquer la défaite au téléphone. */
+  private derniereMort: { tueur: string; conseil: string } | null = null;
+  private telEco = { batterie: false, refuse: false, allege: false, garde: false, lent: 0, bon: 0, lue: false };
+  private telBandeau: HTMLDivElement | null = null;
+  private batterieTel() {
+    const E = this.telEco, loop = this.game.loop;
+    if (!E.lue) {
+      E.lue = true;
+      const nav = navigator as Navigator & { getBattery?: () => Promise<{ level: number; charging: boolean; addEventListener(t: string, f: () => void): void }> };
+      nav.getBattery?.().then(b => {
+        const voir = () => {
+          const eco = b.level < 0.2 && !b.charging;
+          if (eco && !E.batterie && !E.refuse) this.bandeauTel(`🔋 ${Math.round(b.level * 100)} % · Mode économie`, '30 images/s · moins d\'effets · décors allégés', 'Désactiver', () => { E.refuse = true; E.batterie = false; this.allegerTel(E.allege); });
+          E.batterie = eco && !E.refuse; this.allegerTel(E.allege);
+        };
+        b.addEventListener('levelchange', voir); b.addEventListener('chargingchange', voir); voir();
+      }).catch(() => { /* pas d'API batterie */ });
+    }
+    const voulu = E.batterie ? 30 : Number(this.reglages.telFps ?? 30) === 60 ? 60 : 30;
+    if (loop.fpsLimit !== voulu) { loop.fpsLimit = voulu; loop.hasFpsLimit = true; (loop as unknown as { _limitRate: number })._limitRate = 1000 / voulu; loop.sleep(); loop.wake(); }
+    // 16C : sous 22 images/s pendant 8 s, les décors s'allègent ; remis après une minute à plein régime
+    const dt = loop.delta / 1000, f = loop.actualFps;
+    if (!E.garde && !E.allege && this.time.now > 15000) { E.lent = f < Math.min(22, voulu - 6) ? E.lent + dt : 0; if (E.lent > 8) { E.allege = true; E.bon = 0; this.allegerTel(true);
+      this.bandeauTel('🌡 Ton téléphone rame · décors allégés', 'Le jeu reste fluide. Remis comme avant quand ça va mieux.', 'Garder les décors', () => { E.garde = true; E.allege = false; this.allegerTel(false); }); } }
+    else if (E.allege) { E.bon = f >= voulu - 2 ? E.bon + dt : 0; if (E.bon > 60) { E.allege = false; this.allegerTel(false); } }
+  }
+  private allegerTel(allege: boolean) {
+    const voulu = allege || this.telEco.batterie ? 'normale' : this.reglages.resolution;
+    if (modeDensite() !== voulu) { reglerDensite(voulu); this.game.scale.refresh(); }
+  }
+  private bandeauTel(titre: string, texte: string, bouton: string, action: () => void) {
+    this.telBandeau?.remove();
+    const d = this.telBandeau = document.createElement('div'); d.className = 'tel-bandeau';
+    d.innerHTML = `<div><b>${titre}</b><small>${texte}</small></div><button type="button">${bouton}</button>`;
+    d.querySelector('button')!.addEventListener('click', () => { d.remove(); action(); });
+    d.addEventListener('pointerdown', ev => ev.stopPropagation());
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 9000);
+  }
   /** Écran du bas de l'AYN Thor (« Console : » 9A) : la page diablofus.com/#compagnon lit le perso et ouvre les fenêtres. */
   private brancherEcranDuBas() {
     const neufs = new Map<number, number>();   // butin récent (4C) : objets apparus depuis que l'écran du bas regarde, 3 min
@@ -1378,7 +1598,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   /** Confort Thor : chaque image, A maintenu, sa bulle, le cercle de la cible, le ramassage en marchant, la roue, L3 maintenu. */
   private confortManette() {
-    const actif = manetteActive() && !this.vitrine && this.sys.isActive(), t = performance.now() / 1000, p = this.world.player;
+    const actif = (manetteActive() || !!this.tactile) && !this.vitrine && this.sys.isActive(), t = performance.now() / 1000, p = this.world.player;
     const ui = !!(this.windows?.open || this.carte?.ouverte || this.dialogueView?.ouvert || this.dialogueView?.menuOuvert || this.menuStart?.ouvert);
     const i = actif && !ui ? this.interactionA() : null;
     const a = this.aAppui, prog = a && !a.fait ? Math.min(1, (t - a.t) / A_LONG) : 0;
@@ -1386,7 +1606,8 @@ export class ZoneScene extends Phaser.Scene {
     const g = this.marquesManette ??= (() => { const o = this.add.graphics().setDepth(1e6); this.cameras.getCamera('mini')?.ignore(o); this.events.once('shutdown', () => { o.destroy(); this.marquesManette = null; }); return o; })();
     g.clear();
     // 1B : bulle au-dessus de ce que A maintenu va prendre (rien en combat : A frappe)
-    const d = i ? decrireInteraction(this.world, i) : null, k = densite() / this.cameras.main.zoom;
+    const d = i && !this.tactile ? decrireInteraction(this.world, i) : null, k = densite() / this.cameras.main.zoom;   // au doigt : le bouton Attaque dit ce qu'il fait (15A)
+    if (this.tactile && actif) anneauVie(g, p);   // « Jeu au doigt : » 9A
     if (d) {
       const b = this.bulleA ??= (() => { const o = this.add.text(0, 0, '', { fontFamily: 'Lexend, sans-serif', fontSize: '15px', fontStyle: 'bold', color: '#f4efe0', backgroundColor: '#0b0910e6', padding: { x: 9, y: 5 }, align: 'center' })
         .setOrigin(0.5, 1).setDepth(1e6 + 1); this.cameras.getCamera('mini')?.ignore(o); this.events.once('shutdown', () => { o.destroy(); this.bulleA = null; }); return o; })();
@@ -1431,8 +1652,10 @@ export class ZoneScene extends Phaser.Scene {
     if (b && ar.fini && !b.envoye) {
       b.envoye = true;
       const meilleur = b.objets.slice().sort((x, y) => RARITIES.indexOf(y.rarity) - RARITIES.indexOf(x.rarity))[0], dm = meilleur && ITEMS.equipment[meilleur.id];
-      bilanBas(`${w.lieu ?? w.zone.name} : terminé`, [`Temps : ${chrono(ar.chrono)}`, `Monstres vaincus : ${w.kills - b.kills}`, `Objets : ${b.objets.length}${b.kamas ? ` · ${b.kamas.toLocaleString('fr-FR')} kamas` : ''}`,
-        ...(dm ? [`Meilleur : ${dm.name} (${RARITY_NAMES[meilleur.rarity]})`] : [])]);
+      const lignes = [`Temps : ${chrono(ar.chrono)}`, `Monstres vaincus : ${w.kills - b.kills}`, `Objets : ${b.objets.length}${b.kamas ? ` · ${b.kamas.toLocaleString('fr-FR')} kamas` : ''}`,
+        ...(dm ? [`Meilleur : ${dm.name} (${RARITY_NAMES[meilleur.rarity]})`] : [])];
+      bilanBas(`${w.lieu ?? w.zone.name} : terminé`, lignes);
+      this.tactile?.recap(`${w.lieu ?? w.zone.name} terminé`, [...lignes, 'Le coffre et le portail t\'attendent à l\'estrade.']);   // « Menus suite » 14A
     }
   }
   /** 7A : boire, manger, lire ce que la roue a choisi (comme le clic droit du sac). */
@@ -1614,7 +1837,19 @@ export class ZoneScene extends Phaser.Scene {
       else if (cible) { /* cible gardée */ }
       else { const f = bouge ? input.move : { x: Math.cos(p.facing), y: Math.sin(p.facing) }; input.aim = { x: p.x + f.x * 150, y: p.y + f.y * 150 }; }
     }
-    if (this.manAttaque) {
+    // « Jeu au doigt : » 5A : la zone du sort suit le pouce ; 7A : le Bond part dans la direction du joystick
+    const tv = this.toucheVisee, vid = this.aimId ?? (input.pressed && input.pressed !== 'attaque' ? input.pressed : null);
+    if (this.tactile && tv && vid) {
+      const d = dirMonde(tv), n = Math.min(1, Math.hypot(tv.x, tv.y)), h = p.spell(vid)?.hit, portee = h && 'range' in h ? h.range : h && 'length' in h ? h.length : 200;
+      input.aim = { x: p.x + d.x * Math.max(48, portee * n), y: p.y + d.y * Math.max(48, portee * n) }; input.castOn = null;
+    }
+    if (this.tactile && input.pressed && input.pressed === p.bar[7]) {
+      const f = bouge ? input.move : { x: Math.cos(p.facing), y: Math.sin(p.facing) };
+      input.aim = { x: p.x + f.x * 200, y: p.y + f.y * 200 }; input.castOn = null;
+    }
+    // 4D (réglage) : attaque auto du monstre à portée quand le pouce ne fait rien
+    const auto = this.tactile && this.reglages.telAttaqueAuto && !bouge && !this.manAttaque && cible && Math.hypot(cible.x - p.x, cible.y - p.y) <= p.attackReach() + 24;
+    if (this.manAttaque || auto) {
       if (cible && !bouge) input.target = cible.id;
       else input.holdAttack = true;
     }
@@ -1747,7 +1982,7 @@ export class ZoneScene extends Phaser.Scene {
     // clic bref sur le sol : une seule destination
     if (!held && this.clickMode === 'ground' && this.clickDest) { input.dest = aim; }
     this.clickDest = held && this.clickMode === 'ground';
-    if (manetteActive()) this.appliquerManette(input); else this.manAim = null;
+    if (manetteActive() || this.tactile) this.appliquerManette(input); else this.manAim = null;
     // « Idées Thor : » 5A : allié touché sur l'écran du bas, les sorts de l'Eniripsa partent sur lui
     const av = this.allieVise && input.pressed && input.pressed !== 'attaque' && moi.cls.eniripsa ? this.world.players.find(o => o.id === this.allieVise!.id && !o.dead) : null;
     if (av) { input.castOn = null; input.aim = { x: av.x, y: av.y }; }
@@ -1791,7 +2026,7 @@ export class ZoneScene extends Phaser.Scene {
     const t0 = performance.now();
     Mesure.actif = compagnonRelie() || ZoneScene.DIAG;   // « Fluidité Thor : » 1A : la mesure tourne quand quelqu'un la lit
     Mesure.debut('bas');
-    tickCompagnon(); this.suivreEcranDuBas(); this.confortManette(); this.suivreIdeesThor();
+    tickCompagnon(); this.suivreEcranDuBas(); this.confortManette(); this.suivreIdeesThor(); this.suivreTactile();
     Mesure.fin('bas');
     if (!this.vitrine && !this.repriseVue && performance.now() - this.debutScene > 20_000 && !document.hidden) { this.repriseVue = true; noterReprise(null); }   // 8A : la partie a bien repris
     const enConsole = suivreModeConsole();
@@ -1890,6 +2125,8 @@ export class ZoneScene extends Phaser.Scene {
     if (this.hitstop > 0) { this.hitstop -= dt; this.render(); return; }
     // ARRIVÉE : écran noir tant que les cartes ne sont pas posées, la partie attend (pas de coup reçu dans le noir)
     if (this.rideau?.etat === 'attente') { this.acc = 0; this.render(); return; }
+    // « Menus téléphone : » 2B : au doigt, en solo, un menu ouvert met la partie en pause (en groupe, elle continue)
+    if (this.tactile && this.world.players.length === 1 && Coop.nbJoueurs <= 1 && !Coop.invite && (this.windows?.open || this.carte?.ouverte || this.chat?.ecrit || document.activeElement instanceof HTMLInputElement)) { this.acc = 0; this.render(); return; }
     // Pas fixe : même résultat quelle que soit la fréquence de l'écran (indispensable pour la coop)
     this.acc += dt;
     if (this.acc < ZoneScene.STEP) { this.render(); return; }   // écran > 60 Hz : on garde la touche pour le prochain pas
@@ -1900,10 +2137,12 @@ export class ZoneScene extends Phaser.Scene {
       // alliés de test (F1) conduits par le jeu, invités de la coop par leurs propres entrées
       const autres = this.world.players.length > 1 ? { ...entreesAllies(this.world), ...Coop.entrees() } : undefined;
       const moi = this.world.players[0];   // « Diablofus en ordres » : le pilote joue à la place du clavier
-      this.world.step(ZoneScene.STEP, moi.pilote ? { ...entreesPilote(this.world, moi, ZoneScene.STEP), test: input.test } : input, autres);
+      const libre = { ...NO_INPUT, aim: { x: moi.x, y: moi.y }, test: input.test };   // en ordres et en pause : le perso attend
+      this.world.step(ZoneScene.STEP, moi.pilote ? { ...entreesPilote(this.world, moi, ZoneScene.STEP), test: input.test } : this.ordres ? libre : input, autres);
       input = { ...input, pressed: null, potion: false, boisson: false, reponse: null, test: null, havreSac: false, coffre: false, zaap: null };
       this.consumeEvents();
       Coop.apresPas(this.world, ZoneScene.STEP);
+      if (this.ordres && (this.ordresT += ZoneScene.STEP) >= 0.5) { this.ordresT = 0; this.ordres.maj(); }
     }
     Mesure.fin('sim');
     if (this.hitstop > 0) this.acc = 0;
@@ -1951,6 +2190,7 @@ export class ZoneScene extends Phaser.Scene {
         const p = this.world.player; if (!p.dead) return null;
         const l = this.suiviCombat.mort(this.world.time), el = elementDominant(l);
         const r = recapMort(l, t => GAME_DATA.monsters[t]?.name ?? 'Monstre', p.stat(`res${nomElement(el)}` as Stat));
+        this.derniereMort = { tueur: r.tueur, conseil: r.conseil };
         return [`Tué par ${r.tueur}`, 'combat', { recap: r.html }];
       }
       case 'guerreDebut': return [`Guerre des cawottes : ${e.champ} est attaqué (${e.vagues} vagues)`, 'evenement'];
@@ -2255,6 +2495,11 @@ export class ZoneScene extends Phaser.Scene {
         case 'montureCapturee': if (e.joueur === this.world.player.id) { this.hud.loot(`${e.rare ? 'Rare ! ' : ''}${e.nom} capturée !`, '#f2c45a'); Son.jouer(MANIFESTE.ui.succes, 'interface'); this.windows?.refresh(); } break;
         case 'filetCede': if (e.joueur === this.world.player.id) { this.hud.loot(`Le filet a cédé (${e.nom})`, '#e07a5a'); this.windows?.refresh(); } break;
         case 'aideMonture': if (e.joueur === this.world.player.id) this.hud.toast(e.texte, 5000); break;
+        // « Enclos : 6A-6B » : ce qui arrive à l'élevage pendant qu'on joue (bulle + ligne Événements du tchat)
+        case 'montureNee': if (e.joueur === this.world.player.id) this.nouvelleEnclos(`${e.nom} est née à l'enclos !`, '#f2a0c0', true); break;
+        case 'montureAdulte': if (e.joueur === this.world.player.id) this.nouvelleEnclos(`${e.nom} est devenue adulte`, '#9ad15a'); break;
+        case 'montureExpedition': if (e.joueur === this.world.player.id) this.nouvelleEnclos(`${e.nom} est revenue d'expédition${e.blessee ? ', blessée' : ''}`, '#4fc3f7'); break;
+        case 'enclosPlein': if (e.joueur === this.world.player.id) this.nouvelleEnclos(`Enclos plein : ${e.nom} attend à l'étable`, '#ff9a5a'); break;
         case 'sauvageRare': if (Math.hypot(e.x - this.world.player.x, e.y - this.world.player.y) < 1500) { this.hud.toast(`Une ${RACES[e.race]?.nom ?? 'monture rare'} sauvage rôde près d'ici !`, 3500); Son.jouer(MANIFESTE.ui.objectif, 'interface'); } break;
         case 'sacQuete': { const it = ITEMS.equipment[e.id]; if (it) this.hud.loot(`Sac de quête : ${it.name}`, RARITY_COLORS[e.rarity]); break; }
         case 'objetQuete': this.hud.loot(`${e.nom}  ${e.n}/${e.sur}`, '#9ad15a'); break;
@@ -2278,6 +2523,27 @@ export class ZoneScene extends Phaser.Scene {
   /** Vers une autre zone : on sauve le perso, fondu au noir de 0,2 s (sauf s'il est déjà noir : porte, mort),
    *  puis la partie repart là-bas. Le Havre-Sac passe comme une porte, avec le son du sac (Entrées 14A) ;
    *  les autres zones ont l'écran de voyage (15A). */
+  private resumerEnclos() {
+    ZoneScene.resumeEnclosVu = true; this.resumeEnclos = 'fait';
+    const e = this.world.player.ecurie, depuis = e.depuis ?? 0, now = horloge(this.world);
+    if (!depuis || now - depuis < ZoneScene.ABSENCE_MIN) return;
+    const r = resumeAbsence(e, depuis, now);
+    if (!r) return;
+    e.depuis = now;
+    const fermer = montrerResume(r, () => this.windows?.ouvrirElevage());
+    this.events.once('shutdown', fermer);
+    EnLigne.journal(r.tchat, 'evenement');   // 5C
+  }
+  /** 5A : absence minimale pour un résumé (s). */
+  static readonly ABSENCE_MIN = 600;
+  /** « Enclos : 6A » : une nouvelle de l'élevage (hors du résumé d'arrivée, qui les regroupe). */
+  private nouvelleEnclos(texte: string, couleur: string, fete = false) {
+    if (this.resumeEnclos === 'attente') return;
+    this.hud.loot(texte, couleur);
+    EnLigne.journal(`Élevage : ${texte}`, 'evenement');
+    if (fete) Son.jouer(MANIFESTE.ui.succes, 'interface');
+    this.windows?.refresh();
+  }
   private partir(e: Extract<SimEvent, { k: 'changeZone' }>) {
     if (this.depart) return;
     this.sauver();
@@ -2829,7 +3095,12 @@ export class ZoneScene extends Phaser.Scene {
     this.dessinerLances();
     this.oublierPlanches();
     if (!this.vitrine) this.familierView?.maj(w, this.game.loop.delta / 1000);
-    if (!this.vitrine) this.montureView?.maj(w, this.game.loop.delta / 1000, p => p === w.player || alive.has(p.id), lieu ? this.passantsEnLigne?.montes() ?? [] : []);   // 14A : joueurs en ligne montés
+    let enclos: Cavalier[] = [];
+    if (this.enclosVue) {
+      const ptr = this.input.activePointer, wp = ptr.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
+      enclos = this.enclosVue.maj(this.game.loop.delta / 1000, this.windows?.open ? null : ISO.toWorld(wp.x, wp.y));
+    }
+    if (!this.vitrine) this.montureView?.maj(w, this.game.loop.delta / 1000, p => p === w.player || alive.has(p.id), [...(lieu ? this.passantsEnLigne?.montes() ?? [] : []), ...enclos]);   // 14A : joueurs en ligne montés
     Mesure.debut('sil');
     if (this.transparence) {
       const caches: Cache[] = [];

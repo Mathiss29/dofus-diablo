@@ -105,7 +105,7 @@ describe('Havre-Sac (maquette Hub : 1A 2A+2C 3A 4A 7A 8A 9A)', () => {
     expect(b.checkpointName).toBe('Zaap de Tainéla');
   });
   it('cliquer sur l\'arche ouvre la liste des Zaaps', () => {
-    const h = monde('havresac'), wg = h.worldGrid!, a = wg.cellToWorld(wg.cellOf('0_0', GAME_DATA.zones.havresac.open!.havreSac!.arche));
+    const h = monde('havresac'), wg = h.worldGrid!, a = wg.cellToWorld(wg.cellOf('0_0', GAME_DATA.zones.havresac.open!.havreSac!.arche!));
     const ev = pas(h, 240, { ...NO_INPUT, dest: a });
     expect(ev.filter(e => e.k === 'arche')).toHaveLength(1);
   });

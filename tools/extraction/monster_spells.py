@@ -55,6 +55,11 @@ def main(d, frbin, out='src/data/monsters.json'):
             params = {}
             for b in P(s['boundScriptUsageData']):
                 raw = str((SC.get(b['scriptId']) or {}).get('rawParams', ''))
+                if raw.startswith('{'):   # nouveau format (JSON) : le geste est dans casterAnimation (« AnimAttaque702 »)
+                    for q in json.loads(raw)['main']['sequences']:
+                        for g in q['gfxs']:
+                            if g.get('casterAnimation', '').startswith('AnimAttaque'): params.setdefault('animId', g['casterAnimation'][11:])
+                    continue
                 for kv in raw.split(','):
                     if ':' in kv: k, v = kv.split(':', 1); params.setdefault(k.strip(), v.strip())
             effs = [x for x in (effect(e) for e in P(lv['effects'])) if x]

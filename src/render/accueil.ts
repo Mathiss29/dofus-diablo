@@ -24,9 +24,13 @@ import { BOSS_MONDE, VIVANT, candidatsInvasion, heureTexte, invasionDe, rendezVo
 import { htmlPalettes, brancherPalettes, type CtxPalettes } from './palettesUi';
 import { PALETTES_PERSO, paletteOuverte } from '../sim/palettes';
 import { modeConsole } from './console';
+import { tactileActif } from './tactile';
+import { manetteActive } from './manette';
 import { accueilBas } from './compagnon';
 import { CSS_THOR, nomAuHasard, type AccueilBas } from './accueilThor';
 import { nbEmplacements, NB_SECOURS, dernier, dureeTexte, exporter, importer, lireCimetiere, lireCoffre, lirePersos, sauverCoffre, lireSecours, nomValide, persosEnLigne, prendreSecours, restaurerSecours, sauverPerso, supprimerPerso, type Perso } from './persos';
+import { MODE_ORDRES } from './modeOrdres';
+import { recupererOrdres } from './ordresCompte';
 
 /** Écrans hors du jeu (maquette unique, choix 17A à 23A, 19B, 22D, 30E) : accueil avec Incarnam en direct derrière,
  *  création du perso devant le dieu de sa classe, et « Mes personnages ». Du HTML posé sur le jeu : la partie (ZoneScene)
@@ -59,6 +63,16 @@ const PRESENTATION = {
   cartes: [['9 classes', 'Iop, Crâ, Osamodas, Sacrieur, Forgelance, Eniripsa, Enutrof, Écaflip, Sadida'], ['Butin', '6 raretés, pouvoirs légendaires'],
     ['Donjons', 'Vagues de monstres et boss officiels'], ['Monde ouvert', 'Incarnam, Astrub, Amakna et Frigost, plus de 2 000 cartes']],
 };
+// « Diablofus en ordres » (diablofus.com/ordres) : la même page d'accueil, qui raconte ce jeu-là
+if (MODE_ORDRES) {
+  Object.assign(TEXTE, { zone: 'DIABLOFUS EN ORDRES · ESSAI', slogan: 'Ton héros joue seul. Toi, tu donnes les ordres.', nouveau: 'Ton héros joue seul : donne-lui des ordres, il s\'en charge.' });
+  Object.assign(PRESENTATION, {
+    pitch: 'Ton héros joue <em>tout seul</em> dans le Monde des Douze.',
+    pastilles: ['Gratuit', 'Dans le navigateur', 'Sans téléchargement', 'Niveaux 1 à 40'],
+    lignes: ['Crée ton héros parmi les <b>9 classes</b> de Diablofus.', 'Donne-lui une <b>file d\'ordres</b> : chasser, donjons, récolte, fabrication, vente.',
+      'Règle sa façon de combattre et fais grandir son <b>arbre</b> de 32 talents.', 'Il continue <b>pendant ton absence</b> (jusqu\'à 8 h) et te prévient sur Discord.'],
+  });
+}
 /** Diaporama (maquette « Diapo : ») : captures prises par le robot (tools/accueil/diaporama.cjs), légendes écrites à la main. */
 const DIAPO = (DIAPORAMA as { captures: { id: string; legende: string }[] }).captures;
 const diapoImg = (id: string) => img(`diapo/${id}.webp`);
@@ -409,6 +423,7 @@ export class Accueil {
   private ligneApp = 0;
   /** Mode console au dernier rendu (la page Thor ou celle du PC). */
   private thor = false;
+  private tel = false;
   /** Fiches des persos dessinés en direct (corps, têtes, couleurs officielles), lues une fois. */
   private fiches: Record<string, FichePerso> | null = null;
   /** « Mes personnages » : emplacement choisi, et suppression en attente de confirmation. */
@@ -532,9 +547,12 @@ export class Accueil {
     return `<canvas class="abs hero vivant" data-cle="${cle}" data-app="${esc(JSON.stringify(app))}" data-objets="${esc(objets.join(','))}" data-anim="${anim}" role="img" aria-label="${esc(label)}" style="${style}"></canvas>`;
   }
 
+  /** « Diablofus en ordres » : persos du compte déjà repris (une fois par page). */
+  private ordresRecus = false;
   get visible() { return !this.root.hidden; }
   show(page: Page = 'accueil') {
     this.root.hidden = false; this.precharger(); this.lireEnLigne(); this.go(page);
+    if (MODE_ORDRES && !this.ordresRecus) { this.ordresRecus = true; recupererOrdres().then(c => { if (c && !this.root.hidden) this.render(); }); }
     if (!this.ecouteCompte) this.ecouteCompte = Compte.ecouter(() => {
       if (this.root.hidden) return;
       if (this.page === 'persos') this.choix = dernier() ?? Math.max(0, lirePersos().findIndex(p => p));
@@ -588,8 +606,13 @@ export class Accueil {
   }
 
   private render() {
-    const thor = this.thor = modeConsole();
+    // « Menus suite » (téléphone) : pages de la console, au doigt (pas de boutons de manette, onglets en bas).
+    // Un téléphone déplié (Honor Magic V5 : ~830 px CSS de haut) dépasse la hauteur « console » : le doigt suffit.
+    const tel = this.tel = tactileActif() && !manetteActive();
+    const thor = this.thor = modeConsole() || tel;
     this.root.classList.toggle('thor', thor);
+    this.root.classList.toggle('tel', tel);
+    document.documentElement.classList.toggle('tel', tel || !!document.getElementById('tactile'));
     // Accueil Thor : pages refaites pour l'écran de la console (création hors potion, accueil, persos) ; les autres gardent celles du PC, mises à l'échelle
     const pageThor = !thor ? null : this.page === 'creation' && !this.retouche ? this.pageCreationThor() : this.page === 'accueil' ? this.pageAccueilThor() : this.page === 'persos' ? this.pagePersosThor() : null;
     const html = pageThor ?? (this.page === 'accueil' ? this.pageAccueil() : this.page === 'creation' ? this.pageCreation() : this.page === 'bestiaire' ? this.pageBestiaire() : this.page === 'journal' ? this.pageJournal() : this.page === 'ladder' ? '<div class="ladp"><div class="lad" data-ladder></div></div>' : this.pagePersos());
@@ -600,6 +623,7 @@ export class Accueil {
       : `<div class="page">${html}${this.side()}${m}<div class="toast" style="opacity:0"></div></div>`;
     this.envoyerBas();
     this.bind();
+    if (tel) this.gestesTel();
     this.portraits();
     this.dessinerLadder();
   }
@@ -752,10 +776,10 @@ export class Accueil {
         <div class="nomF">
           <div class="lab">Nom du personnage</div>
           <input class="field" data-nom maxlength="16" spellcheck="false" autocomplete="off" enterkeyhint="done" value="${esc(s.nom)}" placeholder="3 à 16 lettres">
-          <div class="ligne"><button type="button" class="dbtn" data-nomhasard>Nom au hasard (X)</button></div>
+          <div class="ligne"><button type="button" class="dbtn" data-nomhasard>${this.tel ? '🎲 Nom au hasard' : 'Nom au hasard (X)'}</button></div>
           <div class="err">${esc(s.err)}</div>
           <label class="check"><input type="checkbox" data-hc ${s.hardcore ? 'checked' : ''}><span>Mode Hardcore <span class="hc">(mort définitive)</span></span></label>
-          <label class="check"><input type="checkbox" data-tuto ${s.tuto ? 'checked' : ''}><span>Faire le tutoriel <span style="opacity:.7">(Temple Céleste)</span></span></label>
+          ${MODE_ORDRES ? '' : `<label class="check"><input type="checkbox" data-tuto ${s.tuto ? 'checked' : ''}><span>Faire le tutoriel <span style="opacity:.7">(Temple Céleste)</span></span></label>`}
           <button type="button" class="lbtn" data-creer ${libre >= 0 ? '' : 'aria-disabled="true"'}>${libre >= 0 ? 'Créer et jouer' : 'Emplacements pleins'}</button>
           <div class="ligne"><button type="button" class="dbtn" data-etape="2">‹ Apparence</button>${this.onEssayer ? '<button type="button" class="dbtn" data-essayer>Essayer 60 s</button>' : ''}</div>
         </div>`;
@@ -776,11 +800,54 @@ export class Accueil {
         <div class="actT" style="grid-column:1/-1;margin-top:6px"><button type="button" class="lbtn" data-continuer>Continuer</button>
           <button type="button" class="dbtn" data-go="persos">Mes persos</button><button type="button" class="dbtn" data-go="creation">Nouvelle partie</button></div></div>`;
     }
-    return `<div class="ta"><div class="voile"></div><div class="col">
+    const persosTel = this.tel ? `<div class="persTel"><div class="tt">Mes persos</div>${l.map((q, i) => {
+      if (!q) return '';
+      const k = classe(q.classe);
+      return `<button type="button" class="pc" data-jouer-slot="${i}"><img src="${tete(k, q.sexe)}" alt=""><span><b>${esc(q.nom)}</b><small>${k.nom} niv. ${q.etat?.level ?? 1} · ${esc(q.lieu)}</small></span></button>`;
+    }).join('')}<button type="button" class="pc nv" data-go="creation"><span class="plus">＋</span><span><b>Nouveau perso</b></span></button></div>` : '';
+    return `<div class="ta${this.tel ? ' deux' : ''}"><div class="voile"></div>${persosTel}<div class="col">
       <img class="logoT" src="${v('assets/logo/logo.webp')}" alt="Diablofus : Les Douze Enfers">
       <div data-vivant="court">${this.vivantHtml(false)}</div>
       ${TEXTE.nouveau && !p ? `<div class="nouvT"><span>Nouveau</span>${esc(TEXTE.nouveau)}</div>` : ''}
       ${bas}</div></div>`;
+  }
+  /** Téléphone (« Menus suite » 2A+2B) : balayer = classe suivante, glisser sur le héros = le faire tourner. */
+  private gestesTel() {
+    // 3B : dans un carnet du Journal, balayer passe au carnet voisin
+    const jr = this.page === 'journal' && this.carnet ? this.root.querySelector<HTMLElement>('[data-jr]') : null;
+    if (jr) {
+      let x0 = 0, y0 = 0;
+      jr.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
+      jr.addEventListener('pointerup', e => {
+        const dx = e.clientX - x0; if (Math.abs(dx) < 70 || Math.abs(e.clientY - y0) > 50) return;
+        const i = CARNETS.findIndex(c => c.date === this.carnet), j = i + (dx < 0 ? 1 : -1);
+        if (i >= 0 && CARNETS[j]) { this.carnet = CARNETS[j].date; this.render(); }
+      });
+    }
+    const tc = this.root.querySelector<HTMLElement>('.tc'); if (!tc) return;
+    tc.style.touchAction = 'pan-y';
+    tc.addEventListener('pointerdown', e => {
+      if ((e.target as HTMLElement).closest('button, input, label, .app, .nomF')) return;
+      const cv = tc.querySelector<HTMLCanvasElement>('canvas.hero'), b = cv?.getBoundingClientRect();
+      const surHeros = !!b && e.clientX > b.left + b.width * 0.15 && e.clientX < b.right - b.width * 0.15 && e.clientY > b.top && e.clientY < b.bottom;
+      const x0 = e.clientX; let fait = 0;
+      const bouge = (m: PointerEvent) => {
+        const dx = m.clientX - x0;
+        if (surHeros && cv) { const n = Math.trunc(dx / 40); if (n !== fait) { this.tournerHeros(cv, n - fait); fait = n; } return; }
+        if (!fait && Math.abs(dx) > 50 && this.etape === 1) { fait = 1; this.tournerClasse(dx < 0 ? 1 : -1); }
+      };
+      const fin = () => { removeEventListener('pointermove', bouge); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin); };
+      addEventListener('pointermove', bouge); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+    });
+  }
+  /** Tourne le héros dessiné d'un cran (directions qui existent pour son animation). */
+  private tournerHeros(cv: HTMLCanvasElement, k: number) {
+    const anim = cv.dataset.anim ?? '', base = anim.replace(/_\d+$/, ''), d = +(anim.match(/_(\d+)$/)?.[1] ?? 1);
+    const a = [...this.vus.values()].find(x => x && (x.compte[anim] ?? 0) > 0);
+    const dirs = [0, 1, 2, 3, 4, 5, 6, 7].filter(i => !a || (a.compte[`${base}_${i}`] ?? 0) > 0);
+    if (dirs.length < 2) return;
+    const i = dirs.indexOf(d), j = ((i < 0 ? 0 : i) + k % dirs.length + dirs.length) % dirs.length;
+    cv.dataset.anim = `${base}_${dirs[j]}`;
   }
   /** 7A : Mes personnages à la taille de la console. */
   private pagePersosThor(): string {
@@ -1031,7 +1098,7 @@ export class Accueil {
         <input class="field" data-nom maxlength="16" spellcheck="false" autocomplete="off" value="${esc(s.nom)}" placeholder="3 à 16 lettres" ${jouable && rt?.sorte !== 'apparence' ? '' : 'disabled'}>
         <div class="err">${esc(s.err)}</div>
         ${rt ? '' : `<label class="check"><input type="checkbox" data-hc ${s.hardcore ? 'checked' : ''} ${jouable ? '' : 'disabled'}><span>Mode Hardcore <span class="hc">(mort définitive)</span></span></label>
-        <label class="check"><input type="checkbox" data-tuto ${s.tuto ? 'checked' : ''} ${jouable ? '' : 'disabled'}><span>Faire le tutoriel <span style="opacity:.7">(Temple Céleste)</span></span></label>`}
+        ${MODE_ORDRES ? '' : `<label class="check"><input type="checkbox" data-tuto ${s.tuto ? 'checked' : ''} ${jouable ? '' : 'disabled'}><span>Faire le tutoriel <span style="opacity:.7">(Temple Céleste)</span></span></label>`}`}
         <button type="button" class="lbtn" data-creer style="display:block;width:100%;box-sizing:border-box;margin-top:calc(1*var(--u));font-size:calc(1.15*var(--u));padding:calc(.7*var(--u))" ${jouable && (libre >= 0 || rt) ? '' : 'aria-disabled="true"'}>${bouton}</button>
         ${jouable && libre < 0 && !rt ? `<div class="tiny" style="margin-top:calc(.4*var(--u))">Supprime un personnage dans « Mes personnages ».</div>` : ''}
         ${jouable && this.onEssayer && !rt ? `<button type="button" class="dbtn" data-essayer style="display:block;width:100%;box-sizing:border-box;margin-top:calc(.6*var(--u));font-size:calc(.85*var(--u));padding:calc(.5*var(--u))">Essayer 60 secondes</button>` : ''}
@@ -1354,7 +1421,7 @@ export class Accueil {
     if (!nomValide(nom)) { s.err = '3 à 16 lettres (accents, tiret et espace permis).'; this.render(); return; }
     if (lirePersos().some(p => p?.nom.toLowerCase() === nom.toLowerCase())) { s.err = 'Tu as déjà un personnage de ce nom.'; this.render(); return; }
     const now = Date.now();
-    const p: Perso = { nom, classe: c.cle, sexe: s.sexe, hardcore: s.hardcore, tuto: s.tuto, cree: now, maj: now, temps: 0, lieu: 'Incarnam', zones: [] };
+    const p: Perso = { nom, classe: c.cle, sexe: s.sexe, hardcore: s.hardcore, tuto: s.tuto && !MODE_ORDRES, cree: now, maj: now, temps: 0, lieu: 'Incarnam', zones: [] };
     const app = this.appCrea(); if (app) p.apparence = app;
     if (nouveauVenu()) Parcours.noter('perso');
     sauverPerso(libre, p);

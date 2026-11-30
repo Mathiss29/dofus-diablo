@@ -12,6 +12,7 @@ import { creerOgrines } from './ogrines.mjs';
 import { creerBoutique } from './boutique.mjs';
 import { creerIdlus } from './idlus.mjs';
 import { creerHdv } from './hdv.mjs';
+import { creerOrdres } from './ordres.mjs';
 
 /** Codes cadeaux d'événement (serveur/codes-evenements.json), créés au démarrage s'ils n'existent pas. */
 function codesEvenements() {
@@ -226,6 +227,8 @@ export function creerComptes({ dossier, env = process.env, origines, fetch: f = 
   const RANGS = { aventurier: 1, heros: 2, legende: 3 };
   const hdv = creerHdv({ db, connecte, lireCorps, dossier, env, maintenant, ...(catalogue ? { catalogue } : {}), rangAbo: c => RANGS[boutique.abonnement(c)?.palier] ?? 0,
     persoStocke: (c, i) => { const r = q.persos.all(c).find(x => x.emplacement === i); try { return r ? { perso: JSON.parse(r.donnees), maj: r.maj } : null; } catch { return null; } } });
+  // « Diablofus en ordres » (5B, 8B) : sauvegarde idle à part et alertes en message privé (serveur/ordres.mjs)
+  const ordres = creerOrdres({ db, connecte, lireCorps, env, fetch: f, maintenant });
   /** « En ligne : » 2C : raison si la sauvegarde envoyée par le jeu n'est pas plausible après la précédente, sinon null. */
   const sim = catalogue ?? (() => import(new URL('./partie/sim.mjs', import.meta.url).href));
   async function verifier(compte, i, perso) {
@@ -242,6 +245,7 @@ export function creerComptes({ dossier, env = process.env, origines, fetch: f = 
     if (await ogrines.route(req, res, url)) return true;
     if (await hdv.route(req, res, url)) return true;
     if (await boutique.route(req, res, url)) return true;
+    if (await ordres.route(req, res, url)) return true;
     if (p === '/parcours') {
       if (m === 'POST') {
         const a = url.searchParams.get('arrivee');
@@ -436,7 +440,7 @@ export function creerComptes({ dossier, env = process.env, origines, fetch: f = 
     regler(moi, horsLigne, inconnus) { q.regler.run(moi, horsLigne ? 1 : 0, inconnus ? 1 : 0); },
   };
 
-  const api = { route, copieNocturne, pret, ogrines, boutique, hdv, persoPartie, sauverPartie, douteux: (c, i) => q.douteux.get(c, i) ?? null, compteDuJeton, social, stats: () => q.nb.get(), fermer: () => { clearInterval(minuterie); db.close(); },
+  const api = { route, copieNocturne, pret, ogrines, boutique, hdv, persoPartie, sauverPartie, douteux: (c, i) => q.douteux.get(c, i) ?? null, compteDuJeton, social, stats: () => q.nb.get(), fermer: () => { clearInterval(minuterie); ordres.fermer(); db.close(); }, ordres,
     /** Pour le classement (classement.mjs) : la base, le compte d'une requête, le corps JSON d'une requête. */
     db, connecte, lireCorps,
     /** Ladder 3B : appelé avec (compte, perso, stèle) quand un perso Hardcore meurt, avant qu'il soit effacé. */
