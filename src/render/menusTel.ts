@@ -29,6 +29,43 @@ html.tel .dw .ttl .x{width:44px !important;height:34px !important;top:2px !impor
 html.tel .dw .win button,html.tel .dw .win select{min-height:32px}
 html.tel .dw .win .tab{min-width:40px;min-height:40px}
 html.tel .dw .tip{display:none !important}
+html.tel .dw .hdv-b{padding:12px 18px;font-size:15px;border-radius:8px}
+html.tel .dw .hdv-ck{padding:6px 0}
+html.tel .dw .hdv aside{width:210px}
+html.tel .dw .hdv-l{padding:10px 8px}
+html.tel .dw .elv .xp input[type=range]{height:34px;min-width:200px}
+html.tel .dw .elv .xp .bt{padding:10px 14px;font-size:15px}
+html.tel .dw .aq .pm img{width:34px;height:34px}html.tel .dw .aq input{width:56px;font-size:16px}
+html.tel .dw .tel-x10{padding:8px 12px}
+html.tel .dw .hist.tel-replie>div:not(:first-child){display:none}
+html.tel .dw .tel-ent{cursor:pointer;padding:6px 0;display:inline-block}
+html.tel .dw .fob.tel-cible{outline:3px solid #d3f46f;outline-offset:3px;border-radius:6px}
+.tel-fantome{position:fixed;z-index:60;pointer-events:none;width:44px;height:44px;opacity:.9;filter:drop-shadow(0 4px 8px #000)}
+html.tel .dlgv .dlg{left:max(12px,env(safe-area-inset-left)) !important;right:max(12px,env(safe-area-inset-right));top:auto !important;bottom:12px;width:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:14px;max-height:calc(100vh - 40px)}
+html.tel .dlgv .bul{max-height:calc(100vh - 60px);overflow:auto;font-size:15px}
+html.tel .dlgv .bul::after{display:none}
+html.tel .dlgv .rep{max-height:calc(100vh - 40px);overflow:auto}
+html.tel .dlgv .rep .r{padding:13px 12px;font-size:15px;min-height:30px}
+html.tel .dlgv .rep .r small{display:none}
+html.tel .dlgv .x{font-size:24px;padding:4px 8px;right:6px;top:4px}
+html.tel .dw .qi{position:relative;min-height:44px}
+html.tel .dw .qi .tel-star{margin-left:auto;font-size:22px;padding:6px 10px;color:#9b937c}
+html.tel .dw .qi .tel-star.on{color:#f2d36b}
+html.tel .dw .ob.tel-ob{padding:8px 6px;border-radius:6px;background:#ffffff0a;margin:4px 0}
+html.tel .dw .ob.tel-ob>span:first-child::after{content:'  ➜ flèche';color:#d3f46f;font-size:.85em}
+html.tel .cm .corps{position:relative}
+html.tel .cm .vue{touch-action:none}
+html.tel .cm .panneau{display:none;position:absolute;right:0;top:0;bottom:0;z-index:3;width:min(300px,45%);font-size:14px}
+html.tel .cm.tiroir .panneau{display:block}
+html.tel .cm .panneau .aide{display:none}
+html.tel .cm .panneau label{padding:7px 0}
+html.tel .cm .zb{right:14px;top:14px;gap:10px;flex-wrap:wrap-reverse;max-height:calc(100% - 28px)}
+html.tel .cm .zb span{width:48px;height:48px;font-size:24px}
+html.tel .cm .zb span.mot{width:48px;padding:0;font-size:13px}
+html.tel .cm .bulle{pointer-events:auto;font-size:13px;max-width:340px;left:12px !important;top:auto !important;bottom:12px;max-height:70%;overflow:auto}
+html.tel .cm .bulle .aller{display:flex;gap:8px;margin-top:10px}
+html.tel .cm .bulle .aller span{flex:1;text-align:center;padding:10px;border-radius:8px;background:#2a2820;border:1px solid #6b6650;font-weight:600}
+html.tel .cm .bulle .aller span[data-a=y]{background:linear-gradient(#d3f46f,#a2d332);color:#1d2a06;border:0}
 html.tel .dw .win.inv .body{grid-template-columns:minmax(0,47%) minmax(0,1fr) !important;height:100%;overflow:hidden}
 html.tel .dw .win.inv .left{zoom:.78}
 html.tel .dw .win.inv .left,html.tel .dw .win.inv .right{min-height:0;overflow:auto}
@@ -92,6 +129,73 @@ export class MenusTel {
     else if (mode === 'sorts') this.sorts(w);
     else if (mode === 'coffre') this.coffre(w);
     else if (mode === 'hdv') this.hdv(w);
+    else if (mode === 'quetes') this.quetes(w);
+    else if (mode === 'forge') this.forge(w);
+    this.plusDix(w);
+  }
+
+  /** 21A : Fabriquer ×1, ×10, Max : un bouton +10 à côté du + de la quantité. */
+  private plusDix(w: HTMLElement) {
+    const plus = w.querySelector<HTMLElement>('[data-aq="1"]'), champ = w.querySelector<HTMLInputElement>('[data-aqv]');
+    if (!plus || !champ || w.querySelector('.tel-x10')) return;
+    const b = document.createElement('span'); b.className = 'btn tel-x10'; b.textContent = '+10';
+    b.addEventListener('click', () => { champ.value = String(Math.floor(+champ.value || 1) + 10); champ.dispatchEvent(new Event('change', { bubbles: true })); });
+    plus.insertAdjacentElement('afterend', b);
+  }
+
+  // ---------- Forgemagie (17A glisser la rune sur l'objet, 17C historique replié) ----------
+  private histoOuvert = false;
+  private forge(w: HTMLElement) {
+    const h = w.querySelector<HTMLElement>('.hist'), ent = h?.previousElementSibling as HTMLElement | null;
+    if (h && ent?.classList.contains('ent')) {
+      h.classList.toggle('tel-replie', !this.histoOuvert);
+      ent.textContent = `Historique ${this.histoOuvert ? '▴' : '▾'}`; ent.classList.add('tel-ent');
+      ent.addEventListener('click', () => { this.histoOuvert = !this.histoOuvert; h.classList.toggle('tel-replie', !this.histoOuvert); ent.textContent = `Historique ${this.histoOuvert ? '▴' : '▾'}`; });
+    }
+    const cible = w.querySelector<HTMLElement>('.fob'); if (!cible) return;
+    w.querySelectorAll<HTMLElement>('[data-frune]').forEach(r => {
+      r.style.touchAction = 'none';
+      r.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'touch' || r.classList.contains('off')) return;
+        const x0 = e.clientX, y0 = e.clientY; let fant: HTMLElement | null = null;
+        const bouge = (m: PointerEvent) => {
+          if (!fant && Math.hypot(m.clientX - x0, m.clientY - y0) < 12) return;
+          if (!fant) { fant = r.cloneNode(true) as HTMLElement; fant.className += ' tel-fantome'; document.body.appendChild(fant); }
+          fant.style.left = `${m.clientX - 22}px`; fant.style.top = `${m.clientY - 22}px`;
+          cible.classList.toggle('tel-cible', this.dans(cible, m));
+        };
+        const fin = (u: PointerEvent) => {
+          removeEventListener('pointermove', bouge); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin);
+          cible.classList.remove('tel-cible');
+          if (!fant) return; fant.remove();
+          if (u.type !== 'pointerup' || !this.dans(cible, u)) return;
+          r.click();   // choisit la rune (ou la passe tout de suite en mode avancé)
+          requestAnimationFrame(() => { const doc = r.ownerDocument; doc.querySelector<HTMLElement>('.dw [data-fusionner]:not(.off)')?.click(); });
+        };
+        addEventListener('pointermove', bouge); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+      });
+    });
+  }
+  private dans(el: HTMLElement, e: PointerEvent) { const b = el.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; }
+
+  // ---------- Quêtes (14B ★ Suivie, 14C objectif = flèche) ----------
+  private quetes(w: HTMLElement) {
+    const Q = this.f.world.quetes; if (!Q) return;
+    w.querySelectorAll<HTMLElement>('.qi[data-q]').forEach(e => {
+      const id = e.dataset.q!; if (!Q.enCours.some(c => c.id === id)) return;
+      e.querySelector('.pin')?.remove();
+      const st = document.createElement('span'); st.className = `tel-star${Q.suivie === id ? ' on' : ''}`; st.textContent = Q.suivie === id ? '★' : '☆';
+      st.addEventListener('click', ev => { ev.stopPropagation(); Q.suivie = id; this.f.change(); });
+      e.appendChild(st);
+    });
+    const vue = w.querySelector<HTMLElement>('.qi.on')?.dataset.q;
+    const b = w.querySelector<HTMLElement>('[data-suivre]');
+    if (b) b.textContent = vue && Q.suivie === vue ? '★ Suivie' : '☆ Suivre';
+    if (!vue || !Q.enCours.some(c => c.id === vue)) return;
+    w.querySelectorAll<HTMLElement>('.et.cur .ob:not(.ok)').forEach(o => {
+      o.classList.add('tel-ob');
+      o.addEventListener('click', () => { Q.suivie = vue; this.f.fermer(); this.f.dire('La flèche te guide vers l\'objectif'); });
+    });
   }
 
   // ---------- Sac ----------
