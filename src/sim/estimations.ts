@@ -59,3 +59,10 @@ export function estimer(e: EtatPilote, p: Player): Estimations {
 
 /** Relevés du pilote (tests). */
 export const relevesDe = (e: EtatPilote) => releves.get(e) ?? [];
+
+/** Niveau atteint après `minutes` de jeu au rythme `xpMin` (XP par minute), pour « niveau 20 au réveil » (6B). */
+export function niveauApres(p: Player, xpMin: number, minutes: number): number {
+  let xp = p.xp + xpMin * Math.max(0, minutes), lv = p.level;
+  while (lv < p.cls.maxLevel && xp >= p.cls.xpBase * lv) { xp -= p.cls.xpBase * lv; lv++; }
+  return lv;
+}

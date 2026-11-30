@@ -475,6 +475,8 @@ export class Hud {
   /** Place un module (6A) : position de départ + décalage choisi, gardé dans l'écran. */
   /** Écran du bas relié (« Écran du bas : » 6B) : le cadre du perso et le suivi des quêtes passent en bas, le haut s'allège. */
   basRelie = false;
+  /** « Ordres téléphone : » 1A : le monde est montré dans la vignette de l'écran des ordres, sans mini-carte. */
+  enVignette = false;
   /** Interfaces Thor 1C+1D : barre mini en mode console, qui glisse hors de l'écran après 5 s sans combat (0 = là, 1 = cachée). */
   private cacheBarre = 0; private combatT = 0;
   private enCombat(): boolean {
@@ -1166,7 +1168,7 @@ export class Hud {
     // --- Mini-carte et colonne de menus (haut droite) ---
     // Thor (2026-11-25, accord de Mathis) : écran du bas relié = pas de mini-carte en haut (la carte est en bas). Sa caméra
     // redessinait tout le monde une 2e fois à chaque image. Le nom du lieu, les images/s et les textes d'arène restent, remontés.
-    const sansMini = this.basRelie;
+    const sansMini = this.basRelie || this.enVignette;
     const colX = W - 12 - 36, mw = 210, mh = sansMini ? 0 : 150, [mx, my] = this.place('mini', colX - 10 - mw, 10, mw, mh + 20);
     // cadre seulement : l'intérieur est filmé par la caméra de la mini-carte, dessinée avant l'interface
     this.miniRect = [mx, my, mw, mh];

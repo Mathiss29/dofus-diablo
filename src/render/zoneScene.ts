@@ -40,6 +40,7 @@ import { entreesAllies } from '../sim/allie';
 import { demarrerPilote, entreesPilote, restaurerPilote } from '../sim/pilote';
 import { MODE_ORDRES } from './modeOrdres';
 import { PanneauOrdres, attenteHorsLigne } from './enOrdres';
+import { EcranOrdres, ecranTelephoneOrdres } from './ordresTel';
 import { ORDRES_SCENE, absence, coachFil, garderRapport, horsLigneFil, prendreRapport, sauverOrdres } from './ordresScene';
 import type { SkillId } from '../sim/defs';
 import type { Entity } from '../sim/entity';
@@ -165,7 +166,7 @@ export class ZoneScene extends Phaser.Scene {
   /** Vitrine : la partie tourne derrière l'écran d'accueil, sans joueur ni interface ; la caméra se promène. */
   private vitrine = false;
   /** « Diablofus en ordres » : panneau de l'ordre en cours (page ordres.html seulement). */
-  private ordres: PanneauOrdres | null = null;
+  private ordres: PanneauOrdres | EcranOrdres | null = null;
   private ordresT = 0;
   /** Hors ligne en cours de calcul (ou fini, la scène va repartir) : la sauvegarde ne doit plus écrire le monde affiché. */
   private horsLigne = false;
@@ -706,7 +707,14 @@ export class ZoneScene extends Phaser.Scene {
         moi.pilote = restaurerPilote(moi, perso.ordres);
         demarrerPilote(this.world, moi);
         this.horsLigne = false;
-        this.ordres = new PanneauOrdres(this.world, { rapport: prendreRapport(), sauver: () => this.sauver(), coach: d => coachFil(this.world, this.classId, d) });
+        const oo = { rapport: prendreRapport(), sauver: () => this.sauver(), coach: (d: string) => coachFil(this.world, this.classId, d) };
+        if (ecranTelephoneOrdres()) {
+          // « Ordres téléphone : » : écran entier pour le doigt, le monde en vignette sans l'interface du jeu (1A),
+          // et plus dessiné du tout quand la vignette est repliée ou l'appli cachée (17B)
+          this.cameras.cameras.find(c => c.name === 'ui')?.setVisible(false);
+          this.hud.enVignette = true;
+          this.ordres = new EcranOrdres(this.world, { ...oo, nom: perso.nom, game: this.game, veille: oui => this.sys.setVisible(!oui) });
+        } else this.ordres = new PanneauOrdres(this.world, oo);
         this.events.once('shutdown', () => { this.ordres?.detruire(); this.ordres = null; });
         // retour après une absence : le fil à part rejoue la file (idée 33), puis la scène repart avec le perso mis à jour
         const s = absence(perso);

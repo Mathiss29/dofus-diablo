@@ -50,3 +50,49 @@ test('ordres : sauvegarde à part du compte, alerte privée à l\'heure de fin',
   assert.equal((await (await fetch(`${base}/ordres`, { headers: auth })).json()).persos.length, 0);
   await new Promise(ok => { s.close(ok); s.closeAllConnections(); });
 });
+
+test('ordres : notifications du téléphone (réveil VAPID, texte demandé par le service worker, heures calmes)', async () => {
+  const { enCalme } = await import('./push.mjs');
+  assert.equal(enCalme(Date.UTC(2026, 10, 30, 22, 30), { calme: [22, 8], tz: 60 }), true);    // 23 h 30 à Paris
+  assert.equal(enCalme(Date.UTC(2026, 10, 30, 12, 0), { calme: [22, 8], tz: 60 }), false);
+  let t = Date.UTC(2026, 10, 30, 12, 0);
+  const reveils = [];
+  const f = async (url, o) => {
+    const r = (code, corps) => ({ ok: code < 300, status: code, json: async () => corps });
+    if (url.startsWith('https://push.exemple/')) { reveils.push([url, o.headers.Authorization]); return r(201, {}); }
+    return faux(url, o);
+  };
+  const dossier = mkdtempSync(join(tmpdir(), 'diablofus-push-'));
+  const comptes = creerComptes({ dossier, env: { DISCORD_ID: 'id', DISCORD_SECRET: 's' }, origines: new Set(['https://diablofus.com']), fetch: f, maintenant: () => t });
+  const s = creerServeur({ comptes });
+  await new Promise(ok => s.listen(0, '127.0.0.1', ok));
+  const base = `http://127.0.0.1:${s.address().port}`;
+  const a = await fetch(`${base}/connexion?retour=${encodeURIComponent('https://diablofus.com/ordres')}`, { redirect: 'manual' });
+  const st = new URL(a.headers.get('location')).searchParams.get('state');
+  const b = await fetch(`${base}/connexion/retour?code=x&state=${st}`, { redirect: 'manual' });
+  const jeton = /#connexion=([0-9a-f]{64})$/.exec(b.headers.get('location'))[1];
+  const auth = { authorization: `Bearer ${jeton}`, 'content-type': 'application/json' };
+
+  const { cle } = await (await fetch(`${base}/ordres/push/cle`)).json();
+  assert.equal(Buffer.from(cle, 'base64url').length, 65);
+  const endpoint = 'https://push.exemple/abc123456';
+  assert.equal((await fetch(`${base}/ordres/push`, { method: 'PUT', headers: auth, body: JSON.stringify({ abonnement: { endpoint }, prefs: { fin: true, niveau: true, sac: false, calme: [22, 8], tz: 60 } }) })).status, 200);
+  const alertes = [
+    { sorte: 'niveau', quand: t + 600e3, titre: 'Tilou passe niveau 21', texte: 'Estimé à 20 % près.' },
+    { sorte: 'sac', quand: t + 300e3, titre: 'Sac plein', texte: 'Il range au coffre.' },
+    { sorte: 'fin', quand: t + 10.5 * 3600e3, titre: 'File finie', texte: 'Viens voir.', actions: [{ action: 'relancer', titre: 'Relancer « Ma nuit »' }] },
+  ];
+  await fetch(`${base}/ordres/0`, { method: 'PUT', headers: auth, body: JSON.stringify({ perso: { nom: 'Tilou' }, maj: t, fin: null, alerte: false, texte: '', alertes }) });
+  t += 700e3; await comptes.ordres.push.tour();
+  assert.equal(reveils.length, 1);   // le niveau ; pas le sac (non voulu)
+  assert.match(reveils[0][1], /^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=[\w-]+$/);
+  const m = await (await fetch(`${base}/ordres/push/message`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint }) })).json();
+  assert.equal(m.titre, 'Tilou passe niveau 21');
+  // la fin tombe à 22 h 30 (heure de Paris) : elle attend 8 h
+  t += 10 * 3600e3; await comptes.ordres.push.tour(); assert.equal(reveils.length, 1);
+  t = Date.UTC(2026, 11, 1, 7, 5); await comptes.ordres.push.tour(); assert.equal(reveils.length, 2);
+  const m2 = await (await fetch(`${base}/ordres/push/message`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint }) })).json();
+  assert.equal(m2.actions[0].action, 'relancer');
+  await comptes.ordres.push.tour(); assert.equal(reveils.length, 2);   // une seule fois
+  await new Promise(ok => { s.close(ok); s.closeAllConnections(); });
+});
