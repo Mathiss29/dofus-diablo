@@ -43,7 +43,8 @@ html.tel .dw .win.inv .grid .cell.coche{outline:3px solid #d3f46f;outline-offset
 html.tel .dw .win.inv .grid .cell.vu{outline:2px solid #ffd27a;outline-offset:-2px}
 html.tel .dw .win.inv .grid .cell.up::after{content:'▲';position:absolute;right:2px;top:0;color:#7ee04b;font-size:12px;text-shadow:0 1px 2px #000}
 html.tel .dw .tel-volet .tl{display:flex;justify-content:space-between;gap:8px}html.tel .dw .tel-volet .tl .jt{opacity:.6;font-size:.85em}
-html.tel .dw .tel-volet{position:absolute;left:0;top:38px;bottom:0;width:min(46%,340px);background:#1a1915f5;border-right:1px solid #4a4840;overflow:auto;padding:10px;box-sizing:border-box;z-index:5;box-shadow:8px 0 20px #0008}
+html.tel .dw .win.inv.tel-avec-volet .body{grid-template-columns:0 minmax(0,56%) !important}html.tel .dw .win.inv.tel-avec-volet .left{visibility:hidden}
+html.tel .dw .tel-volet{position:absolute;right:0;top:38px;bottom:0;width:44%;background:#1a1915f5;border-left:1px solid #4a4840;overflow:auto;padding:10px;box-sizing:border-box;z-index:5;box-shadow:-8px 0 20px #0008}
 html.tel .dw .tel-volet .bt,html.tel .dw .tel-sel .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 html.tel .dw .tel-volet button,html.tel .dw .tel-sel button,html.tel .dw .tel-menu button,html.tel .dw .tel-cmp button{all:unset;box-sizing:border-box;flex:1;min-width:90px;text-align:center;padding:9px 10px;border-radius:8px;background:#2a2820;border:1px solid #6b6650;font-weight:600}
 html.tel .dw .tel-volet button.v,html.tel .dw .tel-sel button.v,html.tel .dw .tel-cmp button.v{background:linear-gradient(#d3f46f,#a2d332);color:#1d2a06;border:0}
@@ -200,6 +201,7 @@ export class MenusTel {
   private volet(w: HTMLElement) {
     const p = this.f.world.player, it = p.bag.find(b => b.uid === this.vu);
     w.querySelector('.tel-volet')?.remove();
+    w.classList.toggle('tel-avec-volet', !!it);
     if (!it) return;
     const v = document.createElement('div'); v.className = 'tel-volet';
     const equipable = !!ITEMS.equipment[it.id], slot = p.slotFor(it), cur = slot ? p.equipment[slot] : undefined;
@@ -207,7 +209,7 @@ export class MenusTel {
       <button data-v="cad">${it.cadenas ? 'Ôter le cadenas' : 'Cadenas'}</button></div>`;
     v.addEventListener('click', e => {
       const a = (e.target as HTMLElement).closest<HTMLElement>('[data-v]')?.dataset.v; if (!a) return;
-      if (a === 'x') { this.vu = null; v.remove(); return; }
+      if (a === 'x') { this.vu = null; v.remove(); w.classList.remove('tel-avec-volet'); return; }
       this.action(a, it.uid, w);
     });
     w.appendChild(v);
