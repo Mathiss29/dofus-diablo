@@ -89,7 +89,10 @@ test('classement : records de donjon par perso et par mode, premier à finir (2D
   comptes.fermer();
 });
 
+let t0 = () => {};
 test('0.6 (18D, 25A) : score d\'idoles d\'abord, puis le temps ; Labyrinthe de la semaine, gagnant annoncé le lundi', () => {
+  const v07 = CLASSEMENT.v07; CLASSEMENT.v07 = false;   // ce test suit le Labyrinthe chaque semaine (sans l'alternance de la 0.7)
+  t0 = () => { CLASSEMENT.v07 = v07; };
   const comptes = creerComptes({ dossier: mkdtempSync(join(tmpdir(), 'diablofus-cl-')), env: {}, origines: new Set() });
   comptes.db.prepare("INSERT INTO comptes (id, discord, nom, cree, vu) VALUES (1, 'a', 'A', 0, 0), (2, 'b', 'B', 0, 0)").run();
   for (const [c, n] of [[1, 'Goultard'], [2, 'Fleche']]) comptes.db.prepare('INSERT INTO persos (compte, emplacement, donnees, maj) VALUES (?, 0, ?, 0)').run(c, JSON.stringify(perso(n, 90, 0)));
@@ -116,16 +119,19 @@ test('0.6 (18D, 25A) : score d\'idoles d\'abord, puis le temps ; Labyrinthe de l
   assert.equal(c.donjons[L].solo.length, 2);   // les records de toujours restent
   assert.ok(annonces.some(a => /Fleche.*Labyrinthe du Dragon Cochon.*semaine/.test(a)));
   comptes.fermer();
+  t0();
 });
 
 test('0.7 (16A) : avec la 0.7 publique, le Koulosse et le Labyrinthe à tour de rôle chaque semaine', () => {
+  const v07 = CLASSEMENT.v07;
+  CLASSEMENT.v07 = false;
   assert.deepEqual(hebdoDe('2026-11-09'), ['Labyrinthe du Dragon Cochon']);   // 0.7 cachée : toujours le Labyrinthe
   CLASSEMENT.v07 = true;
   try {
     const a = hebdoDe('2026-11-09')[0], b = hebdoDe('2026-11-16')[0], c = hebdoDe('2026-11-23')[0];
     assert.notEqual(a, b); assert.equal(a, c);
     assert.deepEqual([a, b].sort(), ['Caverne du Koulosse', 'Labyrinthe du Dragon Cochon']);
-  } finally { CLASSEMENT.v07 = false; }
+  } finally { CLASSEMENT.v07 = v07; }
 });
 
 test('classement : un Hardcore mort reste dans les Tombés (3B)', () => {

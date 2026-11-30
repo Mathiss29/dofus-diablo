@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { V06_PUBLIC } from '../src/sim/pouvoirs';
+import { V06_PUBLIC, V07_PUBLIC } from '../src/sim/pouvoirs';
 import { describe, expect, it } from 'vitest';
 import { BOUTIQUES, GAME_DATA, ITEMS, QUETES } from '../src/sim/data';
 import { WorldGrid, type WorldData } from '../src/sim/gridmap';
@@ -32,7 +32,7 @@ describe('Zaaps du monde (maquette « Zaap : » 1A 2A 3A 4A 5A+5D 6A 7A 8A 9A)',
       'Zaap Cimetière primitif [-12,19]', 'Zaap Village côtier [-46,18]', 'Zaap Village de Pandala [-60,84]',
       // trous de la carte (29 nov. 2026) : Champs, Lac et Massif de Cania, Village des Éleveurs
       'Zaap Champs de Cania [-27,-36]', 'Zaap Lac de Cania [-3,-42]', 'Zaap Massif de Cania [-13,-28]', 'Zaap Village des Éleveurs [-16,1]'].sort());
-    expect(monde('astrub').zone.open!.checkpoints).toHaveLength(V06_PUBLIC ? 22 : 15);   // 0.4 publique : les Zaaps d'Amakna pour tous (+ ceux de la 0.6, + 4 des trous de la carte)
+    expect(monde('astrub').zone.open!.checkpoints).toHaveLength((V06_PUBLIC ? 22 : 15) + (V07_PUBLIC ? 3 : 0));   // 0.4 publique : les Zaaps d'Amakna pour tous (+ ceux de la 0.6, + 4 des trous de la carte, + Village côtier, Pandala, Cimetière primitif de la 0.7)
     for (const z of ['incarnam', 'astrub']) {
       const w = monde(z, { test: {} as never }), wg = w.worldGrid!;
       for (const c of w.zone.open!.checkpoints) {

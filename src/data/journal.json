@@ -2521,12 +2521,22 @@
     },
     {
       "date": "2026-11-30",
-      "titre": "Les montures s'installent au Havre-Sac",
-      "resume": "Un vrai enclos derrière une porte du Havre-Sac, une rangée qu'on règle à la souris et le résumé de ce qui s'est passé pendant ton absence.",
+      "titre": "La 0.7 ouvre ses portes à tous",
+      "resume": "Otomaï, Pandala, Grobe, le Sram, l'Ouginak, les montures et le Carnet des Fêlures pour tout le monde, jusqu'au niveau 120. Et l'enclos du Havre-Sac.",
       "capture": "assets/journal/2026-11-30.webp",
       "legende": "L'enclos du Havre-Sac, 30 novembre 2026.",
       "lignes": {
         "Nouveautés": [
+          {
+            "titre": "La 0.7 pour tout le monde",
+            "phrase": "Otomaï, Pandala, Grobe, le Sram, l'Ouginak, les montures et le Carnet des Fêlures quittent la partie de test.",
+            "details": "Sorts et équipements jusqu'au niveau 120, 7 donjons en vagues, boss du monde et invasion d'Otomaï. Code DIABLOFUS-07 : 700 Ogrines.",
+            "icone": "carte",
+            "etiquettes": [
+              "Version 0.7",
+              "Niveau 120"
+            ]
+          },
           {
             "titre": "L'enclos du Havre-Sac",
             "phrase": "Une porte du Havre-Sac mène à une vraie salle d'enclos de Dofus où tes montures se promènent.",
