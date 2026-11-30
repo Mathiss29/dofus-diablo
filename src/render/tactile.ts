@@ -84,8 +84,8 @@ const CSS = `
 #tactile .annul{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:#2a0f0fe6;border:2px solid #c0392b;display:none;place-items:center;font:700 26px Lexend;color:#ffb4a8;pointer-events:none}
 #tactile.vise .annul{display:grid}
 #tactile .annul.sur{background:#c0392b;color:#fff}
-#tactile .col{position:absolute;right:max(4px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;pointer-events:auto;transition:transform .25s}
-#tactile .col span{width:calc(38px*var(--k));height:calc(38px*var(--k));border-radius:9px;background:#1b1a16e6;border:1px solid #47463f;display:grid;place-items:center}
+#tactile .col{position:absolute;right:max(4px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;pointer-events:auto;transition:transform .25s;max-height:calc(100vh - 16px);overflow-y:auto;scrollbar-width:none}
+#tactile .col span{width:calc(38px*var(--k));height:calc(38px*var(--k));border-radius:9px;background:#1b1a16e6;border:1px solid #47463f;display:grid;place-items:center;flex:none}
 #tactile .col span img{width:70%;height:70%;object-fit:contain}
 #tactile .col span em{display:none;font:600 12px Lexend,sans-serif;font-style:normal;white-space:nowrap}
 #tactile .col.noms span{width:auto;grid-template-columns:calc(26px*var(--k)) auto;gap:6px;padding:0 10px 0 6px;justify-content:start}
@@ -101,6 +101,16 @@ const CSS = `
 @keyframes tac-bat{50%{opacity:.55}}
 #tactile .fsort{position:absolute;max-width:min(360px,52vw);max-height:80vh;overflow:auto;background:#14130ff2;border:1px solid #e6b85c;border-radius:10px;padding:10px 12px;pointer-events:none;font:13px/1.4 Lexend,sans-serif;color:#e9e3cf;box-shadow:0 6px 18px #000a;z-index:5}
 #tactile .fsort small{display:block;margin-top:6px;color:#9b937c;font-size:11px}
+html .tout-g{position:fixed;inset:0;z-index:46;background:#0d0c0af2;pointer-events:auto;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));font:14px Lexend,sans-serif;color:#efe9d6}
+html .tout-g .tt{font:700 18px Lexend,sans-serif;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+html .tout-g .x{font-size:26px;padding:4px 10px}
+html .tout-g .gr{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;align-content:start}
+html .tout-g .gr span{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:10px;background:#1c1b16;border:1px solid #3d3a2b;text-align:center}
+html .tout-g .gr span.ep{border-color:#d3f46f;box-shadow:inset 0 0 0 1px #d3f46f}
+html .tout-g .gr img{width:44px;height:44px;object-fit:contain}
+html .tout-g .gr em{font-style:normal;font-size:12.5px}
+html .tout-g small{color:#9b937c;margin-top:8px}
+#tactile .col .tout b{display:grid;place-items:center;width:100%;height:100%;font-size:26px;color:#e8dfc3}
 #tactile .mieux{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:min(92vw,520px);background:#14130ff0;border:1px solid #e6b85c;border-radius:12px;padding:6px 8px;pointer-events:auto;box-shadow:0 6px 18px #000a}
 #tactile .mieux img{width:38px;height:38px;object-fit:contain}
 #tactile .mieux span{font-size:12px;line-height:1.3;flex:1}
@@ -146,6 +156,11 @@ const lire = <T>(k: string, d: T): T => { try { const s = localStorage.getItem(k
 const ecrire = (k: string, val: unknown) => { try { localStorage.setItem(k, JSON.stringify(val)); } catch { /* rien */ } };
 const MENUS: [string, string, string][] = [['car', 'character', 'Perso'], ['inv', 'inventory', 'Sac'], ['cote', 'inventory', 'Sac à côté'], ['sorts', 'spells', 'Sorts'], ['quetes', 'quest', 'Quêtes'],
   ['carte', 'map', 'Carte'], ['social', 'social', 'Social'], ['menu', 'options', 'Menu'], ['quitter', 'home', 'Quitter']];
+/** « Menus suite » 12A : toutes les fenêtres (icônes officielles de la colonne du PC), ouvertes par leur nom. */
+const TOUTES: [string, string][] = [['inventory', 'Inventaire'], ['characteristic', 'Caractéristiques'], ['job', 'Métiers'], ['spells', 'Sorts'], ['quest', 'Quêtes'],
+  ['map', 'Carte du monde'], ['bestiary', 'Bestiaire'], ['mount', 'Montures'], ['success', 'Succès'], ['breach', 'Failles'], ['home', 'Havre-Sac'], ['social', 'Social'],
+  ['ladder', 'Classement'], ['guide', 'Guide'], ['shop', 'Boutique'], ['hdv', 'Hôtel de Vente'], ['options', 'Réglages'], ['campagne', 'Carnet des Fêlures']];
+const CLE_EPINGLES = 'diablofus.tactile.epingles';
 const VERBES: Record<string, string> = { pnj: 'Parler', drop: 'Ramasser', zaap: 'Voyager', portail: 'Entrer', poste: 'Utiliser', recolte: 'Récolter' };
 export const verbeInteraction = (k: string) => VERBES[k] ?? 'Utiliser';
 
@@ -210,7 +225,7 @@ export class Tactile {
     this.bondEl = bouton('bond', 'Bond<i class="cd" style="--p:0"></i>'); this.bondEl.dataset.place = 'bond';
     this.potEl = bouton('pot', `<img src="${v('assets/ui/icon_pv.png')}" alt=""><i class="cd" style="--p:0"></i><b>0</b><em hidden></em>`); this.potEl.dataset.place = 'pot';
     this.col = document.createElement('div'); this.col.className = 'col';
-    this.col.innerHTML = `<i class="lang">‹</i>${MENUS.map(([id, ic, nom]) => `<span data-menu="${id}" title="${nom}"><img src="${v(`assets/ui/menu/${ic}.png`)}" alt="${nom}"><em>${nom}</em></span>`).join('')}`;
+    this.remplirColonne();
     el.appendChild(this.col);
     this.brancher();
     this.placer();
@@ -221,6 +236,7 @@ export class Tactile {
   }
 
   detruire() {
+    document.querySelector('.tout-g')?.remove(); this.ficheEl?.remove();
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('diablofus:tactile', this.onEvenement as EventListener);
     document.removeEventListener('visibilitychange', this.onCache);
@@ -343,6 +359,7 @@ export class Tactile {
       if ((e.target as HTMLElement).closest('.lang') || this.col.classList.contains('ferme')) { this.col.classList.toggle('ferme'); this.colFermeeT = performance.now(); return; }
       if (m === 'quitter') this.demanderQuitter();
       else if (m === 'cote') { document.documentElement.classList.toggle('tel-cote'); this.jeu.menu(m); this.placer(); }
+      else if (m === 'tout') this.grilleMenus();
       else if (m) this.jeu.menu(m);
     });
   }
@@ -447,6 +464,42 @@ export class Tactile {
     this.jeu.sort(s.i, annule || surX || retour ? 'annule' : 'fin');
     this.jeu.visee(null);
     if (!annule && !surX && !retour) this.vibrer(10);
+  }
+  /** La colonne des menus : ceux de base, les fenêtres épinglées (12B), puis « ⋯ » (12A). */
+  private remplirColonne() {
+    const ep = lire<string[]>(CLE_EPINGLES, []).filter(n => TOUTES.some(t => t[1] === n));
+    const base = MENUS.filter(m => m[0] !== 'quitter'), fin = MENUS.filter(m => m[0] === 'quitter');
+    const item = (id: string, ic: string, nom: string) => `<span data-menu="${id}" title="${nom}"><img src="${v(`assets/ui/menu/${ic}.png`)}" alt="${nom}"><em>${nom}</em></span>`;
+    this.col.innerHTML = `<i class="lang">‹</i>${base.map(([id, ic, nom]) => item(id, ic, nom)).join('')}${ep.map(n => item(`n:${n}`, TOUTES.find(t => t[1] === n)![0], n)).join('')}`
+      + `<span data-menu="tout" title="Toutes les fenêtres" class="tout"><b>⋯</b><em>Tout</em></span>${fin.map(([id, ic, nom]) => item(id, ic, nom)).join('')}`;
+    const cote = this.col.querySelector<HTMLElement>('[data-menu=cote]'); if (cote) cote.hidden = !this.deplie();
+  }
+  /** 12A + 12B : grille de toutes les fenêtres ; appui long = l'épingler dans la colonne (ou l'en retirer). */
+  private grilleMenus() {
+    document.querySelector('.tout-g')?.remove();
+    const ep = lire<string[]>(CLE_EPINGLES, []);
+    const g = document.createElement('div'); g.className = 'tout-g';
+    g.innerHTML = `<div class="tt">Toutes les fenêtres<span class="x">✕</span></div><div class="gr">${TOUTES.map(([ic, nom]) => `<span data-n="${nom}" class="${ep.includes(nom) ? 'ep' : ''}"><img src="${v(`assets/ui/menu/${ic}.png`)}" alt=""><em>${nom}</em></span>`).join('')}</div>
+      <small>Appui long sur une icône : l'épingler dans la colonne (ou l'en retirer).</small>`;
+    let tenu = 0, long = false, pose = false;
+    g.addEventListener('pointerdown', e => {
+      e.stopPropagation(); long = false; pose = true;
+      const c = (e.target as HTMLElement).closest<HTMLElement>('[data-n]'); if (!c) return;
+      tenu = window.setTimeout(() => {
+        long = true; const n = c.dataset.n!, l = lire<string[]>(CLE_EPINGLES, []);
+        ecrire(CLE_EPINGLES, l.includes(n) ? l.filter(x => x !== n) : [...l, n].slice(-4));
+        c.classList.toggle('ep'); this.vibrer(12); this.remplirColonne();
+      }, 480);
+    });
+    g.addEventListener('pointerup', e => {
+      clearTimeout(tenu); e.stopPropagation();
+      if (!pose) return; pose = false;   // le doigt qui a ouvert la grille se lève dessus : rien
+      if ((e.target as HTMLElement).closest('.x') || e.target === g) { g.remove(); return; }
+      const c = (e.target as HTMLElement).closest<HTMLElement>('[data-n]');
+      if (c && !long) { g.remove(); this.jeu.menu(`n:${c.dataset.n}`); }
+    });
+    g.addEventListener('pointercancel', () => clearTimeout(tenu));
+    document.body.appendChild(g);
   }
   private ficheEl: HTMLElement | null = null;
   private montrerFicheSort(v: { i: number; fiche: boolean }, b: HTMLElement) {

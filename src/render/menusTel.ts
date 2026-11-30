@@ -29,6 +29,24 @@ html.tel .dw .ttl .x{width:44px !important;height:34px !important;top:2px !impor
 html.tel .dw .win button,html.tel .dw .win select{min-height:32px}
 html.tel .dw .win .tab{min-width:40px;min-height:40px}
 html.tel .dw .tip{display:none !important}
+html.tel .dw .bk-corps{grid-template-columns:minmax(0,1fr) 38% !important;position:relative}
+html.tel .dw .bk-perso{display:none}
+html.tel .dw .win.tel-essai .bk-perso{display:grid;position:absolute;inset:0;z-index:6}
+html.tel .dw .bk-perso .tel-ferme{display:none}
+html.tel .dw .win.tel-essai .bk-perso .tel-ferme{display:inline-block;padding:10px 16px}
+html.tel .dw .bk-grille{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+html.tel .dw .tel-essayer{padding:10px 14px;margin-top:6px}
+html.tel .dw label.row{min-height:46px}
+html.tel .dw select{min-height:40px;font-size:15px}
+html.tel .dw input[type=range]{min-height:30px}
+html.tel .dw input[type=checkbox]{transform:scale(1.35);margin:6px}
+.tel-bandeau{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:44;display:flex;gap:14px;align-items:center;background:#14130ff2;border:1px solid #e6b85c;border-radius:12px;padding:10px 12px 10px 16px;font:14px Lexend,sans-serif;color:#efe9d6;box-shadow:0 6px 18px #000a;max-width:92vw}
+.tel-bandeau b{display:block}.tel-bandeau small{color:#b5ae98;font-size:12px}
+.tel-bandeau button{all:unset;cursor:pointer;padding:10px 14px;border-radius:8px;background:#2a2820;border:1px solid #6b6650;font-weight:700;white-space:nowrap}
+html.tel .invitation-groupe{top:max(10px,env(safe-area-inset-top)) !important;font-size:16px !important;padding:12px 14px !important}
+html.tel .invitation-groupe button{padding:12px 22px !important;font-size:16px !important}
+html.tel .dw .soc .btn.mini{padding:10px 14px;font-size:14px}
+html.tel .dw .soc .mbr{padding:10px;grid-template-columns:44px 1fr auto}
 html.tel .dw .zaap .zl{min-height:46px;align-items:center}
 html.tel .dw .zaap .zl .tel-star{font-size:20px;padding:4px 8px 4px 0;color:#9b937c}
 html.tel .dw .zaap .zl .tel-star.on{color:#f2d36b}
@@ -136,6 +154,7 @@ export class MenusTel {
     else if (mode === 'quetes') this.quetes(w);
     else if (mode === 'forge') this.forge(w);
     else if (mode === 'zaap') this.zaap(w);
+    else if (mode === 'boutique') this.boutique(w);
     this.plusDix(w);
   }
 
@@ -158,6 +177,23 @@ export class MenusTel {
     const g = document.createElement('div'); g.className = 'zg'; g.textContent = 'Favoris et derniers';
     const copies = haut.map(l => { const c = l.cloneNode(true) as HTMLElement; c.classList.add('tel-copie'); c.addEventListener('click', e => { if ((e.target as HTMLElement).closest('.tel-star')) return; l.click(); }); return c; });
     liste.prepend(g, ...copies);
+  }
+
+  // ---------- Boutique (10A cartes en deux colonnes, 10B « Essayer sur moi » : le perso en grand) ----------
+  private essai = false;
+  private boutique(w: HTMLElement) {
+    const fiche = w.querySelector<HTMLElement>('.bk-fiche'), perso = w.querySelector<HTMLElement>('.bk-perso');
+    w.classList.toggle('tel-essai', this.essai && !!perso);
+    if (perso && !perso.querySelector('.tel-ferme')) {
+      const x = document.createElement('span'); x.className = 'btn tel-ferme'; x.textContent = 'Retour aux articles';
+      x.addEventListener('click', () => { this.essai = false; w.classList.remove('tel-essai'); });
+      perso.appendChild(x);
+    }
+    if (fiche && perso && !fiche.querySelector('.tel-essayer')) {
+      const b = document.createElement('span'); b.className = 'btn tel-essayer'; b.textContent = '⟲ Essayer sur moi';
+      b.addEventListener('click', () => { this.essai = true; w.classList.add('tel-essai'); });
+      fiche.appendChild(b);
+    }
   }
 
   /** 21A : Fabriquer ×1, ×10, Max : un bouton +10 à côté du + de la quantité. */

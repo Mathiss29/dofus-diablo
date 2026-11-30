@@ -1328,7 +1328,7 @@ export class ZoneScene extends Phaser.Scene {
     EntityView.nomsElites = !!this.tactile;
     // 7A : échelle de l'interface (caméra de l'interface zoomée depuis le coin haut gauche ; les fenêtres en CSS)
     // Fluidité 3A : résolution du rendu (le canevas est redimensionné, les caméras suivent à l'image suivante)
-    if (modeDensite() !== r.resolution) { reglerDensite(r.resolution); this.game.scale.refresh(); this.time.delayedCall(400, () => this.game.scale.refresh()); }   // (2e passe : à la création de la scène, la première ne prenait pas)
+    if (!this.telEco.allege && !this.telEco.batterie && modeDensite() !== r.resolution) { reglerDensite(r.resolution); this.game.scale.refresh(); this.time.delayedCall(400, () => this.game.scale.refresh()); }   // (2e passe : à la création de la scène, la première ne prenait pas)
     const k = echelleInterface(r), ui = this.cameras.getCamera('ui');
     garderEcranAllume(!this.vitrine && r.toujoursAllume !== false);   // « Confort 2 : » 2A
     reglerSticks(r.zoneMorte, r.vitesseCurseur); reglerBoutons(r.disposition, r.boutons);   // 4A + 4B
@@ -1336,7 +1336,7 @@ export class ZoneScene extends Phaser.Scene {
     document.documentElement.style.setProperty('--echelle', String(k));
     // 7C : images par seconde (0 = sans limite)
     const loop = this.game.loop, fps = r.fps > 0 ? r.fps : 0;
-    if (loop.fpsLimit !== fps) {
+    if (!this.tactile && loop.fpsLimit !== fps) {
       loop.fpsLimit = fps; loop.hasFpsLimit = fps > 0; (loop as unknown as { _limitRate: number })._limitRate = fps > 0 ? 1000 / fps : 0;
       loop.sleep(); loop.wake();
     }
@@ -1392,6 +1392,7 @@ export class ZoneScene extends Phaser.Scene {
           for (const ms of [50, 400]) setTimeout(() => this.game.scale.refresh(), ms);
           return;
         }
+        if (id.startsWith('n:')) { if (this.carte?.ouverte) this.carte.fermer(); this.windows?.close(false); this.hud.onMenu?.(id.slice(2)); return; }   // « Menus suite » 12A : grille « ⋯ »
         if (id === 'carte') { this.windows?.close(false); this.basculerCarte(); } else { if (this.carte?.ouverte) this.carte.fermer(); this.windows?.toggle(id as Parameters<Windows['toggle']>[0]); } },
       equiper: uid => {
         const d = this.world.drops.find(x => x.uid === uid); if (!d?.item) return;
@@ -1437,9 +1438,48 @@ export class ZoneScene extends Phaser.Scene {
     if (!this.tactile) return;
     this.tactile.maj(); this.suiviFenetre?.(); EntityView.nomsElites = true;
     document.documentElement.style.setProperty('--tt', String(this.reglages.telTexte ?? 1.1));   // 22A + 22B
+    this.batterieTel();
     const e = this.tactileEquiper, p = this.world.player;
     if (e && p.bag.some(it => it.uid === e.uid)) { this.tactileEquiper = null; if (!p.equip(e.uid)) this.hud.toast('Impossible d\'équiper cet objet'); }
     else if (e && this.world.time > e.jusque) this.tactileEquiper = null;
+  }
+  // « Menus suite » 16A-16C : 30 images/s par défaut, économie sous 20 % de batterie, décors allégés si le téléphone rame
+  private telEco = { batterie: false, refuse: false, allege: false, garde: false, lent: 0, bon: 0, lue: false };
+  private telBandeau: HTMLDivElement | null = null;
+  private batterieTel() {
+    const E = this.telEco, loop = this.game.loop;
+    if (!E.lue) {
+      E.lue = true;
+      const nav = navigator as Navigator & { getBattery?: () => Promise<{ level: number; charging: boolean; addEventListener(t: string, f: () => void): void }> };
+      nav.getBattery?.().then(b => {
+        const voir = () => {
+          const eco = b.level < 0.2 && !b.charging;
+          if (eco && !E.batterie && !E.refuse) this.bandeauTel(`🔋 ${Math.round(b.level * 100)} % · Mode économie`, '30 images/s · moins d\'effets · décors allégés', 'Désactiver', () => { E.refuse = true; E.batterie = false; this.allegerTel(E.allege); });
+          E.batterie = eco && !E.refuse; this.allegerTel(E.allege);
+        };
+        b.addEventListener('levelchange', voir); b.addEventListener('chargingchange', voir); voir();
+      }).catch(() => { /* pas d'API batterie */ });
+    }
+    const voulu = E.batterie ? 30 : Number(this.reglages.telFps ?? 30) === 60 ? 60 : 30;
+    if (loop.fpsLimit !== voulu) { loop.fpsLimit = voulu; loop.hasFpsLimit = true; (loop as unknown as { _limitRate: number })._limitRate = 1000 / voulu; loop.sleep(); loop.wake(); }
+    // 16C : sous 22 images/s pendant 8 s, les décors s'allègent ; remis après une minute à plein régime
+    const dt = loop.delta / 1000, f = loop.actualFps;
+    if (!E.garde && !E.allege && this.time.now > 15000) { E.lent = f < Math.min(22, voulu - 6) ? E.lent + dt : 0; if (E.lent > 8) { E.allege = true; E.bon = 0; this.allegerTel(true);
+      this.bandeauTel('🌡 Ton téléphone rame · décors allégés', 'Le jeu reste fluide. Remis comme avant quand ça va mieux.', 'Garder les décors', () => { E.garde = true; E.allege = false; this.allegerTel(false); }); } }
+    else if (E.allege) { E.bon = f >= voulu - 2 ? E.bon + dt : 0; if (E.bon > 60) { E.allege = false; this.allegerTel(false); } }
+  }
+  private allegerTel(allege: boolean) {
+    const voulu = allege || this.telEco.batterie ? 'normale' : this.reglages.resolution;
+    if (modeDensite() !== voulu) { reglerDensite(voulu); this.game.scale.refresh(); }
+  }
+  private bandeauTel(titre: string, texte: string, bouton: string, action: () => void) {
+    this.telBandeau?.remove();
+    const d = this.telBandeau = document.createElement('div'); d.className = 'tel-bandeau';
+    d.innerHTML = `<div><b>${titre}</b><small>${texte}</small></div><button type="button">${bouton}</button>`;
+    d.querySelector('button')!.addEventListener('click', () => { d.remove(); action(); });
+    d.addEventListener('pointerdown', ev => ev.stopPropagation());
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 9000);
   }
   /** Écran du bas de l'AYN Thor (« Console : » 9A) : la page diablofus.com/#compagnon lit le perso et ouvre les fenêtres. */
   private brancherEcranDuBas() {

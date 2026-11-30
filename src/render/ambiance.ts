@@ -122,6 +122,8 @@ export interface Reglages {
   telDisposition?: 'droitier' | 'gaucher' | 'petites' | 'deplie';
   /** « Menus téléphone : » 22A + 22B : taille du texte des fenêtres (1,1 par défaut). */
   telTexte?: number;
+  /** « Menus suite » 16A : images par seconde au téléphone (30 par défaut, 60 au choix). */
+  telFps?: 30 | 60;
 }
 /** 7B : ce que règle chaque qualité prédéfinie. */
 export const QUALITES: Record<'basse' | 'moyenne' | 'haute', Partial<Reglages>> = {

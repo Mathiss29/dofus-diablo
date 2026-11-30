@@ -2467,6 +2467,7 @@ export class Windows {
           { k: 'telDisposition', nom: 'Disposition des boutons', aide: 'Droitier : Attaque et sorts à droite. Gaucher : tout en miroir. Petites mains : plus près du bord, un peu plus petits. Honor déplié : plus grands.', t: 'select', choix: [['droitier', 'Droitier'], ['gaucher', 'Gaucher'], ['petites', 'Petites mains'], ['deplie', 'Honor déplié']] },
           { k: 'telTaille', nom: 'Taille des boutons', t: 'range', min: 70, max: 140 },
           { k: 'telTexte', nom: 'Taille du texte des fenêtres', t: 'range', min: 90, max: 140 },
+          { k: 'telFps', nom: 'Images par seconde', aide: '30 chauffe beaucoup moins et use moins la batterie ; sous 20 % de batterie, le jeu repasse à 30 tout seul.', t: 'select', choix: [['30', '30'], ['60', '60']] },
           { k: 'telOpacite', nom: 'Opacité des boutons', t: 'range', min: 30, max: 100 },
           { k: 'telPotionAuto', nom: 'Potion auto sous (0 = jamais)', aide: 'Une potion se boit toute seule quand ta vie passe sous ce seuil.', t: 'range', min: 0, max: 60 },
           { k: 'telBondBouton', nom: 'Bouton Bond en plus du balayage', aide: 'Le balayage vers le haut, du côté des sorts, marche toujours.', t: 'check' },
@@ -2575,6 +2576,8 @@ export class Windows {
         ] },
       ] },
     ];
+    // « Menus suite » 9C : au téléphone sans manette, ni page Touches ni page Manette
+    if (tactileActif() && !manetteActive()) for (const g of GROUPES) g.secs = g.secs.filter(sc => sc.id !== 'touches' && sc.id !== 'manette');
     const R = r as unknown as Record<string, unknown>;
     const val = (k: string): unknown => k === 'juice' ? this.juice.get() : k === 'pleinEcran' ? (document.fullscreenElement ? 'plein' : 'fenetre') : k === 'fps' ? String(r.fps ?? 0) : R[k];
     const q = this.optRecherche.trim().toLowerCase();
