@@ -589,7 +589,10 @@
       397
      ],
      "nom": "Astrub",
-     "lieux": ["Incarnam", "Astrub"],
+     "lieux": [
+      "Incarnam",
+      "Astrub"
+     ],
      "zone": "astrub",
      "dessin": [
       430,
@@ -2796,6 +2799,182 @@
      ],
      "v07": true,
      "region": "Île de Grobe"
+    },
+    "68": {
+     "name": "Champs de Cania",
+     "level": 50,
+     "monsters": [
+      "serpentin",
+      "souris_verte",
+      "sanglier_agressif",
+      "bourdard",
+      "larve_champetre"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v06": true,
+     "region": "Cania"
+    },
+    "54": {
+     "name": "Massif de Cania",
+     "level": 50,
+     "monsters": [
+      "marzwel_le_gobelin",
+      "robot_pousse_pousse",
+      "robot_fleau",
+      "malle_outillee",
+      "robionicle"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v06": true,
+     "region": "Cania"
+    },
+    "56": {
+     "name": "Lac de Cania",
+     "level": 50,
+     "monsters": [
+      "blop_coco",
+      "blop_indigo",
+      "blop_griotte",
+      "blop_reinette",
+      "biblop_indigo",
+      "biblop_coco",
+      "biblop_griotte",
+      "biblop_reinette"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v06": true,
+     "region": "Cania"
+    },
+    "169": {
+     "name": "Orée de la forêt des Abraknydes",
+     "level": 40,
+     "monsters": [
+      "abraknyde",
+      "gob_trotteur",
+      "gobet",
+      "tronknyde",
+      "arakne_majeure",
+      "abrakne",
+      "arakne_poilue"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v06": true,
+     "region": "Forêt des Abraknydes"
+    },
+    "232": {
+     "name": "Marécages nauséabonds",
+     "level": 40,
+     "monsters": [
+      "boo",
+      "crocodaille",
+      "chef_crocodaille",
+      "arakne_olithique"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v06": true,
+     "region": "Montagne des Koalaks"
+    },
+    "182": {
+     "name": "Village des Éleveurs",
+     "level": 1,
+     "monsters": [],
+     "groupsPerMap": 0,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v06": true,
+     "region": "Montagne des Koalaks"
+    },
+    "165": {
+     "name": "Jungle Interdite",
+     "level": 90,
+     "monsters": [
+      "trukikol",
+      "gloutovore",
+      "fourbasse",
+      "dostrogo",
+      "trukipik"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v06": true,
+     "region": "Île de Moon"
+    },
+    "167": {
+     "name": "Chemin du Crâne",
+     "level": 80,
+     "monsters": [
+      "boomba",
+      "nakunbra",
+      "canondorf",
+      "ricanif",
+      "degolas"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v06": true,
+     "region": "Île de Moon"
+    },
+    "453": {
+     "name": "Plage de Corail",
+     "level": 40,
+     "monsters": [
+      "corailleur",
+      "crustorail_kouracao",
+      "crustorail_malibout",
+      "crustorail_passaoh",
+      "crustorail_morito",
+      "palmifleur_kouracao",
+      "palmifleur_malibout",
+      "palmifleur_passaoh",
+      "palmifleur_morito"
+     ],
+     "groupsPerMap": 2,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v07": true,
+     "region": "Île d'Otomaï"
+    },
+    "465": {
+     "name": "Village des Plaines herbeuses",
+     "level": 10,
+     "monsters": [],
+     "groupsPerMap": 0,
+     "groupSize": [
+      3,
+      6
+     ],
+     "v07": true,
+     "region": "Île d'Otomaï"
     }
    },
    "checkpoints": [
@@ -3050,6 +3229,54 @@
       101420.0
      ],
      "sub": 951
+    },
+    {
+     "name": "Zaap Massif de Cania",
+     "map": [
+      -13,
+      -28
+     ],
+     "zaap": [
+      -10596,
+      5143.0
+     ],
+     "sub": 54
+    },
+    {
+     "name": "Zaap Village des Éleveurs",
+     "map": [
+      -16,
+      1
+     ],
+     "zaap": [
+      -14423,
+      30061.5
+     ],
+     "sub": 182
+    },
+    {
+     "name": "Zaap Champs de Cania",
+     "map": [
+      -27,
+      -36
+     ],
+     "zaap": [
+      -27753,
+      -1715.5
+     ],
+     "sub": 68
+    },
+    {
+     "name": "Zaap Lac de Cania",
+     "map": [
+      -3,
+      -42
+     ],
+     "zaap": [
+      1616,
+      -7069.0
+     ],
+     "sub": 56
     }
    ],
    "portes": [
@@ -3063,7 +3290,10 @@
       300
      ],
      "nom": "Incarnam",
-     "lieux": ["Astrub", "Incarnam"],
+     "lieux": [
+      "Astrub",
+      "Incarnam"
+     ],
      "zone": "incarnam",
      "dessin": [
       189,
@@ -4110,7 +4340,10 @@
       318
      ],
      "nom": "Bateau du Capitaine Lily",
-     "lieux": ["le Port de Madrestam", "l'île des Wabbits"],
+     "lieux": [
+      "le Port de Madrestam",
+      "l'île des Wabbits"
+     ],
      "prix": 500
     },
     {
@@ -4147,7 +4380,10 @@
       147
      ],
      "nom": "Bateau pour l'Île de Moon",
-     "lieux": ["le Port de Madrestam", "l'île de Moon"],
+     "lieux": [
+      "le Port de Madrestam",
+      "l'île de Moon"
+     ],
      "marque": true
     },
     {
@@ -4160,7 +4396,10 @@
       348
      ],
      "nom": "Route de Cania (Baie de Cania)",
-     "lieux": ["la Plaine des Porkass", "la Baie de Cania"],
+     "lieux": [
+      "la Plaine des Porkass",
+      "la Baie de Cania"
+     ],
      "marque": true
     },
     {
@@ -4186,7 +4425,10 @@
       215
      ],
      "nom": "Bateau pour Frigost",
-     "lieux": ["le Port de Madrestam", "Frigost"],
+     "lieux": [
+      "le Port de Madrestam",
+      "Frigost"
+     ],
      "quete": "frigost_passage",
      "marque": true,
      "voyage": [
@@ -4833,7 +5075,10 @@
       189
      ],
      "nom": "Bateau pour l'île d'Otomaï",
-     "lieux": ["Sufokia", "l'île d'Otomaï"],
+     "lieux": [
+      "Sufokia",
+      "l'île d'Otomaï"
+     ],
      "quete": "otomai_passage",
      "marque": true,
      "voyage": [
@@ -4851,7 +5096,10 @@
       468
      ],
      "nom": "Bateau pour l'île de Pandala",
-     "lieux": ["le Port de Madrestam", "l'île de Pandala"],
+     "lieux": [
+      "le Port de Madrestam",
+      "l'île de Pandala"
+     ],
      "quete": "pandala_passage",
      "marque": true,
      "voyage": [
@@ -4869,7 +5117,10 @@
       384
      ],
      "nom": "Bateau pour l'île de Grobe",
-     "lieux": ["l'île de Pandala", "l'île de Grobe"],
+     "lieux": [
+      "l'île de Pandala",
+      "l'île de Grobe"
+     ],
      "marque": true,
      "voyage": [
       "pandala",

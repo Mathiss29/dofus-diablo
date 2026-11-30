@@ -90,6 +90,8 @@ export function reperesJeu(reperes: readonly Repere[], open: OpenDef | undefined
     const f = famille(r);
     if (f === 'transport') continue;
     if (f === 'donjon' && !donjons.has(r.n)) continue;
+    // repère officiel d'un donjon dont notre entrée est ailleurs (Clos des Blops : entrée posée avant l'export du Lac de Cania) : on garde l'entrée
+    if (f === 'donjon' && portes.some(x => x.nom === r.n && TAG_DEHORS.test(x.a[0]) && x.a[0] !== r.t)) continue;
     if (f === 'atelier' && !(open?.ateliers ?? []).some(a => a.cartes.includes(r.t) && a.nom.startsWith(r.n))) continue;   // ses machines, pour ce métier
     if (f === 'service' && !depuis.has(r.t)) continue;
     l.push(r);
