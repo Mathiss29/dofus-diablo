@@ -146,6 +146,7 @@ export class MenusTel {
 
   /** Appelé après chaque dessin d'une fenêtre. */
   apres(mode: string, w: HTMLElement) {
+    this.champs(w);
     if (mode === 'inv') this.sac(w);
     else if (mode === 'car') this.caracs(w);
     else if (mode === 'sorts') this.sorts(w);
@@ -239,6 +240,29 @@ export class MenusTel {
     });
   }
   private dans(el: HTMLElement, e: PointerEvent) { const b = el.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; }
+
+  // ---------- Écrire (« Menus suite » 15A+15B) : le champ reste au-dessus du clavier, suggestions dès 2 lettres ----------
+  private champs(w: HTMLElement) {
+    w.querySelectorAll<HTMLInputElement>('input[type=text],input:not([type]),input[type=search]').forEach(i => {
+      if (i.dataset.tel) return; i.dataset.tel = '1';
+      i.enterKeyHint = 'search';
+      i.addEventListener('focus', () => setTimeout(() => i.scrollIntoView({ block: 'center' }), 300));
+      // 15B : suggestions tirées de ce que la fenêtre montre déjà (noms d'objets, de monstres, de lieux)
+      const id = `tel-sug-${Math.random().toString(36).slice(2, 8)}`;
+      const dl = document.createElement('datalist'); dl.id = id; i.setAttribute('list', id); i.insertAdjacentElement('afterend', dl);
+      i.addEventListener('input', () => {
+        const q = i.value.trim().toLowerCase();
+        if (q.length < 2) { dl.innerHTML = ''; return; }
+        const noms = new Set<string>();
+        for (const e of Array.from(w.querySelectorAll<HTMLElement>('b, .hdv-n b, [data-nom], h4, .t b'))) {
+          const t = (e.dataset.nom ?? e.textContent ?? '').trim();
+          if (t.length > 2 && t.length < 50 && t.toLowerCase().includes(q)) noms.add(t);
+          if (noms.size >= 8) break;
+        }
+        dl.innerHTML = [...noms].map(n => `<option value="${n.replace(/"/g, '&quot;')}">`).join('');
+      });
+    });
+  }
 
   // ---------- Quêtes (14B ★ Suivie, 14C objectif = flèche) ----------
   private quetes(w: HTMLElement) {

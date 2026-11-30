@@ -2104,7 +2104,7 @@ export class ZoneScene extends Phaser.Scene {
     // ARRIVÉE : écran noir tant que les cartes ne sont pas posées, la partie attend (pas de coup reçu dans le noir)
     if (this.rideau?.etat === 'attente') { this.acc = 0; this.render(); return; }
     // « Menus téléphone : » 2B : au doigt, en solo, un menu ouvert met la partie en pause (en groupe, elle continue)
-    if (this.tactile && this.world.players.length === 1 && Coop.nbJoueurs <= 1 && !Coop.invite && (this.windows?.open || this.carte?.ouverte)) { this.acc = 0; this.render(); return; }
+    if (this.tactile && this.world.players.length === 1 && Coop.nbJoueurs <= 1 && !Coop.invite && (this.windows?.open || this.carte?.ouverte || this.chat?.ecrit || document.activeElement instanceof HTMLInputElement)) { this.acc = 0; this.render(); return; }
     // Pas fixe : même résultat quelle que soit la fréquence de l'écran (indispensable pour la coop)
     this.acc += dt;
     if (this.acc < ZoneScene.STEP) { this.render(); return; }   // écran > 60 Hz : on garde la touche pour le prochain pas
