@@ -3748,6 +3748,97 @@
     "cimetiere_nuit"
    ],
    "combat": "pandala"
+  },
+  "68": {
+   "musique": "cania_1",
+   "fond": [
+    "amakna_campagne"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ]
+  },
+  "54": {
+   "musique": "cania_2",
+   "fond": [
+    "montagne_vent"
+   ]
+  },
+  "56": {
+   "musique": "cania_1",
+   "fond": [
+    "courant",
+    "amakna_campagne"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ]
+  },
+  "169": {
+   "musique": "amakna_1",
+   "fond": [
+    "foret"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ]
+  },
+  "232": {
+   "musique": "foret_malsaine",
+   "fond": [
+    "foret"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ]
+  },
+  "182": {
+   "musique": "koalaks",
+   "fond": [
+    "amakna_campagne"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ]
+  },
+  "165": {
+   "musique": "moon",
+   "fond": [
+    "foret"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ]
+  },
+  "167": {
+   "musique": "moon",
+   "fond": [
+    "foret"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ]
+  },
+  "453": {
+   "musique": "otomai",
+   "fond": [
+    "mer",
+    "foret"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ],
+   "combat": "otomai"
+  },
+  "465": {
+   "musique": "otomai",
+   "fond": [
+    "mer"
+   ],
+   "fondNuit": [
+    "grillons_nuit"
+   ],
+   "combat": "otomai"
   }
  }
 }
