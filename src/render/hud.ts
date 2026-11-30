@@ -1158,12 +1158,14 @@ export class Hud {
     const Bv = this.boss, vis = !!boss;
     Bv.skull.setVisible(vis); Bv.name.setVisible(vis); Bv.hp.setVisible(vis);
     if (boss) {
-      const w = Math.min(520, W * 0.36), x = W / 2 - w / 2, y = 48;
-      panel(x - 40, y - 26, w + 60, 50);
-      bar(x, y + 2, w, 14, boss.hp / boss.maxHp, boss.furieux ? 0xe8471c : 0xc8352b);
-      g.fillStyle(C.gold, 1); g.fillRect(x + w * DANGER.furieux.seuil - 1, y - 1, 2, 20);   // 5A : marque de la phase Furieux
-      Bv.skull.setPosition(x - 20, y + 9).setDisplaySize(28, 28);
-      Bv.name.setPosition(W / 2, y - 10).setText(boss.furieux ? `${boss.def.name} · Furieux` : boss.def.name).setColor(boss.furieux ? '#ff8a6a' : '#ffe3b0');
+      // « Menus suite » 14C (téléphone) : barre fine tout en haut, le nom dessus, l'écran reste libre
+      const fine = this.tactile, w = fine ? Math.min(420, W * 0.34) : Math.min(520, W * 0.36), x = W / 2 - w / 2, y = fine ? 22 : 48;
+      if (!fine) panel(x - 40, y - 26, w + 60, 50);
+      bar(x, y + 2, w, fine ? 6 : 14, boss.hp / boss.maxHp, boss.furieux ? 0xe8471c : 0xc8352b);
+      g.fillStyle(C.gold, 1); g.fillRect(x + w * DANGER.furieux.seuil - 1, y - 1, 2, fine ? 10 : 20);   // 5A : marque de la phase Furieux
+      Bv.skull.setPosition(x - 20, y + (fine ? 5 : 9)).setDisplaySize(fine ? 18 : 28, fine ? 18 : 28);
+      Bv.hp.setVisible(!fine);
+      Bv.name.setPosition(W / 2, y - (fine ? 8 : 10)).setText(boss.furieux ? `${boss.def.name} · Furieux` : boss.def.name).setColor(boss.furieux ? '#ff8a6a' : '#ffe3b0');
       Bv.hp.setPosition(W / 2, y + 9).setText(`${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}`);
     }
 

@@ -39,6 +39,8 @@ export interface JeuTactile {
   sort(caseBarre: number, phase: 'debut' | 'fin' | 'annule'): void;
   /** « Menus suite » 4A+5A : la fiche d'un sort (HTML), montrée à l'appui long sans le lancer. */
   ficheSort?(caseBarre: number): string;
+  /** 14B : titre, conseil et bouton de la carte de défaite. */
+  defaite?(): { titre: string; texte: string; bouton: string };
   visee(d: Vec | null): void;
   bond(): void;
   potion(): void;
@@ -111,6 +113,14 @@ html .tout-g .gr img{width:44px;height:44px;object-fit:contain}
 html .tout-g .gr em{font-style:normal;font-size:12.5px}
 html .tout-g small{color:#9b937c;margin-top:8px}
 #tactile .col .tout b{display:grid;place-items:center;width:100%;height:100%;font-size:26px;color:#e8dfc3}
+#tactile .carte.recapT{left:50%;top:50%;transform:translate(-50%,-50%);min-width:min(380px,70vw);text-align:center;padding:18px 22px}
+#tactile .carte.recapT b{font:700 24px Lexend,sans-serif;color:#f2d36b;display:block}
+#tactile .carte.recapT p{margin:8px 0;font-size:15px}
+#tactile .carte.recapT button{font-size:18px;padding:12px 30px}
+#tactile .carte.defaite{left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(460px,80vw);padding:16px 18px}
+#tactile .carte.defaite b{font:700 22px Lexend,sans-serif;color:#ff8a7a;display:block}
+#tactile .carte.defaite p{margin:8px 0 12px;font-size:14px;line-height:1.45;color:#e2dccb}
+#tactile .carte.defaite button{font-size:17px;padding:12px 26px}
 #tactile .mieux{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:min(92vw,520px);background:#14130ff0;border:1px solid #e6b85c;border-radius:12px;padding:6px 8px;pointer-events:auto;box-shadow:0 6px 18px #000a}
 #tactile .mieux img{width:38px;height:38px;object-fit:contain}
 #tactile .mieux span{font-size:12px;line-height:1.3;flex:1}
@@ -501,6 +511,14 @@ export class Tactile {
     g.addEventListener('pointercancel', () => clearTimeout(tenu));
     document.body.appendChild(g);
   }
+  /** « Menus suite » 14A : récap de fin de donjon en grand, au doigt. */
+  recap(titre: string, lignes: string[]) {
+    this.el.querySelector('.recapT')?.remove();
+    const c = document.createElement('div'); c.className = 'carte recapT';
+    c.innerHTML = `<b>${titre}</b>${lignes.map(l => `<p>${l}</p>`).join('')}<div class="bt"><button class="v">Continuer</button></div>`;
+    c.querySelector('button')!.addEventListener('click', () => c.remove());
+    this.el.appendChild(c);
+  }
   private ficheEl: HTMLElement | null = null;
   private montrerFicheSort(v: { i: number; fiche: boolean }, b: HTMLElement) {
     const html = this.jeu.ficheSort?.(v.i); if (!html) return;
@@ -532,7 +550,9 @@ export class Tactile {
     if (!!over !== !!this.overEl) {
       if (over) {
         const b = this.overEl = document.createElement('div'); b.className = 'carte'; b.style.textAlign = 'center';
-        b.innerHTML = '<div class="bt"><button class="v">Recommencer</button></div>';
+        const d = this.jeu.defaite?.();
+        b.classList.add('defaite');
+        b.innerHTML = d ? `<b>${d.titre}</b><p>${d.texte}</p><div class="bt"><button class="v">${d.bouton}</button></div>` : '<div class="bt"><button class="v">Recommencer</button></div>';
         b.querySelector('button')!.addEventListener('click', () => this.jeu.recommencer());
         this.el.appendChild(b);
       } else { this.overEl?.remove(); this.overEl = null; }

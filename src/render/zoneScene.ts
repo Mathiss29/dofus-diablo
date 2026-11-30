@@ -1403,6 +1403,12 @@ export class ZoneScene extends Phaser.Scene {
       cibleVerrouillee: () => this.manGardee,
       pause: oui => { if (oui) this.scene.pause(); else this.scene.resume(); },
       enGroupe: () => this.world.players.length > 1,
+      defaite: () => {
+        const w = this.world, m = this.derniereMort, a = w.arene as unknown as { vague?: number } | null;
+        const titre = a ? `Tombé${a.vague ? ` à la vague ${a.vague}` : ''}` : 'Vaincu';
+        const texte = m ? `${m.tueur} t'a eu. ${m.conseil}` : '';
+        return { titre, texte, bouton: w.zone.open && !a ? `Retour à ${w.checkpointName}` : 'Réessayer' };
+      },
       recommencer: () => {
         if (!this.world.over) return;
         if (this.mortDefinitive) this.game.events.emit('accueil');
@@ -1444,6 +1450,8 @@ export class ZoneScene extends Phaser.Scene {
     else if (e && this.world.time > e.jusque) this.tactileEquiper = null;
   }
   // « Menus suite » 16A-16C : 30 images/s par défaut, économie sous 20 % de batterie, décors allégés si le téléphone rame
+  /** « Menus suite » 14B : de quoi expliquer la défaite au téléphone. */
+  private derniereMort: { tueur: string; conseil: string } | null = null;
   private telEco = { batterie: false, refuse: false, allege: false, garde: false, lent: 0, bon: 0, lue: false };
   private telBandeau: HTMLDivElement | null = null;
   private batterieTel() {
@@ -1622,8 +1630,10 @@ export class ZoneScene extends Phaser.Scene {
     if (b && ar.fini && !b.envoye) {
       b.envoye = true;
       const meilleur = b.objets.slice().sort((x, y) => RARITIES.indexOf(y.rarity) - RARITIES.indexOf(x.rarity))[0], dm = meilleur && ITEMS.equipment[meilleur.id];
-      bilanBas(`${w.lieu ?? w.zone.name} : terminé`, [`Temps : ${chrono(ar.chrono)}`, `Monstres vaincus : ${w.kills - b.kills}`, `Objets : ${b.objets.length}${b.kamas ? ` · ${b.kamas.toLocaleString('fr-FR')} kamas` : ''}`,
-        ...(dm ? [`Meilleur : ${dm.name} (${RARITY_NAMES[meilleur.rarity]})`] : [])]);
+      const lignes = [`Temps : ${chrono(ar.chrono)}`, `Monstres vaincus : ${w.kills - b.kills}`, `Objets : ${b.objets.length}${b.kamas ? ` · ${b.kamas.toLocaleString('fr-FR')} kamas` : ''}`,
+        ...(dm ? [`Meilleur : ${dm.name} (${RARITY_NAMES[meilleur.rarity]})`] : [])];
+      bilanBas(`${w.lieu ?? w.zone.name} : terminé`, lignes);
+      this.tactile?.recap(`${w.lieu ?? w.zone.name} terminé`, [...lignes, 'Le coffre et le portail t\'attendent à l\'estrade.']);   // « Menus suite » 14A
     }
   }
   /** 7A : boire, manger, lire ce que la roue a choisi (comme le clic droit du sac). */
@@ -2158,6 +2168,7 @@ export class ZoneScene extends Phaser.Scene {
         const p = this.world.player; if (!p.dead) return null;
         const l = this.suiviCombat.mort(this.world.time), el = elementDominant(l);
         const r = recapMort(l, t => GAME_DATA.monsters[t]?.name ?? 'Monstre', p.stat(`res${nomElement(el)}` as Stat));
+        this.derniereMort = { tueur: r.tueur, conseil: r.conseil };
         return [`Tué par ${r.tueur}`, 'combat', { recap: r.html }];
       }
       case 'guerreDebut': return [`Guerre des cawottes : ${e.champ} est attaqué (${e.vagues} vagues)`, 'evenement'];
