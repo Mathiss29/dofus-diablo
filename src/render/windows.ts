@@ -1239,9 +1239,15 @@ export class Windows {
   }
   /** 0.7 (Élevage 8A) : montures, enclos, croisements, expéditions. */
   private elevageEtat = etatElevageVide();
+  /** « Enclos : 2C » : ouvre la fenêtre sur une monture (clic dans l'enclos du Havre-Sac). */
+  ouvrirElevage(uid?: number) {
+    if (uid) { this.elevageEtat.sel = uid; this.elevageEtat.onglet = 'ecurie'; }
+    this.show('elevage');
+  }
   private renderElevage() {
     const w = this.win!;
     if (!this.world.player.v07) { this.close(false); return; }
+    if (this.world.player.ecurie.nouvelles) this.world.elevage({ k: 'lu' });   // « Enclos : 6C » : la pastille du bouton s'efface
     w.innerHTML = elevageHtml(this.world, this.title('Montures et élevage', 'mount'), this.elevageEtat);
     this.elevageEtat.msg = '';
     brancherElevage(w, this.world, this.elevageEtat, () => this.changed());
