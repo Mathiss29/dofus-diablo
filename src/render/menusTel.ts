@@ -29,6 +29,10 @@ html.tel .dw .ttl .x{width:44px !important;height:34px !important;top:2px !impor
 html.tel .dw .win button,html.tel .dw .win select{min-height:32px}
 html.tel .dw .win .tab{min-width:40px;min-height:40px}
 html.tel .dw .tip{display:none !important}
+html.tel .dw .zaap .zl{min-height:46px;align-items:center}
+html.tel .dw .zaap .zl .tel-star{font-size:20px;padding:4px 8px 4px 0;color:#9b937c}
+html.tel .dw .zaap .zl .tel-star.on{color:#f2d36b}
+html.tel .dw .zaap input[data-rz]{font-size:16px;padding:10px 12px}
 html.tel .dw .hdv-b{padding:12px 18px;font-size:15px;border-radius:8px}
 html.tel .dw .hdv-ck{padding:6px 0}
 html.tel .dw .hdv aside{width:210px}
@@ -131,7 +135,29 @@ export class MenusTel {
     else if (mode === 'hdv') this.hdv(w);
     else if (mode === 'quetes') this.quetes(w);
     else if (mode === 'forge') this.forge(w);
+    else if (mode === 'zaap') this.zaap(w);
     this.plusDix(w);
+  }
+
+  // ---------- Zaap (« Menus suite » 6A+6B : grandes lignes, favoris et derniers en haut) ----------
+  private lireListe(cle: string): string[] { try { const l = JSON.parse(localStorage.getItem(cle) ?? '[]'); return Array.isArray(l) ? l.filter(x => typeof x === 'string') : []; } catch { return []; } }
+  private ecrireListe(cle: string, l: string[]) { try { localStorage.setItem(cle, JSON.stringify(l)); } catch { /* pas de stockage */ } }
+  private zaap(w: HTMLElement) {
+    const FAV = 'diablofus.tel.zaaps.favoris', DER = 'diablofus.tel.zaaps.derniers';
+    const fav = this.lireListe(FAV), der = this.lireListe(DER), liste = w.querySelector<HTMLElement>('.zls'); if (!liste) return;
+    const lignes = Array.from(liste.querySelectorAll<HTMLElement>('.zl[data-zaap]'));
+    for (const l of lignes) {
+      const k = l.dataset.q!;
+      const st = document.createElement('span'); st.className = `tel-star${fav.includes(k) ? ' on' : ''}`; st.textContent = fav.includes(k) ? '★' : '☆';
+      st.addEventListener('click', e => { e.stopPropagation(); const f = this.lireListe(FAV); this.ecrireListe(FAV, f.includes(k) ? f.filter(x => x !== k) : [...f, k]); this.f.change(); });
+      l.querySelector('.t')?.prepend(st);
+      l.addEventListener('click', () => this.ecrireListe(DER, [k, ...this.lireListe(DER).filter(x => x !== k)].slice(0, 3)), true);
+    }
+    const haut = [...fav, ...der.filter(k => !fav.includes(k))].map(k => lignes.find(l => l.dataset.q === k)).filter((l): l is HTMLElement => !!l);
+    if (!haut.length) return;
+    const g = document.createElement('div'); g.className = 'zg'; g.textContent = 'Favoris et derniers';
+    const copies = haut.map(l => { const c = l.cloneNode(true) as HTMLElement; c.classList.add('tel-copie'); c.addEventListener('click', e => { if ((e.target as HTMLElement).closest('.tel-star')) return; l.click(); }); return c; });
+    liste.prepend(g, ...copies);
   }
 
   /** 21A : Fabriquer ×1, ×10, Max : un bouton +10 à côté du + de la quantité. */
