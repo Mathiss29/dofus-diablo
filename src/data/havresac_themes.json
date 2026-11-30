@@ -10,7 +10,8 @@
    "arche": 240,
    "poutch": 329,
    "coffre": 313,
-   "etabli": 355
+   "etabli": 355,
+   "enclos": 232
   },
   {
    "id": 2,
@@ -21,7 +22,8 @@
    "arche": 172,
    "poutch": 370,
    "coffre": 245,
-   "etabli": 233
+   "etabli": 233,
+   "enclos": 275
   },
   {
    "id": 3,
@@ -32,7 +34,8 @@
    "arche": 185,
    "poutch": 357,
    "coffre": 243,
-   "etabli": 231
+   "etabli": 231,
+   "enclos": 273
   },
   {
    "id": 4,
@@ -43,7 +46,8 @@
    "arche": 185,
    "poutch": 274,
    "coffre": 258,
-   "etabli": 300
+   "etabli": 300,
+   "enclos": 204
   },
   {
    "id": 5,
@@ -54,7 +58,8 @@
    "arche": 157,
    "poutch": 246,
    "coffre": 230,
-   "etabli": 214
+   "etabli": 214,
+   "enclos": 176
   },
   {
    "id": 6,
@@ -65,7 +70,8 @@
    "arche": 143,
    "poutch": 233,
    "coffre": 216,
-   "etabli": 259
+   "etabli": 259,
+   "enclos": 162
   },
   {
    "id": 7,
@@ -76,7 +82,8 @@
    "arche": 142,
    "poutch": 232,
    "coffre": 215,
-   "etabli": 200
+   "etabli": 200,
+   "enclos": 161
   },
   {
    "id": 8,
@@ -93,7 +100,8 @@
    "arche": 87,
    "poutch": 260,
    "coffre": 297,
-   "etabli": 256
+   "etabli": 256,
+   "enclos": 162
   },
   {
    "id": 10,
@@ -104,7 +112,8 @@
    "arche": 170,
    "poutch": 260,
    "coffre": 230,
-   "etabli": 228
+   "etabli": 228,
+   "enclos": 149
   },
   {
    "id": 11,
@@ -115,7 +124,8 @@
    "arche": 212,
    "poutch": 301,
    "coffre": 351,
-   "etabli": 310
+   "etabli": 310,
+   "enclos": 177
   },
   {
    "id": 12,
@@ -126,7 +136,8 @@
    "arche": 143,
    "poutch": 233,
    "coffre": 311,
-   "etabli": 269
+   "etabli": 269,
+   "enclos": 162
   },
   {
    "id": 14,
@@ -137,7 +148,8 @@
    "arche": 158,
    "poutch": 330,
    "coffre": 282,
-   "etabli": 297
+   "etabli": 297,
+   "enclos": 204
   },
   {
    "id": 15,
@@ -148,7 +160,8 @@
    "arche": 157,
    "poutch": 246,
    "coffre": 230,
-   "etabli": 272
+   "etabli": 272,
+   "enclos": 149
   },
   {
    "id": 16,
@@ -159,7 +172,8 @@
    "arche": 240,
    "poutch": 412,
    "coffre": 394,
-   "etabli": 351
+   "etabli": 351,
+   "enclos": 205
   },
   {
    "id": 17,
@@ -170,7 +184,8 @@
    "arche": 102,
    "poutch": 177,
    "coffre": 188,
-   "etabli": 230
+   "etabli": 230,
+   "enclos": 121
   },
   {
    "id": 18,
@@ -181,7 +196,8 @@
    "arche": 170,
    "poutch": 203,
    "coffre": 173,
-   "etabli": 214
+   "etabli": 214,
+   "enclos": 132
   },
   {
    "id": 19,
@@ -192,7 +208,8 @@
    "arche": 158,
    "poutch": 247,
    "coffre": 244,
-   "etabli": 287
+   "etabli": 287,
+   "enclos": 190
   },
   {
    "id": 20,
@@ -203,7 +220,8 @@
    "arche": 142,
    "poutch": 232,
    "coffre": 202,
-   "etabli": 258
+   "etabli": 258,
+   "enclos": 161
   },
   {
    "id": 21,
@@ -214,7 +232,8 @@
    "arche": 128,
    "poutch": 217,
    "coffre": 282,
-   "etabli": 240
+   "etabli": 240,
+   "enclos": 119
   },
   {
    "id": 23,
@@ -225,7 +244,8 @@
    "arche": 86,
    "poutch": 176,
    "coffre": 226,
-   "etabli": 184
+   "etabli": 184,
+   "enclos": 77
   },
   {
    "id": 24,
@@ -236,7 +256,8 @@
    "arche": 143,
    "poutch": 233,
    "coffre": 188,
-   "etabli": 176
+   "etabli": 176,
+   "enclos": 134
   },
   {
    "id": 25,
@@ -247,7 +268,8 @@
    "arche": 115,
    "poutch": 233,
    "coffre": 296,
-   "etabli": 255
+   "etabli": 255,
+   "enclos": 148
   },
   {
    "id": 26,
@@ -258,7 +280,8 @@
    "arche": 112,
    "poutch": 285,
    "coffre": 252,
-   "etabli": 210
+   "etabli": 210,
+   "enclos": 148
   },
   {
    "id": 27,
@@ -269,7 +292,8 @@
    "arche": 157,
    "poutch": 274,
    "coffre": 215,
-   "etabli": 203
+   "etabli": 203,
+   "enclos": 218
   },
   {
    "id": 28,
@@ -280,7 +304,8 @@
    "arche": 87,
    "poutch": 177,
    "coffre": 146,
-   "etabli": 133
+   "etabli": 133,
+   "enclos": 93
   },
   {
    "id": 29,
@@ -291,7 +316,8 @@
    "arche": 87,
    "poutch": 205,
    "coffre": 132,
-   "etabli": 120
+   "etabli": 120,
+   "enclos": 107
   },
   {
    "id": 30,
@@ -302,7 +328,8 @@
    "arche": 128,
    "poutch": 245,
    "coffre": 276,
-   "etabli": 289
+   "etabli": 289,
+   "enclos": 131
   },
   {
    "id": 31,
@@ -313,7 +340,8 @@
    "arche": 114,
    "poutch": 287,
    "coffre": 238,
-   "etabli": 226
+   "etabli": 226,
+   "enclos": 131
   },
   {
    "id": 32,
@@ -324,7 +352,8 @@
    "arche": 113,
    "poutch": 203,
    "coffre": 239,
-   "etabli": 198
+   "etabli": 198,
+   "enclos": 37
   },
   {
    "id": 33,
@@ -335,7 +364,8 @@
    "arche": 113,
    "poutch": 203,
    "coffre": 239,
-   "etabli": 198
+   "etabli": 198,
+   "enclos": 37
   },
   {
    "id": 34,
@@ -346,7 +376,8 @@
    "arche": 101,
    "poutch": 190,
    "coffre": 174,
-   "etabli": 216
+   "etabli": 216,
+   "enclos": 106
   },
   {
    "id": 35,
@@ -357,7 +388,8 @@
    "arche": 43,
    "poutch": 132,
    "coffre": 101,
-   "etabli": 114
+   "etabli": 114,
+   "enclos": 62
   },
   {
    "id": 36,
@@ -368,7 +400,8 @@
    "arche": 59,
    "poutch": 232,
    "coffre": 117,
-   "etabli": 75
+   "etabli": 75,
+   "enclos": 120
   },
   {
    "id": 39,
@@ -379,7 +412,8 @@
    "arche": 72,
    "poutch": 161,
    "coffre": 145,
-   "etabli": 187
+   "etabli": 187,
+   "enclos": 50
   },
   {
    "id": 50,
@@ -390,7 +424,8 @@
    "arche": 86,
    "poutch": 259,
    "coffre": 144,
-   "etabli": 156
+   "etabli": 156,
+   "enclos": 160
   },
   {
    "id": 51,
@@ -401,7 +436,8 @@
    "arche": 87,
    "poutch": 303,
    "coffre": 132,
-   "etabli": 175
+   "etabli": 175,
+   "enclos": 247
   },
   {
    "id": 52,
@@ -412,7 +448,8 @@
    "arche": 186,
    "poutch": 358,
    "coffre": 244,
-   "etabli": 203
+   "etabli": 203,
+   "enclos": 246
   },
   {
    "id": 53,
@@ -423,7 +460,8 @@
    "arche": 142,
    "poutch": 232,
    "coffre": 201,
-   "etabli": 185
+   "etabli": 185,
+   "enclos": 161
   },
   {
    "id": 54,
@@ -434,7 +472,8 @@
    "arche": 185,
    "poutch": 357,
    "coffre": 394,
-   "etabli": 352
+   "etabli": 352,
+   "enclos": 233
   },
   {
    "id": 55,
@@ -445,7 +484,8 @@
    "arche": 158,
    "poutch": 344,
    "coffre": 300,
-   "etabli": 285
+   "etabli": 285,
+   "enclos": 203
   },
   {
    "id": 56,
@@ -456,7 +496,8 @@
    "arche": 142,
    "poutch": 315,
    "coffre": 215,
-   "etabli": 203
+   "etabli": 203,
+   "enclos": 245
   },
   {
    "id": 57,
@@ -467,7 +508,8 @@
    "arche": 157,
    "poutch": 371,
    "coffre": 243,
-   "etabli": 299
+   "etabli": 299,
+   "enclos": 232
   },
   {
    "id": 58,
@@ -478,7 +520,8 @@
    "arche": 100,
    "poutch": 272,
    "coffre": 173,
-   "etabli": 160
+   "etabli": 160,
+   "enclos": 203
   },
   {
    "id": 60,
@@ -489,7 +532,8 @@
    "arche": 206,
    "poutch": 468,
    "coffre": 291,
-   "etabli": 275
+   "etabli": 275,
+   "enclos": 188
   },
   {
    "id": 61,
@@ -500,7 +544,8 @@
    "arche": 206,
    "poutch": 468,
    "coffre": 291,
-   "etabli": 275
+   "etabli": 275,
+   "enclos": 188
   },
   {
    "id": 62,
@@ -511,7 +556,8 @@
    "arche": 206,
    "poutch": 468,
    "coffre": 291,
-   "etabli": 275
+   "etabli": 275,
+   "enclos": 188
   },
   {
    "id": 63,
@@ -522,7 +568,8 @@
    "arche": 206,
    "poutch": 468,
    "coffre": 291,
-   "etabli": 275
+   "etabli": 275,
+   "enclos": 188
   }
  ],
  "prix": 600,

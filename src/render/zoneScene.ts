@@ -1,5 +1,5 @@
 import { noterMemoire } from './diagGpu';
-import { RACES } from '../sim/montures';
+import { RACES, horloge } from '../sim/montures';
 import * as Masques from './masques';
 import { PORTABLE, TROPHEES } from '../sim/dofus';
 import { infoAutel } from '../sim/autels';
@@ -77,7 +77,9 @@ import { Assemblage, LANCE_EN_MAIN, apparenceValide, fiches, objetsPortes, type 
 import { SpellFx } from './spellFx';
 import { FX } from './fx';
 import { FamilierView } from './familierView';
-import { MontureView } from './montureView';
+import { MontureView, type Cavalier } from './montureView';
+import { EnclosVue } from './enclosVue';
+import { montrerResume, resumeAbsence } from './resumeEnclos';
 import { Hud } from './hud';
 import { LOOKS, type Look } from './looks';
 import { BETES, Bete } from '../sim/bete';
@@ -498,6 +500,7 @@ export class ZoneScene extends Phaser.Scene {
       this.worldView.portes = this.world.portes.flatMap(p => p.ends.flatMap((e, i) => {
         const to = p.ends[1 - i], marche = !p.vers && !(i === 1 && p.sens);
         if (i === 1 && p.sens && open.donjons?.some(d => d.arene?.tag === e.tag)) return [];
+        if (p.vers) return i === 0 && p.marque ? [{ ...e, vers: undefined as string | undefined, sortie: true }] : [];   // « Enclos : 1A » : porte vers une autre zone, avec paillasson
         return [{ ...e, vers: marche ? to.tag : undefined, sortie: marche && (!!p.marque || dedans(e.tag) && !dedans(to.tag)) }];
       }));
       const parts = this.cache.json.get(`${open.world}_particules`) as Record<string, SysData[]> | undefined;
@@ -538,8 +541,18 @@ export class ZoneScene extends Phaser.Scene {
     this.events.once('shutdown', () => { fv.destroy(); if (this.familierView === fv) this.familierView = null; });
     const mv = this.montureView = new MontureView(this, a => this.planche({ atlas: a, multi: true } as Look));
     this.events.once('shutdown', () => { mv.destroy(); if (this.montureView === mv) this.montureView = null; });
+    // « Enclos : 1A » : l'annexe d'enclos du Havre-Sac, où se promènent les montures de l'enclos
+    if (zone.open?.havreSac?.annexe && this.world.worldGrid && !this.vitrine) {
+      const ev = this.enclosVue = new EnclosVue(this, this.world);
+      this.events.once('shutdown', () => { ev.destroy(); if (this.enclosVue === ev) this.enclosVue = null; });
+    }
     if (this.perso?.etat) restaurerJoueur(this.world, this.perso.etat);
     else if (this.test?.etat) restaurerJoueur(this.world, this.test.etat);
+    // « Enclos : 5A » : au premier lancement de la session, le résumé de l'élevage une fois le temps passé rattrapé
+    if (!ZoneScene.resumeEnclosVu && !this.vitrine && this.world.player.v07) {
+      this.resumeEnclos = 'attente';
+      this.time.delayedCall(3500, () => this.resumerEnclos());
+    } else this.resumeEnclos = null;
     // « Apparats : » 9 + 16-17 : achats Ogrines et abonnement du compte en ligne (le perso joué en profite)
     const compte = () => { const w = this.world, b = CompteEnLigne.boutique; if (!w || this.test) return; w.reglerAbo(w.players[0], CompteEnLigne.palier); if (CompteEnLigne.enLigne && b) w.recevoirAchats(b.achats, b.apparats); const v = CompteEnLigne.idlus; if (CompteEnLigne.enLigne && v) w.recevoirIdlus(v.palier, v.adieu); };
     compte();
@@ -770,6 +783,10 @@ export class ZoneScene extends Phaser.Scene {
   private vivant: PersoVivant | null = null;
   private familierView: FamilierView | null = null;
   private montureView: MontureView | null = null;
+  private enclosVue: EnclosVue | null = null;
+  /** « Enclos : 5A » : le résumé « Pendant ton absence » attend que l'élevage ait rattrapé le temps passé (une fois par lancement). */
+  private resumeEnclos: 'attente' | 'fait' | null = null;
+  private static resumeEnclosVu = false;
   /** Tête, couleurs et objets visibles du perso dessiné : quand ils changent (objet porté, apparat, garde-robe), le perso est réassemblé. */
   private apparenceCle = '';
   private cleApparence(objets: string[]) { const a = this.perso?.apparence ?? this.apparenceEssai; return JSON.stringify([a?.tete, a?.couleurs, objets]); }
@@ -1004,6 +1021,11 @@ export class ZoneScene extends Phaser.Scene {
       if (this.keys.ALT.isDown && this.world.zone.open) {
         const wp = p.positionToCamera(this.cameras.main) as Phaser.Math.Vector2, q = ISO.toWorld(wp.x, wp.y);
         this.carteGeste = { ...this.carteGeste, signal: { x: q.x, y: q.y } }; this.uiClick = true; return;
+      }
+      // « Enclos : 2C + 9B » : clic sur une monture de l'enclos (sa fiche) ou sur la Mangeoire (nourrir la rangée)
+      if (this.enclosVue && p.leftButtonDown()) {
+        const wp = p.positionToCamera(this.cameras.main) as Phaser.Math.Vector2, q = ISO.toWorld(wp.x, wp.y), su = this.enclosVue.sous(q.x, q.y);
+        if (su) { this.windows?.ouvrirElevage(su.uid); this.uiClick = true; return; }
       }
       this.holding = true;
       if (this.keys.SHIFT.isDown) { this.pressed = 'attaque'; this.clickMode = 'place'; return; }
@@ -2473,6 +2495,11 @@ export class ZoneScene extends Phaser.Scene {
         case 'montureCapturee': if (e.joueur === this.world.player.id) { this.hud.loot(`${e.rare ? 'Rare ! ' : ''}${e.nom} capturée !`, '#f2c45a'); Son.jouer(MANIFESTE.ui.succes, 'interface'); this.windows?.refresh(); } break;
         case 'filetCede': if (e.joueur === this.world.player.id) { this.hud.loot(`Le filet a cédé (${e.nom})`, '#e07a5a'); this.windows?.refresh(); } break;
         case 'aideMonture': if (e.joueur === this.world.player.id) this.hud.toast(e.texte, 5000); break;
+        // « Enclos : 6A-6B » : ce qui arrive à l'élevage pendant qu'on joue (bulle + ligne Événements du tchat)
+        case 'montureNee': if (e.joueur === this.world.player.id) this.nouvelleEnclos(`${e.nom} est née à l'enclos !`, '#f2a0c0', true); break;
+        case 'montureAdulte': if (e.joueur === this.world.player.id) this.nouvelleEnclos(`${e.nom} est devenue adulte`, '#9ad15a'); break;
+        case 'montureExpedition': if (e.joueur === this.world.player.id) this.nouvelleEnclos(`${e.nom} est revenue d'expédition${e.blessee ? ', blessée' : ''}`, '#4fc3f7'); break;
+        case 'enclosPlein': if (e.joueur === this.world.player.id) this.nouvelleEnclos(`Enclos plein : ${e.nom} attend à l'étable`, '#ff9a5a'); break;
         case 'sauvageRare': if (Math.hypot(e.x - this.world.player.x, e.y - this.world.player.y) < 1500) { this.hud.toast(`Une ${RACES[e.race]?.nom ?? 'monture rare'} sauvage rôde près d'ici !`, 3500); Son.jouer(MANIFESTE.ui.objectif, 'interface'); } break;
         case 'sacQuete': { const it = ITEMS.equipment[e.id]; if (it) this.hud.loot(`Sac de quête : ${it.name}`, RARITY_COLORS[e.rarity]); break; }
         case 'objetQuete': this.hud.loot(`${e.nom}  ${e.n}/${e.sur}`, '#9ad15a'); break;
@@ -2496,6 +2523,27 @@ export class ZoneScene extends Phaser.Scene {
   /** Vers une autre zone : on sauve le perso, fondu au noir de 0,2 s (sauf s'il est déjà noir : porte, mort),
    *  puis la partie repart là-bas. Le Havre-Sac passe comme une porte, avec le son du sac (Entrées 14A) ;
    *  les autres zones ont l'écran de voyage (15A). */
+  private resumerEnclos() {
+    ZoneScene.resumeEnclosVu = true; this.resumeEnclos = 'fait';
+    const e = this.world.player.ecurie, depuis = e.depuis ?? 0, now = horloge(this.world);
+    if (!depuis || now - depuis < ZoneScene.ABSENCE_MIN) return;
+    const r = resumeAbsence(e, depuis, now);
+    if (!r) return;
+    e.depuis = now;
+    const fermer = montrerResume(r, () => this.windows?.ouvrirElevage());
+    this.events.once('shutdown', fermer);
+    EnLigne.journal(r.tchat, 'evenement');   // 5C
+  }
+  /** 5A : absence minimale pour un résumé (s). */
+  static readonly ABSENCE_MIN = 600;
+  /** « Enclos : 6A » : une nouvelle de l'élevage (hors du résumé d'arrivée, qui les regroupe). */
+  private nouvelleEnclos(texte: string, couleur: string, fete = false) {
+    if (this.resumeEnclos === 'attente') return;
+    this.hud.loot(texte, couleur);
+    EnLigne.journal(`Élevage : ${texte}`, 'evenement');
+    if (fete) Son.jouer(MANIFESTE.ui.succes, 'interface');
+    this.windows?.refresh();
+  }
   private partir(e: Extract<SimEvent, { k: 'changeZone' }>) {
     if (this.depart) return;
     this.sauver();
@@ -3047,7 +3095,12 @@ export class ZoneScene extends Phaser.Scene {
     this.dessinerLances();
     this.oublierPlanches();
     if (!this.vitrine) this.familierView?.maj(w, this.game.loop.delta / 1000);
-    if (!this.vitrine) this.montureView?.maj(w, this.game.loop.delta / 1000, p => p === w.player || alive.has(p.id), lieu ? this.passantsEnLigne?.montes() ?? [] : []);   // 14A : joueurs en ligne montés
+    let enclos: Cavalier[] = [];
+    if (this.enclosVue) {
+      const ptr = this.input.activePointer, wp = ptr.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
+      enclos = this.enclosVue.maj(this.game.loop.delta / 1000, this.windows?.open ? null : ISO.toWorld(wp.x, wp.y));
+    }
+    if (!this.vitrine) this.montureView?.maj(w, this.game.loop.delta / 1000, p => p === w.player || alive.has(p.id), [...(lieu ? this.passantsEnLigne?.montes() ?? [] : []), ...enclos]);   // 14A : joueurs en ligne montés
     Mesure.debut('sil');
     if (this.transparence) {
       const caches: Cache[] = [];
