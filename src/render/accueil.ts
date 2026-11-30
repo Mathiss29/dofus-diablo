@@ -448,6 +448,7 @@ export class Accueil {
       const st = document.createElement('style'); st.id = 'acc-css'; st.textContent = CSS + ICON_CSS.replace('.ic{', '#acc .ic{') + LADDER_CSS + CSS_THOR; document.head.appendChild(st);
     }
     this.root = document.createElement('div'); this.root.id = 'acc'; this.root.hidden = true;
+    window.addEventListener('resize', this.onTaille);
     // les clics sur ces écrans ne vont pas au jeu derrière
     for (const ev of ['pointerdown', 'wheel', 'contextmenu'] as const) this.root.addEventListener(ev, e => { e.stopPropagation(); if (ev === 'contextmenu') e.preventDefault(); });
     // Son officiel au clic (UI.bank) : « OK » pour jouer / créer / continuer, onglet pour la navigation, bouton générique sinon
@@ -605,6 +606,17 @@ export class Accueil {
       </div>`;
   }
 
+  /** Téléphone : les pages de la console sont dessinées pour 854 x 480 px CSS. Un téléphone plié en paysage n'en fait que
+   *  ~670 x 300 : on dessine l'accueil sur une toile virtuelle d'au moins 854 x 480, ramenée à l'écran par `zoom`
+   *  (même taille réelle que sur la Thor). Un écran plus grand (Honor déplié) garde l'échelle 1, un peu agrandie au besoin. */
+  private echelleTel() {
+    const st = this.root.style;
+    if (!this.tel) { st.zoom = st.width = st.height = st.inset = ''; return; }
+    const w = innerWidth, h = innerHeight, z = Math.min(1.25, w / 854, h / 480);
+    st.zoom = String(z); st.inset = 'auto'; st.left = st.top = '0'; st.width = `${w / z}px`; st.height = `${h / z}px`;
+  }
+  private onTaille = () => { if (this.tel) this.echelleTel(); };
+
   private render() {
     // « Menus suite » (téléphone) : pages de la console, au doigt (pas de boutons de manette, onglets en bas).
     // Un téléphone déplié (Honor Magic V5 : ~830 px CSS de haut) dépasse la hauteur « console » : le doigt suffit.
@@ -612,6 +624,7 @@ export class Accueil {
     const thor = this.thor = modeConsole() || tel;
     this.root.classList.toggle('thor', thor);
     this.root.classList.toggle('tel', tel);
+    this.echelleTel();
     document.documentElement.classList.toggle('tel', tel || !!document.getElementById('tactile'));
     // Accueil Thor : pages refaites pour l'écran de la console (création hors potion, accueil, persos) ; les autres gardent celles du PC, mises à l'échelle
     const pageThor = !thor ? null : this.page === 'creation' && !this.retouche ? this.pageCreationThor() : this.page === 'accueil' ? this.pageAccueilThor() : this.page === 'persos' ? this.pagePersosThor() : null;

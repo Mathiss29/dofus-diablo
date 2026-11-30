@@ -53,7 +53,7 @@ html.tel .dw .zaap .zl .tel-star.on{color:#f2d36b}
 html.tel .dw .zaap input[data-rz]{font-size:16px;padding:10px 12px}
 html.tel .dw .hdv-b{padding:12px 18px;font-size:15px;border-radius:8px}
 html.tel .dw .hdv-ck{padding:6px 0}
-html.tel .dw .hdv aside{width:210px}
+html.tel .dw .win.hdv>.ttl{flex:none}html.tel .dw .hdv aside{width:210px}
 html.tel .dw .hdv-l{padding:10px 8px}
 html.tel .dw .elv .xp input[type=range]{height:34px;min-width:200px}
 html.tel .dw .elv .xp .bt{padding:10px 14px;font-size:15px}

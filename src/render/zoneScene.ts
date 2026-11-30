@@ -134,7 +134,7 @@ import type { EquipSlot } from '../sim/items';
 import { BTN, brancherJeu, brancheActuelle, elementManette, focusManette, manetteActive, reglerControles, reglerVibrations, reglerSticks, reglerBoutons, appliNative, vibrer, type BrancheJeu, type ImageManette } from './manette';
 import { reglerAllegements } from './allege';
 import { Mesure } from './mesureImages';
-import { modeConsole, petitEcranConsole, reglerModeConsole, suivreModeConsole, REGLAGE_THOR, REGLAGE_THOR_V2, REGLAGE_THOR_V3, REGLAGE_THOR_V4, echelleInterface, garderEcranAllume, noterReprise } from './console';
+import { modeConsole, petitEcranConsole, reglerModeConsole, suivreModeConsole, REGLAGE_THOR, REGLAGE_THOR_V2, REGLAGE_THOR_V3, REGLAGE_THOR_V4, echelleInterface, echelleEcranTel, garderEcranAllume, noterReprise } from './console';
 import { BOUTONS_JEU, COUCHE_LT, MenuStart, cibleAuto, dirMonde, interactionProche, paquetDense, type Interaction } from './manetteJeu';
 import { comparerAuSol, A_LONG, cibleDansDirection, decrireInteraction, Pichenette, RoueConso } from './confortManette';
 /** Archimonstres du jeu (carnet des âmes, « Archis : » 8A). */
@@ -466,7 +466,14 @@ export class ZoneScene extends Phaser.Scene {
     // Deux caméras : celle du jeu (zoom à la molette) et celle de l'interface (jamais zoomée).
     // Tout objet ajouté à la scène est ignoré par la caméra d'interface, sauf l'interface elle-même (Hud).
     const ui = this.cameras.add(0, 0, this.scale.width, this.scale.height).setName('ui');
-    this.scale.on('resize', (sz: Phaser.Structs.Size) => ui.setSize(sz.width, sz.height));
+    this.scale.on('resize', (sz: Phaser.Structs.Size) => {
+      ui.setSize(sz.width, sz.height);
+      if (this.tactile) {   // téléphone plié / déplié : l'interface suit la taille de l'écran
+        const k = echelleInterface(this.reglages); ui.setZoom(k * densite());
+        document.documentElement.style.setProperty('--echelle', String(k));
+        document.documentElement.style.setProperty('--tt', String(((this.reglages.telTexte ?? 1.1) * echelleEcranTel()).toFixed(3)));
+      }
+    });
     const onAdd = (o: Phaser.GameObjects.GameObject) => ui.ignore(o);
     this.sys.events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, onAdd);
     this.events.once('shutdown', () => this.sys.events.off(Phaser.Scenes.Events.ADDED_TO_SCENE, onAdd));
@@ -1465,7 +1472,7 @@ export class ZoneScene extends Phaser.Scene {
   private suivreTactile() {
     if (!this.tactile) return;
     this.tactile.maj(); this.suiviFenetre?.(); EntityView.nomsElites = true;
-    document.documentElement.style.setProperty('--tt', String(this.reglages.telTexte ?? 1.1));   // 22A + 22B
+    document.documentElement.style.setProperty('--tt', String(((this.reglages.telTexte ?? 1.1) * echelleEcranTel()).toFixed(3)));   // 22A + 22B, à la taille de l'écran
     this.batterieTel();
     const e = this.tactileEquiper, p = this.world.player;
     if (e && p.bag.some(it => it.uid === e.uid)) { this.tactileEquiper = null; if (!p.equip(e.uid)) this.hud.toast('Impossible d\'équiper cet objet'); }
