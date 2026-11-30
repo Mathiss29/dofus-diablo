@@ -8,6 +8,7 @@ import { PORTABLE } from '../sim/dofus';
 import { ITEMS, RECOLTES, THEMES_HAVRESAC } from '../sim/data';
 import { iconHtml } from './icons';
 import type { World } from '../sim/world';
+import { tactileActif } from './tactile';
 
 /** Havre-Sac complet (0.6, 10A-D) : les meubles posés dessinés dans la pièce (MeublesVue, lecture seule) et le mode déco
  *  (DecoPanneau : catalogue, aperçu sur la grille, choix de la vitrine et du potager). Les actions passent par world.deco. */
@@ -129,7 +130,13 @@ export class MeublesVue {
   finApercu() { this.fantome?.destroy(); this.fantome = null; this.cases.clear(); }
 }
 
-const CSS = `.dc-bt{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:7;background:#1b1712ee;border:1px solid #8a7444;border-radius:16px;
+const CSS = `html.tel .dc{left:max(10px,env(safe-area-inset-left));right:max(70px,env(safe-area-inset-right));top:auto;bottom:0;width:auto;height:42vh;border-radius:12px 12px 0 0}
+html.tel .dc .gr{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:64px;grid-template-rows:repeat(2,64px);overflow-x:auto;overflow-y:hidden}
+html.tel .dc .pied{display:none}
+html.tel .dc-bt{font-size:15px;padding:10px 16px}
+.dc-poi{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:12;display:flex;gap:8px;align-items:center;background:#141210f4;border:1px solid #8a7444;border-radius:12px;padding:8px 10px;font:14px Lexend,sans-serif;color:#f4efe0}
+.dc-poi button{all:unset;cursor:pointer;padding:10px 14px;border-radius:8px;background:#2b2418;border:1px solid #6a5a3a;font-weight:600}
+.dc-bt{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:7;background:#1b1712ee;border:1px solid #8a7444;border-radius:16px;
  padding:5px 14px;font:600 13px Lexend,Verdana,sans-serif;color:#f4e3b0;cursor:pointer;box-shadow:0 2px 8px #000a}.dc-bt:hover{background:#2b2418}
 .dc{position:fixed;right:58px;top:186px;bottom:150px;width:340px;z-index:9;display:flex;flex-direction:column;background:#141210f2;border:1px solid #4a4436;
  border-radius:6px;font:13px/1.35 Lexend,Verdana,sans-serif;color:#f4efe0;box-shadow:0 4px 14px #000c}
@@ -172,7 +179,7 @@ export class DecoPanneau {
     if (T && t != null && themesPossedes(T, world.coffre).includes(t)) this.onglet = String(t);
     document.addEventListener('keydown', this.touche, true);
   }
-  destroy() { this.bt.remove(); this.el?.remove(); this.ch?.remove(); document.removeEventListener('keydown', this.touche, true); }
+  destroy() { this.bt.remove(); this.el?.remove(); this.ch?.remove(); this.poi?.remove(); document.removeEventListener('keydown', this.touche, true); }
   get ouvertChoix() { return !!this.ch; }
   /** Le curseur est sur le panneau (le clic ne va pas en jeu). */
   dessus(x: number, y: number) { const r = this.el?.getBoundingClientRect(); return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
@@ -192,10 +199,37 @@ export class DecoPanneau {
   /** Clic en jeu pendant la déco : poser le meuble choisi, ou ranger celui qu'on vise ; clic droit : tourner. */
   clic(c: number, droit: boolean) {
     const d = this.world.deco!;
+    this.poi?.remove(); this.poi = null;
+    // « Menus suite » 13A (téléphone) : toucher un meuble posé, sans meuble choisi = ses poignées (tourner, déplacer, ranger)
+    if (this.tel && !droit && this.choisi == null && c >= 0) { const p = this.poseSur(c); if (p) { this.poignees(p, c); return; } }
     if (droit) { if (this.choisi != null) this.tourne = !this.tourne; else if (c >= 0) d.ranger(c); return; }
     if (c < 0) return;
     if (this.choisi != null) { d.poser(this.choisi, c, this.tourne); this.dessiner(); }
     else if (d.ranger(c)) this.dessiner();
+  }
+
+  private tel = tactileActif();
+  private poi: HTMLDivElement | null = null;
+  /** Le meuble du dessus posé sur cette case (bibelot, puis meuble, puis tapis), comme world.deco.ranger. */
+  private poseSur(c: number): Pose | null {
+    const d = this.world.deco!, l = this.world.coffre.deco?.[String(d.theme)] ?? [];
+    const rang = (p: Pose) => { const m = MEUBLES[p.m]; return m.couche === 2 ? 0 : m.couche === 1 ? 1 : 2; };
+    return l.filter(p => MEUBLES[p.m] && casesDe(MEUBLES[p.m], p.c, !!p.r).includes(c)).sort((a, b) => rang(a) - rang(b))[0] ?? null;
+  }
+  private poignees(p: Pose, c: number) {
+    const d = this.world.deco!, m = MEUBLES[p.m];
+    const el = this.poi = document.createElement('div'); el.className = 'dc-poi';
+    el.innerHTML = `<b>${m?.sorte ? SPECIAUX[m.sorte].nom : m?.couche === 0 ? 'Tapis' : m?.couche === 2 ? 'Bibelot' : 'Meuble'}</b><button data-a="t">⟲ Tourner</button><button data-a="d">✥ Déplacer</button><button data-a="r">⤓ Ranger</button><button data-a="x">✕</button>`;
+    el.addEventListener('pointerdown', e => e.stopPropagation());
+    el.addEventListener('click', e => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('[data-a]')?.dataset.a; if (!a) return;
+      el.remove(); this.poi = null;
+      if (a === 't' && d.ranger(c) && !d.poser(p.m, p.c, !p.r)) d.poser(p.m, p.c, !!p.r);
+      else if (a === 'd' && d.ranger(c)) { this.choisi = p.m; this.tourne = !!p.r; this.toast('Touche la case où le poser'); }
+      else if (a === 'r') d.ranger(c);
+      this.dessiner();
+    });
+    document.body.appendChild(el);
   }
 
   private liste(): MeubleDef[] {
