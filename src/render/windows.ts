@@ -1287,6 +1287,12 @@ export class Windows {
   private ladderLu = 0;
   /** Relu au plus une fois par minute pendant que la fenêtre est ouverte. */
   private ladderVieux() { const t = Date.now(); if (t - this.ladderLu < 60_000) return false; this.ladderLu = t; return true; }
+  /** « Menus téléphone : » appelé après chaque dessin d'une fenêtre (render/menusTel.ts). */
+  apresRendu: ((mode: Mode, w: HTMLElement) => void) | null = null;
+  /** Redessine et sauve, comme après un clic (menusTel.ts). */
+  changeTel() { this.changed(); }
+  /** 9A : le sac montre seulement les objets de cet emplacement (toucher à nouveau : tout). */
+  filtrerSac(kind: string) { this.kind = this.kind === kind ? '' : kind; this.tab = 'tout'; this.render(); }
   get open() { return !!this.win; }
   /** Fenêtre ouverte, pour la manette (render/manette.ts). */
   get fenetre(): HTMLElement | null { return this.win; }
@@ -1338,10 +1344,12 @@ export class Windows {
   /** Échelle qui fait tenir la fenêtre ouverte dans l'écran (1 = taille normale ; jamais plus grande, jamais sous 0,5). */
   private ajuster() {
     // les fenêtres se mettent en page comme sur un écran d'au moins 720 px de haut (--vw / --vh remplacent vw / vh), puis rétrécissent d'autant
-    const k = reculPetitEcran(), racine = document.documentElement.style;
+    const tel = document.documentElement.classList.contains('tel');   // « Menus téléphone : » la fenêtre prend tout l'écran, sans rétrécir
+    const k = tel ? 1 : reculPetitEcran(), racine = document.documentElement.style;
     if (k < 1) { racine.setProperty('--vw', `${(innerWidth / k / 100).toFixed(2)}px`); racine.setProperty('--vh', `${(innerHeight / k / 100).toFixed(2)}px`); }
     else { racine.removeProperty('--vw'); racine.removeProperty('--vh'); }
     const w = this.win; if (!w) return;
+    if (tel) { w.style.setProperty('--ajuste', '1'); return; }
     const e = Number(getComputedStyle(document.documentElement).getPropertyValue('--echelle')) || 1;
     const ow = w.offsetWidth * e * k, oh = w.offsetHeight * e * k;
     const a = ow && oh ? k * Math.max(0.5, Math.min(1, (innerWidth - 8) / ow, (innerHeight - 8) / oh)) : k;
@@ -1365,6 +1373,7 @@ export class Windows {
     else if (this.mode === 'succes') this.renderSucces(); else if (this.mode === 'emp') this.renderEmp(); else if (this.mode === 'zaap') this.renderZaap();
     else if (this.mode === 'garde') this.renderGarde(); else if (this.mode === 'bestiaire') this.renderBestiaire(); else if (this.mode === 'forge') this.renderForge(); else if (this.mode === 'coffre') this.renderCoffre(); else if (this.mode === 'almanax') this.renderAlmanax(); else if (this.mode === 'dofus') this.renderDofus(); else if (this.mode === 'menu') this.renderMenu(); else if (this.mode === 'social') this.renderSocial(); else if (this.mode === 'ladder') this.renderLadder(); else if (this.mode === 'tresor') this.renderTresor(); else if (this.mode === 'boutique') this.renderBoutique(); else if (this.mode === 'idoles') this.renderIdoles(); else if (this.mode === 'elevage') this.renderElevage(); else if (this.mode === 'campagne') this.renderCampagne(); else if (this.mode === 'arene') this.renderArene(); else if (this.mode === 'hdv') this.renderHdv(); else this.renderInv();
     this.win!.querySelector('[data-close]')!.addEventListener('click', () => this.close());
+    this.apresRendu?.(this.mode, this.win!);   // « Menus téléphone : » render/menusTel.ts
     this.imageVivant = -1; this.majPerso(this.tVivant);   // perso dessiné dès cette image (pas un canevas vide jusqu'à la suivante)
   }
   private title(name: string, icon: string) {
@@ -2457,6 +2466,7 @@ export class Windows {
         ...(tactileActif() ? [{ id: 'telephone', titre: 'Téléphone', opts: [
           { k: 'telDisposition', nom: 'Disposition des boutons', aide: 'Droitier : Attaque et sorts à droite. Gaucher : tout en miroir. Petites mains : plus près du bord, un peu plus petits. Honor déplié : plus grands.', t: 'select', choix: [['droitier', 'Droitier'], ['gaucher', 'Gaucher'], ['petites', 'Petites mains'], ['deplie', 'Honor déplié']] },
           { k: 'telTaille', nom: 'Taille des boutons', t: 'range', min: 70, max: 140 },
+          { k: 'telTexte', nom: 'Taille du texte des fenêtres', t: 'range', min: 90, max: 140 },
           { k: 'telOpacite', nom: 'Opacité des boutons', t: 'range', min: 30, max: 100 },
           { k: 'telPotionAuto', nom: 'Potion auto sous (0 = jamais)', aide: 'Une potion se boit toute seule quand ta vie passe sous ce seuil.', t: 'range', min: 0, max: 60 },
           { k: 'telBondBouton', nom: 'Bouton Bond en plus du balayage', aide: 'Le balayage vers le haut, du côté des sorts, marche toujours.', t: 'check' },

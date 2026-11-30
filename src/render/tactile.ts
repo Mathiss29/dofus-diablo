@@ -85,6 +85,10 @@ const CSS = `
 #tactile .col{position:absolute;right:max(4px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;pointer-events:auto;transition:transform .25s}
 #tactile .col span{width:calc(38px*var(--k));height:calc(38px*var(--k));border-radius:9px;background:#1b1a16e6;border:1px solid #47463f;display:grid;place-items:center}
 #tactile .col span img{width:70%;height:70%;object-fit:contain}
+#tactile .col span em{display:none;font:600 12px Lexend,sans-serif;font-style:normal;white-space:nowrap}
+#tactile .col.noms span{width:auto;grid-template-columns:calc(26px*var(--k)) auto;gap:6px;padding:0 10px 0 6px;justify-content:start}
+#tactile .col.noms span img{width:100%;height:auto}
+#tactile .col.noms span em{display:block}
 #tactile .col.ferme{transform:translate(calc(100% - 14px),-50%)}
 #tactile .col .lang{position:absolute;left:-16px;top:50%;width:16px;height:52px;margin-top:-26px;border-radius:8px 0 0 8px;background:#1b1a16e6;border:1px solid #47463f;border-right:0;display:grid;place-items:center;font-size:12px;color:#cfc8b0}
 #tactile.ui .col{display:none}
@@ -173,7 +177,7 @@ export class Tactile {
   private page = 0;
   private places: Places;
   /** Doigts posés sur la zone de jeu. */
-  private doigts = new Map<number, { x0: number; y0: number; x: number; y: number; t0: number; mode: 'attente' | 'joy' | 'suivre' | 'balaye' | 'pince'; gauche: boolean }>();
+  private doigts = new Map<number, { x0: number; y0: number; x: number; y: number; t0: number; mode: 'attente' | 'joy' | 'suivre' | 'balaye' | 'pince' | 'bord'; gauche: boolean }>();
   private pince: { d0: number; pas: number } | null = null;
   private vise: { id: number; i: number; cx: number; cy: number; sorti: boolean; annule: boolean } | null = null;
   private attTenu: number | null = null;
@@ -193,6 +197,7 @@ export class Tactile {
     const el = this.el = document.createElement('div'); el.id = 'tactile';
     el.innerHTML = `<div class="zone"></div><div class="rouge"></div><div class="joy" hidden><i></i></div><div class="annul">✕</div>`;
     document.body.appendChild(el);
+    document.documentElement.classList.add('tel');
     this.zone = el.querySelector('.zone')!; this.joyEl = el.querySelector('.joy')!; this.annul = el.querySelector('.annul')!; this.rouge = el.querySelector('.rouge')!;
     const bouton = (cls: string, html = '') => { const b = document.createElement('div'); b.className = `ctl b ${cls}`; b.innerHTML = html; el.appendChild(b); return b; };
     this.att = bouton('att', '<img alt="">'); this.att.dataset.place = 'att';
@@ -201,7 +206,7 @@ export class Tactile {
     this.bondEl = bouton('bond', 'Bond<i class="cd" style="--p:0"></i>'); this.bondEl.dataset.place = 'bond';
     this.potEl = bouton('pot', `<img src="${v('assets/ui/icon_pv.png')}" alt=""><i class="cd" style="--p:0"></i><b>0</b><em hidden></em>`); this.potEl.dataset.place = 'pot';
     this.col = document.createElement('div'); this.col.className = 'col';
-    this.col.innerHTML = `<i class="lang">‹</i>${MENUS.map(([id, ic, nom]) => `<span data-menu="${id}" title="${nom}"><img src="${v(`assets/ui/menu/${ic}.png`)}" alt="${nom}"></span>`).join('')}`;
+    this.col.innerHTML = `<i class="lang">‹</i>${MENUS.map(([id, ic, nom]) => `<span data-menu="${id}" title="${nom}"><img src="${v(`assets/ui/menu/${ic}.png`)}" alt="${nom}"><em>${nom}</em></span>`).join('')}`;
     el.appendChild(this.col);
     this.brancher();
     this.placer();
@@ -216,7 +221,7 @@ export class Tactile {
     window.removeEventListener('diablofus:tactile', this.onEvenement as EventListener);
     document.removeEventListener('visibilitychange', this.onCache);
     this.el.remove(); this.st.remove();
-    document.documentElement.classList.remove('tel-cote');
+    document.documentElement.classList.remove('tel-cote', 'tel');
   }
 
   /** Largeur du jeu : en mode « sac à côté » (19B), le sac prend la droite de l'écran. */
@@ -328,6 +333,7 @@ export class Tactile {
     this.col.addEventListener('pointerdown', e => {
       e.preventDefault();
       const m = (e.target as HTMLElement).closest<HTMLElement>('[data-menu]')?.dataset.menu;
+      this.col.classList.remove('noms');
       if ((e.target as HTMLElement).closest('.lang') || this.col.classList.contains('ferme')) { this.col.classList.toggle('ferme'); this.colFermeeT = performance.now(); return; }
       if (m === 'quitter') this.demanderQuitter();
       else if (m === 'cote') { document.documentElement.classList.toggle('tel-cote'); this.jeu.menu(m); this.placer(); }
@@ -349,7 +355,9 @@ export class Tactile {
     if (this.edition) { this.edition.sel = null; this.majEdition(); return; }
     this.zone.setPointerCapture(e.pointerId);
     const gauche = this.places.att.x < 0.5 ? e.clientX > this.larg() / 2 : e.clientX < this.larg() / 2;
-    this.doigts.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), mode: 'attente', gauche });
+    // 1B : un balayage depuis le bord (côté de la colonne) sort la colonne avec le nom des menus
+    const bord = this.places.att.x < 0.5 ? e.clientX < 22 : e.clientX > this.larg() - 22;
+    this.doigts.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), mode: bord ? 'bord' : 'attente', gauche });
     if (this.doigts.size === 2 && [...this.doigts.values()].every(d => d.mode === 'attente')) {
       const [a, b] = [...this.doigts.values()];
       for (const d of this.doigts.values()) d.mode = 'pince';
@@ -363,6 +371,10 @@ export class Tactile {
     if (d.mode === 'pince' && this.pince) {
       const [a, b] = [...this.doigts.values()], r = Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, this.pince.d0), pas = Math.round(Math.log(r) / Math.log(1.15));
       if (pas !== this.pince.pas) { this.molette((this.pince.pas - pas) * 100, (a.x + b.x) / 2, (a.y + b.y) / 2); this.pince.pas = pas; }
+      return;
+    }
+    if (d.mode === 'bord') {
+      if (Math.abs(dx) > 30) { d.mode = 'balaye'; this.col.classList.remove('ferme'); this.col.classList.add('noms'); this.colFermeeT = performance.now(); this.vibrer(10); }
       return;
     }
     if (d.mode === 'attente' && dist > 14) {
@@ -484,6 +496,7 @@ export class Tactile {
     this.vieBasse = bas; this.rouge.classList.toggle('on', bas);
     // Colonne de menus : se replie en combat (16B), revient après 4 s de calme
     const combat = this.jeu.enCombat(), t = performance.now();
+    if (this.col.classList.contains('noms') && t - this.colFermeeT > 4000) this.col.classList.remove('noms');
     if (combat && !this.col.classList.contains('ferme') && t - this.colFermeeT > 5000) this.col.classList.add('ferme');
     else if (!combat && this.col.classList.contains('ferme') && t - this.colFermeeT > 4000) this.col.classList.remove('ferme');
     this.majFleches();

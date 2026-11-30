@@ -42,6 +42,7 @@ import { MODE_ORDRES } from './modeOrdres';
 import { PanneauOrdres, attenteHorsLigne } from './enOrdres';
 import { EcranOrdres, ecranTelephoneOrdres } from './ordresTel';
 import { Tactile, anneauVie, tactileActif, verbeInteraction } from './tactile';
+import { CSS_TEL, MenusTel } from './menusTel';
 import { ORDRES_SCENE, absence, coachFil, garderRapport, horsLigneFil, prendreRapport, sauverOrdres } from './ordresScene';
 import type { SkillId } from '../sim/defs';
 import type { Entity } from '../sim/entity';
@@ -220,6 +221,7 @@ export class ZoneScene extends Phaser.Scene {
   private tactile: Tactile | null = null;
   private toucheVisee: { x: number; y: number } | null = null;
   private tactileEquiper: { uid: number; jusque: number } | null = null;
+  private suiviFenetre: (() => void) | null = null;
   private chatEnLigne = false;
   /** Confort Thor (2026-11-16) : A court = frapper, maintenu = interagir (1D) avec sa bulle (1B) ; cercle de la cible (3A),
    *  pichenette du stick droit (3B), roue des consommables sur ↓ maintenue (7A), marche auto au clic de L3 (6A). */
@@ -698,6 +700,7 @@ export class ZoneScene extends Phaser.Scene {
       this.brancherManette();
       this.brancherEcranDuBas();
       if (!MODE_ORDRES && !this.vitrine && tactileActif()) this.brancherTactile();
+      if (ZoneScene.DIAG) (window as unknown as { __jeu: unknown }).__jeu = this;   // #diag : la page de test lit la partie
       this.hud.versBas = (t, c, uid) => annonceBas(t, c, uid);   // « Interfaces Thor : » 8A
       // Confort Thor 5B : console fermée ou appli quittée, le perso est sauvé tout de suite
       const cache = () => {
@@ -1409,12 +1412,29 @@ export class ZoneScene extends Phaser.Scene {
         else this.game.events.emit('accueil');
       },
     });
-    this.events.once('shutdown', () => { t.detruire(); if (this.tactile === t) this.tactile = null; });
+    // « Menus téléphone : » fenêtres plein écran et gestes du doigt (render/menusTel.ts)
+    const st = document.createElement('style'); st.textContent = CSS_TEL; document.head.appendChild(st);
+    const w = this.windows;
+    if (w) {
+      const m = new MenusTel({ world: this.world, change: () => w.changeTel(), fiche: (it, porte) => w.ficheObjet(it, porte), filtrerSac: k => w.filtrerSac(k), fermer: () => w.close(), dire: tx => this.hud.toast(tx) });
+      w.apresRendu = (mode, el) => m.apres(mode, el);
+    }
+    // 1C : le geste retour d'Android ferme la fenêtre ouverte (une entrée d'historique par fenêtre)
+    let ouverte = false, retourNous = false;
+    const retour = () => { if (retourNous) { retourNous = false; return; } if (ouverte) { ouverte = false; this.fermerOuvert(); } };
+    window.addEventListener('popstate', retour);
+    this.suiviFenetre = () => {
+      const o = !!(this.windows?.open || this.carte?.ouverte || this.dialogueView?.menuOuvert);
+      if (o && !ouverte) { ouverte = true; history.pushState({ telFenetre: 1 }, ''); }
+      else if (!o && ouverte) { ouverte = false; if ((history.state as { telFenetre?: number } | null)?.telFenetre) { retourNous = true; history.back(); } }
+    };
+    this.events.once('shutdown', () => { t.detruire(); if (this.tactile === t) this.tactile = null; st.remove(); window.removeEventListener('popstate', retour); if (this.windows) this.windows.apresRendu = null; });
   }
   /** Chaque image : les commandes tactiles suivent la partie ; l'objet choisi dans la bulle (13A) se porte dès qu'il est dans le sac. */
   private suivreTactile() {
     if (!this.tactile) return;
-    this.tactile.maj();
+    this.tactile.maj(); this.suiviFenetre?.();
+    document.documentElement.style.setProperty('--tt', String(this.reglages.telTexte ?? 1.1));   // 22A + 22B
     const e = this.tactileEquiper, p = this.world.player;
     if (e && p.bag.some(it => it.uid === e.uid)) { this.tactileEquiper = null; if (!p.equip(e.uid)) this.hud.toast('Impossible d\'équiper cet objet'); }
     else if (e && this.world.time > e.jusque) this.tactileEquiper = null;
@@ -2031,6 +2051,8 @@ export class ZoneScene extends Phaser.Scene {
     if (this.hitstop > 0) { this.hitstop -= dt; this.render(); return; }
     // ARRIVÉE : écran noir tant que les cartes ne sont pas posées, la partie attend (pas de coup reçu dans le noir)
     if (this.rideau?.etat === 'attente') { this.acc = 0; this.render(); return; }
+    // « Menus téléphone : » 2B : au doigt, en solo, un menu ouvert met la partie en pause (en groupe, elle continue)
+    if (this.tactile && this.world.players.length === 1 && Coop.nbJoueurs <= 1 && !Coop.invite && (this.windows?.open || this.carte?.ouverte)) { this.acc = 0; this.render(); return; }
     // Pas fixe : même résultat quelle que soit la fréquence de l'écran (indispensable pour la coop)
     this.acc += dt;
     if (this.acc < ZoneScene.STEP) { this.render(); return; }   // écran > 60 Hz : on garde la touche pour le prochain pas
