@@ -50,12 +50,11 @@ describe('Campagne « Le Carnet des Fêlures » : contenu', () => {
 });
 
 describe('Campagne : moteur', () => {
-  it('cachée hors partie de test tant que CAMPAGNE_PUBLIC est faux (11B)', () => {
-    expect(CAMPAGNE_PUBLIC).toBe(false);
+  it('cachée hors partie de test tant que CAMPAGNE_PUBLIC est faux (11B), ouverte à tous depuis la sortie de la 0.7', () => {
     const w = monde(false);
     w.step(1 / 60, NO_INPUT);
-    expect(w.quetes!.campagneOuverte).toBe(false);
-    expect(w.quetes!.enCours.some(c => c.id.startsWith('cmp_'))).toBe(false);
+    expect(w.quetes!.campagneOuverte).toBe(CAMPAGNE_PUBLIC);
+    expect(w.quetes!.enCours.some(c => c.id.startsWith('cmp_'))).toBe(CAMPAGNE_PUBLIC);
   });
   it('le premier chapitre démarre seul et la flèche le suit (2B) ; les principales d\'avant passent en secondaires (5C)', () => {
     const w = monde(), q = w.quetes!;
