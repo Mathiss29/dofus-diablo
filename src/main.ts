@@ -12,7 +12,6 @@ import { brancherDensite, reglerDensite } from './render/pixel';
 import { chargerReglages } from './render/ambiance';
 import { prevenirCarteGraphique } from './render/fluidite';
 import { adresseLadder } from './render/ladder';
-import { ecranTelephone, surTelephone } from './render/telephone';
 import { MODE_ORDRES } from './render/modeOrdres';
 import { demarrerManette, reglerControles } from './render/manette';
 import { noterReprise, reglerModeConsole, repriseEnAttente } from './render/console';
@@ -46,7 +45,7 @@ function lancer() {
 
   // Téléphone et tablette (maquette « Accueil : » 7A) : écran léger, le jeu ne se charge que si on insiste
   // Diablofus en ordres (« Ordres téléphone : ») : fait pour le téléphone, pas d'écran « joue sur PC »
-  if (surTelephone() && !MODE_ORDRES) ecranTelephone(demarrer); else demarrer();
+  demarrer();   // « Téléphone : » le jeu se joue au doigt (render/tactile.ts) : plus d'écran « joue sur PC »
 }
 
 function demarrer() {

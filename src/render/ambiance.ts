@@ -116,6 +116,10 @@ export interface Reglages {
   echelleConsole?: number;
   /** 2A : l'écran ne s'éteint pas pendant une partie. */
   toujoursAllume?: boolean;
+  /** « Jeu au doigt : » onglet Téléphone (18A) : taille et transparence des boutons, potion auto (0 = jamais), vibrations,
+   *  bouton Bond en plus du balayage (7C), attaque auto (4D), disposition toute faite (17B). */
+  telTaille?: number; telOpacite?: number; telPotionAuto?: number; telVibrer?: boolean; telBondBouton?: boolean; telAttaqueAuto?: boolean;
+  telDisposition?: 'droitier' | 'gaucher' | 'petites' | 'deplie';
 }
 /** 7B : ce que règle chaque qualité prédéfinie. */
 export const QUALITES: Record<'basse' | 'moyenne' | 'haute', Partial<Reglages>> = {
@@ -127,7 +131,8 @@ export const REGLAGES_DEFAUT: Reglages = { heure: 'auto', lumieres: 1, saturatio
   touches: {}, clavier: 'auto', chiffres: true, tailleChiffres: 'normale', dps: false, barresVie: 'blesses', zoomMolette: true, deplacement: 'gauche',
   verrou: true, modules: {}, coords: true, recoltesMini: true, echelle: 1, qualite: 'haute', fps: 0, compteurFps: false, alerteButin: true, pulsePv: true, resolution: 'ecran',
   chatOnglets: ONGLETS_DEFAUT, chatTaille: [360, 170], chatHeure: true, chatFond: 0.82, chatTexte: 1, chatEffacement: '20', chatTout: true, chatBastion: true, controles: 'auto', vibrations: true, modeConsole: 'auto', aideVisee: 'normale', zoneMorte: 0.25, vitesseCurseur: 1, disposition: 'thor', echelleConsole: 1, toujoursAllume: true,
-  algPerso: true, algPrepa: true, algSil: true, algHalos: true, algLien: true, hzEcran: 'max' };
+  algPerso: true, algPrepa: true, algSil: true, algHalos: true, algLien: true, hzEcran: 'max',
+  telTaille: 1, telOpacite: 0.85, telPotionAuto: 0.35, telVibrer: true, telBondBouton: true, telAttaqueAuto: false, telDisposition: 'droitier' };
 const CLE = 'diablofus.reglages';
 
 export function chargerReglages(): Reglages {

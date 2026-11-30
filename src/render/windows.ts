@@ -3,6 +3,7 @@ import { FILETS, RACES, objetCapture, statsMonture, monture as montureActive } f
 import { ALLEGEMENTS } from './allege';
 import { reculPetitEcran } from './pixel';
 import { modeConsole, reglerModeConsole } from './console';
+import { tactileActif } from './tactile';
 import { brancherPoseAuToucher, CSS_POSE } from './poseAuToucher';
 import { appliNative, manetteActive, reglerControles, reglerVibrations, capturerBouton, carteDisposition, echangerBouton, NOMS_BOUTONS, BTN } from './manette';
 import * as Touches from './touches';
@@ -2452,6 +2453,18 @@ export class Windows {
     const droit = r.deplacement === 'droit';
     const GROUPES: { nom: string; desc: string; secs: Sec[] }[] = [
       { nom: 'Interface', desc: 'Ces options règlent la façon de jouer et ce que l\'écran montre en jeu.', secs: [
+        // « Jeu au doigt : » 18A : toutes les options du téléphone ensemble
+        ...(tactileActif() ? [{ id: 'telephone', titre: 'Téléphone', opts: [
+          { k: 'telDisposition', nom: 'Disposition des boutons', aide: 'Droitier : Attaque et sorts à droite. Gaucher : tout en miroir. Petites mains : plus près du bord, un peu plus petits. Honor déplié : plus grands.', t: 'select', choix: [['droitier', 'Droitier'], ['gaucher', 'Gaucher'], ['petites', 'Petites mains'], ['deplie', 'Honor déplié']] },
+          { k: 'telTaille', nom: 'Taille des boutons', t: 'range', min: 70, max: 140 },
+          { k: 'telOpacite', nom: 'Opacité des boutons', t: 'range', min: 30, max: 100 },
+          { k: 'telPotionAuto', nom: 'Potion auto sous (0 = jamais)', aide: 'Une potion se boit toute seule quand ta vie passe sous ce seuil.', t: 'range', min: 0, max: 60 },
+          { k: 'telBondBouton', nom: 'Bouton Bond en plus du balayage', aide: 'Le balayage vers le haut, du côté des sorts, marche toujours.', t: 'check' },
+          { k: 'telAttaqueAuto', nom: 'Attaque auto', aide: 'Ton perso frappe tout seul le monstre à portée quand tu ne touches à rien.', t: 'check' },
+          { k: 'telVibrer', nom: 'Vibrations', aide: 'Bond, verrou d\'un monstre, vie basse, objet meilleur que le tien.', t: 'check' },
+          { k: 'aideVisee', nom: 'Aide à la visée', aide: 'Jusqu\'où un sort touché sans glisser va chercher un monstre : faible 6 cases, normale 10, forte 14.', t: 'select', choix: [['faible', 'Faible'], ['normale', 'Normale'], ['forte', 'Forte']] },
+        ], reset: () => { window.dispatchEvent(new CustomEvent('diablofus:tactile', { detail: 'disposition' })); },
+          html: '<div class="obtns"><span class="btn" data-obtn="tactile">Personnaliser les boutons</span></div><div class="keys"><b>Pouce gauche</b><span>joystick (n\'importe où à gauche)</span><b>Toucher le sol</b><span>y aller ; doigt maintenu : il suit</span><b>Toucher un monstre</b><span>le verrouiller</span><b>Glisser depuis un sort</b><span>viser ; ✕ en haut ou retour au bouton : annuler</span><b>Balayer vers le haut</b><span>Bond</span><b>Pincer</b><span>zoom</span><b>Potion maintenue</b><span>roue des consommables</span></div>' }] as Sec[] : []),
         { id: 'general', titre: 'Général', opts: [
           { k: 'lancer', nom: 'Lancer un sort', t: 'select', choix: [['relache', 'Maintenir pour voir, relâcher pour lancer'], ['immediat', 'Tout de suite (aperçu avec Alt)'], ['dofus', 'Comme Dofus : touche puis clic']] },
           { k: 'approche', nom: 'Monstre hors de portée : s\'approcher avant de lancer', t: 'check' },
@@ -2623,6 +2636,7 @@ export class Windows {
       if (k === 'controles') reglerControles(r.controles);
       if (k === 'vibrations') reglerVibrations(r.vibrations);
       if (k === 'modeConsole') reglerModeConsole(r.modeConsole);
+      if (k === 'telDisposition') window.dispatchEvent(new CustomEvent('diablofus:tactile', { detail: 'disposition' }));
       if (k === 'disposition') { r.boutons = undefined; this.boutonEcoute = null; capturerBouton(null); }
       apply(); this.render();
     }));
@@ -2656,6 +2670,7 @@ export class Windows {
       if (b === 'touches') { this.touchesVue = true; this.touchesEcoute = null; this.touchesMsg = ''; }
       if (b === 'rtouches') { r.touches = {}; this.touchesEcoute = null; this.touchesMsg = ''; apply(); }
       if (b === 'modules') { r.modules = {}; apply(); }
+      if (b === 'tactile') { this.close(); window.dispatchEvent(new CustomEvent('diablofus:tactile', { detail: 'personnaliser' })); return; }
       this.render();
     }));
     this.brancherCompte(w);

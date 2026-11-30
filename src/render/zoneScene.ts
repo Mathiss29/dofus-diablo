@@ -41,6 +41,7 @@ import { demarrerPilote, entreesPilote, restaurerPilote } from '../sim/pilote';
 import { MODE_ORDRES } from './modeOrdres';
 import { PanneauOrdres, attenteHorsLigne } from './enOrdres';
 import { EcranOrdres, ecranTelephoneOrdres } from './ordresTel';
+import { Tactile, anneauVie, tactileActif, verbeInteraction } from './tactile';
 import { ORDRES_SCENE, absence, coachFil, garderRapport, horsLigneFil, prendreRapport, sauverOrdres } from './ordresScene';
 import type { SkillId } from '../sim/defs';
 import type { Entity } from '../sim/entity';
@@ -215,6 +216,10 @@ export class ZoneScene extends Phaser.Scene {
   private manGardee: number | null = null;
   private manTenues = new Map<number, string>();
   private manAim: { x: number; y: number } | null = null;
+  /** « Jeu au doigt : » commandes tactiles (render/tactile.ts) ; visée glissée depuis un sort (5A) ; objet à porter dès qu'il est ramassé (13A). */
+  private tactile: Tactile | null = null;
+  private toucheVisee: { x: number; y: number } | null = null;
+  private tactileEquiper: { uid: number; jusque: number } | null = null;
   private chatEnLigne = false;
   /** Confort Thor (2026-11-16) : A court = frapper, maintenu = interagir (1D) avec sa bulle (1B) ; cercle de la cible (3A),
    *  pichenette du stick droit (3B), roue des consommables sur ↓ maintenue (7A), marche auto au clic de L3 (6A). */
@@ -692,12 +697,13 @@ export class ZoneScene extends Phaser.Scene {
       this.bindInput();
       this.brancherManette();
       this.brancherEcranDuBas();
+      if (!MODE_ORDRES && !this.vitrine && tactileActif()) this.brancherTactile();
       this.hud.versBas = (t, c, uid) => annonceBas(t, c, uid);   // « Interfaces Thor : » 8A
       // Confort Thor 5B : console fermée ou appli quittée, le perso est sauvé tout de suite
       const cache = () => {
         if (!document.hidden || this.vitrine || !this.sys.isActive()) return;
         this.sauver();
-        if (this.perso && this.slot >= 0 && !this.test && (modeConsole() || appliNative())) noterReprise(this.slot);   // « Confort 2 : » 8A
+        if (this.perso && this.slot >= 0 && !this.test && (modeConsole() || appliNative() || this.tactile)) noterReprise(this.slot);   // + « Jeu au doigt : » 21B   // « Confort 2 : » 8A
       };
       document.addEventListener('visibilitychange', cache);
       this.events.once('shutdown', () => { document.removeEventListener('visibilitychange', cache); this.roue.fermer(); garderEcranAllume(false); });
@@ -1332,6 +1338,87 @@ export class ZoneScene extends Phaser.Scene {
     }
   }
   /** Ferme ce qui est ouvert (fenêtre, carte, menu d'un PNJ, outils F1, menu Start) ; faux s'il n'y avait rien. */
+  /** « Jeu au doigt : » commandes tactiles. Les touches du canevas passent par elles (le moteur n'écoute plus le tactile). */
+  private brancherTactile() {
+    this.input.manager.touch?.stopListeners();
+    this.hud.tactile = true;
+    // 14C : au premier lancement au doigt, les Communs se défont au ramassage (réglable dans le sac)
+    const cleC = `diablofus.tactile.communs.${this.slot}`;
+    try { if (this.perso && !localStorage.getItem(cleC)) { localStorage.setItem(cleC, '1'); this.world.player.autoDefaire ??= 'commun'; } } catch { /* rien */ }
+    const r = () => this.reglages, p = () => this.world.player, ecran = this;
+    const t = this.tactile = new Tactile({
+      get world() { return ecran.world; },
+      canvas: this.game.canvas,
+      versEcran: (x, y) => {
+        const s = ISO.toScreen(x, y), cam = this.cameras.main, rc = this.game.canvas.getBoundingClientRect(), wv = cam.worldView;
+        return { x: rc.left + (s.x - wv.x) / wv.width * rc.width, y: rc.top + (s.y - wv.y) / wv.height * rc.height };
+      },
+      reglages: () => ({ taille: r().telTaille, opacite: r().telOpacite, potionAuto: r().telPotionAuto, vibrer: r().telVibrer, bondBouton: r().telBondBouton, attaqueAuto: r().telAttaqueAuto, disposition: r().telDisposition }),
+      joy: d => { this.manG = d; },
+      verrou: () => {
+        const m = this.monsterUnder(this.input.activePointer);
+        if (m && !m.dead) { this.manGardee = m.id; return true; }
+        this.manGardee = null; return false;
+      },
+      attaque: on => {
+        if (on) { this.manAttaque = true; this.pressed = 'attaque'; return; }
+        this.manAttaque = false;
+        if (this.manRecolte) { this.manRecolte = false; this.recolteMaintenu = false; }
+      },
+      interaction: () => { const i = this.interactionA(); return i ? { verbe: verbeInteraction(i.k), faire: () => this.interagir(i) } : null; },
+      sort: (c, phase) => {
+        const id = p().bar[c];
+        if (phase === 'debut') { if (id) { this.aimId = id; this.aimKey = 'tactile'; } return; }
+        if (phase === 'fin' && this.aimId && this.aimKey === 'tactile') this.pressed = this.aimId;
+        if (this.aimKey === 'tactile') { this.aimId = null; this.aimKey = null; }
+      },
+      visee: d => { this.toucheVisee = d; },
+      bond: () => { const id = p().bar[7]; if (id) this.pressed = id; },
+      potion: () => { this.potion = true; },
+      roue: (ph, d) => {
+        if (ph === 'ouvrir') this.roue.ouvrir(p());
+        else if (ph === 'viser') { if (d && (d.x || d.y)) this.roue.viser(d); else this.roue.fermer(); }
+        else { const c = this.roue.fermer(); if (c) this.consommer(c.id); }
+      },
+      menu: id => {
+        if (id === 'cote') {   // 19B : le sac reste ouvert à droite pendant qu'on joue (Honor déplié)
+          const on = document.documentElement.classList.contains('tel-cote');
+          if (on) this.windows?.show('inv'); else this.windows?.close(false);
+          for (const ms of [50, 400]) setTimeout(() => this.game.scale.refresh(), ms);
+          return;
+        }
+        if (id === 'carte') { this.windows?.close(false); this.basculerCarte(); } else { if (this.carte?.ouverte) this.carte.fermer(); this.windows?.toggle(id as Parameters<Windows['toggle']>[0]); } },
+      equiper: uid => {
+        const d = this.world.drops.find(x => x.uid === uid); if (!d?.item) return;
+        this.pickClick = uid; this.tactileEquiper = { uid: d.item.uid, jusque: this.world.time + 8 };
+      },
+      enCombat: () => enCombat(this.world),
+      ui: () => !!(this.windows?.open || this.carte?.ouverte || this.dialogueView?.ouvert || this.dialogueView?.menuOuvert || this.menuStart?.ouvert || this.world.over),
+      cibleVerrouillee: () => this.manGardee,
+      pause: oui => { if (oui) this.scene.pause(); else this.scene.resume(); },
+      enGroupe: () => this.world.players.length > 1,
+      recommencer: () => {
+        if (!this.world.over) return;
+        if (this.mortDefinitive) this.game.events.emit('accueil');
+        else if (this.world.zone.open) this.world.respawnPlayer();
+        else this.scene.restart({ zone: this.zoneId });
+      },
+      quitter: c => {
+        this.sauver();
+        if (c === 'seul') location.href = 'ordres.html#action=ici';
+        else this.game.events.emit('accueil');
+      },
+    });
+    this.events.once('shutdown', () => { t.detruire(); if (this.tactile === t) this.tactile = null; });
+  }
+  /** Chaque image : les commandes tactiles suivent la partie ; l'objet choisi dans la bulle (13A) se porte dès qu'il est dans le sac. */
+  private suivreTactile() {
+    if (!this.tactile) return;
+    this.tactile.maj();
+    const e = this.tactileEquiper, p = this.world.player;
+    if (e && p.bag.some(it => it.uid === e.uid)) { this.tactileEquiper = null; if (!p.equip(e.uid)) this.hud.toast('Impossible d\'équiper cet objet'); }
+    else if (e && this.world.time > e.jusque) this.tactileEquiper = null;
+  }
   /** Écran du bas de l'AYN Thor (« Console : » 9A) : la page diablofus.com/#compagnon lit le perso et ouvre les fenêtres. */
   private brancherEcranDuBas() {
     const neufs = new Map<number, number>();   // butin récent (4C) : objets apparus depuis que l'écran du bas regarde, 3 min
@@ -1419,7 +1506,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   /** Confort Thor : chaque image, A maintenu, sa bulle, le cercle de la cible, le ramassage en marchant, la roue, L3 maintenu. */
   private confortManette() {
-    const actif = manetteActive() && !this.vitrine && this.sys.isActive(), t = performance.now() / 1000, p = this.world.player;
+    const actif = (manetteActive() || !!this.tactile) && !this.vitrine && this.sys.isActive(), t = performance.now() / 1000, p = this.world.player;
     const ui = !!(this.windows?.open || this.carte?.ouverte || this.dialogueView?.ouvert || this.dialogueView?.menuOuvert || this.menuStart?.ouvert);
     const i = actif && !ui ? this.interactionA() : null;
     const a = this.aAppui, prog = a && !a.fait ? Math.min(1, (t - a.t) / A_LONG) : 0;
@@ -1427,7 +1514,8 @@ export class ZoneScene extends Phaser.Scene {
     const g = this.marquesManette ??= (() => { const o = this.add.graphics().setDepth(1e6); this.cameras.getCamera('mini')?.ignore(o); this.events.once('shutdown', () => { o.destroy(); this.marquesManette = null; }); return o; })();
     g.clear();
     // 1B : bulle au-dessus de ce que A maintenu va prendre (rien en combat : A frappe)
-    const d = i ? decrireInteraction(this.world, i) : null, k = densite() / this.cameras.main.zoom;
+    const d = i && !this.tactile ? decrireInteraction(this.world, i) : null, k = densite() / this.cameras.main.zoom;   // au doigt : le bouton Attaque dit ce qu'il fait (15A)
+    if (this.tactile && actif) anneauVie(g, p);   // « Jeu au doigt : » 9A
     if (d) {
       const b = this.bulleA ??= (() => { const o = this.add.text(0, 0, '', { fontFamily: 'Lexend, sans-serif', fontSize: '15px', fontStyle: 'bold', color: '#f4efe0', backgroundColor: '#0b0910e6', padding: { x: 9, y: 5 }, align: 'center' })
         .setOrigin(0.5, 1).setDepth(1e6 + 1); this.cameras.getCamera('mini')?.ignore(o); this.events.once('shutdown', () => { o.destroy(); this.bulleA = null; }); return o; })();
@@ -1655,7 +1743,19 @@ export class ZoneScene extends Phaser.Scene {
       else if (cible) { /* cible gardée */ }
       else { const f = bouge ? input.move : { x: Math.cos(p.facing), y: Math.sin(p.facing) }; input.aim = { x: p.x + f.x * 150, y: p.y + f.y * 150 }; }
     }
-    if (this.manAttaque) {
+    // « Jeu au doigt : » 5A : la zone du sort suit le pouce ; 7A : le Bond part dans la direction du joystick
+    const tv = this.toucheVisee, vid = this.aimId ?? (input.pressed && input.pressed !== 'attaque' ? input.pressed : null);
+    if (this.tactile && tv && vid) {
+      const d = dirMonde(tv), n = Math.min(1, Math.hypot(tv.x, tv.y)), h = p.spell(vid)?.hit, portee = h && 'range' in h ? h.range : h && 'length' in h ? h.length : 200;
+      input.aim = { x: p.x + d.x * Math.max(48, portee * n), y: p.y + d.y * Math.max(48, portee * n) }; input.castOn = null;
+    }
+    if (this.tactile && input.pressed && input.pressed === p.bar[7]) {
+      const f = bouge ? input.move : { x: Math.cos(p.facing), y: Math.sin(p.facing) };
+      input.aim = { x: p.x + f.x * 200, y: p.y + f.y * 200 }; input.castOn = null;
+    }
+    // 4D (réglage) : attaque auto du monstre à portée quand le pouce ne fait rien
+    const auto = this.tactile && this.reglages.telAttaqueAuto && !bouge && !this.manAttaque && cible && Math.hypot(cible.x - p.x, cible.y - p.y) <= p.attackReach() + 24;
+    if (this.manAttaque || auto) {
       if (cible && !bouge) input.target = cible.id;
       else input.holdAttack = true;
     }
@@ -1788,7 +1888,7 @@ export class ZoneScene extends Phaser.Scene {
     // clic bref sur le sol : une seule destination
     if (!held && this.clickMode === 'ground' && this.clickDest) { input.dest = aim; }
     this.clickDest = held && this.clickMode === 'ground';
-    if (manetteActive()) this.appliquerManette(input); else this.manAim = null;
+    if (manetteActive() || this.tactile) this.appliquerManette(input); else this.manAim = null;
     // « Idées Thor : » 5A : allié touché sur l'écran du bas, les sorts de l'Eniripsa partent sur lui
     const av = this.allieVise && input.pressed && input.pressed !== 'attaque' && moi.cls.eniripsa ? this.world.players.find(o => o.id === this.allieVise!.id && !o.dead) : null;
     if (av) { input.castOn = null; input.aim = { x: av.x, y: av.y }; }
@@ -1832,7 +1932,7 @@ export class ZoneScene extends Phaser.Scene {
     const t0 = performance.now();
     Mesure.actif = compagnonRelie() || ZoneScene.DIAG;   // « Fluidité Thor : » 1A : la mesure tourne quand quelqu'un la lit
     Mesure.debut('bas');
-    tickCompagnon(); this.suivreEcranDuBas(); this.confortManette(); this.suivreIdeesThor();
+    tickCompagnon(); this.suivreEcranDuBas(); this.confortManette(); this.suivreIdeesThor(); this.suivreTactile();
     Mesure.fin('bas');
     if (!this.vitrine && !this.repriseVue && performance.now() - this.debutScene > 20_000 && !document.hidden) { this.repriseVue = true; noterReprise(null); }   // 8A : la partie a bien repris
     const enConsole = suivreModeConsole();

@@ -477,6 +477,8 @@ export class Hud {
   basRelie = false;
   /** « Ordres téléphone : » 1A : le monde est montré dans la vignette de l'écran des ordres, sans mini-carte. */
   enVignette = false;
+  /** « Jeu au doigt : » les boutons tactiles remplacent la barre de sorts et la colonne de menus. */
+  tactile = false;
   /** Interfaces Thor 1C+1D : barre mini en mode console, qui glisse hors de l'écran après 5 s sans combat (0 = là, 1 = cachée). */
   private cacheBarre = 0; private combatT = 0;
   private enCombat(): boolean {
@@ -1312,7 +1314,7 @@ export class Hud {
     const gm = cleMenus !== this.cleMenus ? this.scene.make.graphics({}, false) : null;
     this.menus.forEach((m, i) => {
       // Thor : l'écran du bas relié a tous les menus (onglet Perso), la colonne de boutons de 10 px ne sert plus en haut
-      const y = top + bs / 2 + i * step, x = this.basRelie ? -9000 : colX + (36 - bs) / 2;
+      const y = top + bs / 2 + i * step, x = this.basRelie || this.tactile ? -9000 : colX + (36 - bs) / 2;
       this.rects.push([x, y - bs / 2, bs, bs]);
       if (gm) {
         const lx = (36 - bs) / 2, ly = y - top;
@@ -1334,7 +1336,7 @@ export class Hud {
       gm.generateTexture(k, 36, Math.max(1, this.menus.length * step)); gm.destroy();
       this.imMenus.setTexture(k).setPosition(colX, top).setVisible(true);
     }
-    if (this.imMenus.visible === this.basRelie && this.cleMenus) this.imMenus.setVisible(!this.basRelie);
+    if (this.imMenus.visible === (this.basRelie || this.tactile) && this.cleMenus) this.imMenus.setVisible(!(this.basRelie || this.tactile));
 
     // --- Barre du bas : XP, 6 sorts, clic droit, déplacement, potion, Rage ---
     // Interfaces Thor 1C+1D : en mode console, rangée fine sans cadre (icônes 40 % plus petites) qui se cache hors combat
@@ -1344,6 +1346,7 @@ export class Hud {
       const vise = this.combatT > 0 ? 0 : 1;
       this.cacheBarre += Phaser.Math.Clamp(vise - this.cacheBarre, -dt * 6, dt * 2.5);
     } else this.cacheBarre = 0;
+    if (this.tactile) this.cacheBarre = 1;
     const slot = mini ? 34 : 54, gap = mini ? 3 : 5, n = 6, hBarre = mini ? slot + 12 : slot + 44;
     const barW = n * slot + (n - 1) * gap, extra = slot + 14 + 10 + slot + gap + 16 + slot + gap + slot + 16 + 64;
     const totalW = barW + extra + 24, x0 = Math.round(W / 2 - totalW / 2), y0 = H - (mini ? 2 : 12) - hBarre + Math.round(this.cacheBarre * (hBarre + 60));
