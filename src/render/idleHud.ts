@@ -16,7 +16,7 @@ import { v } from './assetUrl';
  *  par heure et la suite de la file (3A+3B), les gains de la séance (4A), les menus d'Idle et « Héros » (5A+5B), le fil des
  *  moments marquants (6A), le mode écran (8A), les contrats du jour en direct (9A). Pas de jeu à la main (7B). */
 
-export type FenetreHeros = 'car' | 'sorts' | 'inv' | 'job' | 'elevage' | 'bestiaire' | 'almanax' | 'hdv' | 'dofus' | 'tresor' | 'idoles' | 'garde';
+export type FenetreHeros = 'car' | 'sorts' | 'inv' | 'job' | 'elevage' | 'bestiaire' | 'almanax' | 'hdv' | 'dofus' | 'tresor' | 'idoles' | 'garde' | 'coffre';
 /** Une entrée de la colonne des menus (« Idle menus : » 1A) : un onglet de l'accueil, une fenêtre du héros, une fenêtre d'Idle, la carte. */
 type Entree = { m: Onglet } | { f: FenetreHeros } | { i: FenIdle } | { carte: true } | { url: string };
 export interface OptionsIdleHud {
@@ -39,7 +39,7 @@ const FAMILLES: [string, [string, string, Entree, string?][]][] = [
   // « Idle en jeu : » 3B : Groupe, Objectifs, Renaissance et Journal sont des fenêtres en jeu (plus d'accueil)
   ['Groupe', [['character', 'Groupe et rôles', { m: 'groupe' }], ['quetes/questObjective.png', 'Objectifs : places de héros', { m: 'objectifs' }], ['success', 'Succès', { i: 'succes' }], ['breach', 'Renaissance', { m: 'renaissance' }],
     ['quetes/questPrincipale.png', 'Journal d’Idle', { m: 'journal' }]]],
-  ['Héros suivi', [['inventory', 'Sac', { f: 'inv' }, 'I'], ['characteristic', 'Caractéristiques', { f: 'car' }, 'C'], ['spells', 'Sorts', { f: 'sorts' }, 'S'],
+  ['Héros suivi', [['inventory', 'Sac', { f: 'inv' }, 'I'], ['./coffre_tresor.webp', 'Coffre partagé', { f: 'coffre' }], ['characteristic', 'Caractéristiques', { f: 'car' }, 'C'], ['spells', 'Sorts', { f: 'sorts' }, 'S'],
     ['job', 'Métiers', { f: 'job' }, 'J'], ['mount', 'Montures', { f: 'elevage' }], ['bestiary', 'Bestiaire', { f: 'bestiaire' }, 'B'],
     ['campagne', 'Dofus et trophées', { f: 'dofus' }], ['objets/178109.webp', 'Idoles : difficulté du groupe', { f: 'idoles' }]]],
   ['Monde', [['quest', 'Quêtes', { i: 'quetes' }, 'L'], ['map', 'Carte', { carte: true }, 'M'], ['calendar', 'Almanax', { f: 'almanax' }], ['hdv', 'Hôtel de Vente', { f: 'hdv' }]]],

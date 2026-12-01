@@ -1,3 +1,4 @@
+import { COFFRE } from '../sim/coffre';
 import type { World } from '../sim/world';
 import type { Player } from '../sim/player';
 import type { SkillId } from '../sim/defs';
@@ -57,7 +58,7 @@ export const cadreDe = (e: EtatIdle) => e.boutique.cadre in CADRES ? e.boutique.
 export const CSS_CADRE = `.idle-po{position:relative;display:block;line-height:0;align-self:center;justify-self:center;height:max-content}.idle-po>*{display:block}.idle-po::after{content:'';position:absolute;inset:calc(50% - var(--k) * 50%);background:var(--cad) center/contain no-repeat;pointer-events:none}`;
 
 /** Fenêtres de héros (où le sélecteur 2C apparaît). */
-const FEN_HEROS = new Set<Mode>(['inv', 'car', 'sorts', 'job', 'elevage', 'bestiaire', 'succes', 'dofus', 'tresor', 'idoles', 'garde', 'art', 'forge']);
+const FEN_HEROS = new Set<Mode>(['inv', 'car', 'sorts', 'job', 'elevage', 'bestiaire', 'succes', 'dofus', 'tresor', 'idoles', 'garde', 'art', 'forge', 'coffre']);
 
 export type FenIdle = 'quetes' | 'boutique' | 'succes' | 'social' | 'classement' | 'guide' | 'reglages';
 export interface OptionsMenus {
@@ -175,13 +176,33 @@ export class IdleMenus {
       const e = q.pilote, auto = e?.reglages.equiperAuto !== false;
       const d = barre(`<span class="t">Idle :</span><button type="button" data-a="mieux">Équiper le meilleur</button>
         <label title="Le héros met seul ce qui vaut mieux (les légendaires : il te demande)"><input type="checkbox" data-a="auto" ${auto ? 'checked' : ''}>Équiper seul</label>
+        <button type="button" data-a="voir">Ouvrir le coffre</button>
         <button type="button" class="g" data-a="coffre" title="Tout de suite : le groupe range au coffre partagé l'équipement du sac (sauf le cadenassé et ce qui vaut mieux que le porté), puis reprend son ordre">Déposer au coffre</button>`);
       d.addEventListener('click', ev => {
         const a = (ev.target as HTMLElement).dataset.a;
         if (a === 'mieux') { const n = equiperLeMieux(w, q); this.o.dire(n ? `${n} objet${n > 1 ? 's' : ''} équipé${n > 1 ? 's' : ''}` : 'Rien de mieux dans le sac'); this.o.sauver(); this.o.windows.refresh(); }
         else if (a === 'coffre') this.o.dire(ajouterOrdre(w, this.chef, { k: 'coffre', min: 'commun', vendre: false }, true) ? 'Le groupe part ranger au coffre' : 'La file est pleine');
+        else if (a === 'voir') this.o.windows.show('coffre');
       });
       d.addEventListener('change', ev => { const t = ev.target as HTMLInputElement; if (t.dataset.a === 'auto' && e) { e.reglages.equiperAuto = t.checked; this.o.sauver(); } });
+    } else if (mode === 'coffre') {
+      const d = barre(`<span class="t">Idle :</span><button type="button" data-a="tout">Ranger tout l'équipement du sac</button><button type="button" data-a="sac">Voir le sac</button>
+        <span class="hint">Le cadenassé, les familiers et ce qui vaut mieux que le porté restent dans le sac.</span>`);
+      d.addEventListener('click', ev => {
+        const a = (ev.target as HTMLElement).dataset.a;
+        if (a === 'sac') { this.o.windows.show('inv'); return; }
+        if (a !== 'tout') return;
+        const I = w.opts.items, o = Math.min(this.o.windows.coffreOnglet, w.coffre.onglets.length - 1);
+        const l = w.commeJoueur(q, () => q.bag.filter(it => I?.equipment[it.id] && !it.cadenas && !I.equipment[it.id]?.familier && !w.meilleurQuePorte(it)));
+        let n = 0;
+        for (const it of l) {
+          const t = w.coffre.onglets[o]?.length < COFFRE.places ? o : w.coffre.onglets.findIndex(x => x.length < COFFRE.places);
+          if (t < 0 || !w.commeJoueur(q, () => w.deposer(it.uid, t))) break;
+          n++;
+        }
+        this.o.dire(n ? `${n} objet${n > 1 ? 's' : ''} rangé${n > 1 ? 's' : ''} au coffre` : l.length ? 'Le coffre est plein' : 'Rien à ranger');
+        this.o.windows.refresh();
+      });
     } else if (mode === 'car') {
       const e = lireEtatIdle(), role = roleDe(e, this.o.slots[i] ?? 0, cleClasse(q)), k = caracDuRole(role, elementsDe(q));
       const d = barre(`<label class="t" title="À chaque niveau, les points vont dans la caractéristique du rôle"><input type="checkbox" data-a="auto" ${e.reglages.caracsAuto ? 'checked' : ''}>Points placés seuls : ${esc(ROLES[role].nom)} → ${esc(NOMS_CARACS[k])}</label>`);
