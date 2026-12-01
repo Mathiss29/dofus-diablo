@@ -6,6 +6,7 @@ import { World } from '../src/sim/world';
 import { rollItem } from '../src/sim/items';
 import { ajouterOrdre, demarrerPilote, entreesPilote, nomOrdre, repondre, SAC_OPTIONS } from '../src/sim/pilote';
 import { estimer } from '../src/sim/estimations';
+import { ajouterCompagnon } from '../src/sim/ordresPartie';
 import { dureeFile, ordresPrereglage, prereglageDuMoment, suivreNiveau } from '../src/sim/prereglages';
 
 const incarnam = JSON.parse(readFileSync(new URL('../public/assets/mondes/incarnam/monde.json', import.meta.url), 'utf8')) as WorldData;
@@ -35,6 +36,33 @@ describe('Ordres sur téléphone (sim)', () => {
     expect(ranges.every(it => it.rarity !== 'commun')).toBe(true);
     expect(p.pilote!.journal.some(l => l.texte.startsWith('Coffre :'))).toBe(true);
     expect(p.pilote!.journal.some(l => l.texte.startsWith('Bastion :'))).toBe(true);
+  }, 60_000);
+
+  it('coffre ajouté derrière une chasse sans fin : il passe devant, la chasse reprend après', () => {
+    const w = monde(), p = w.player;
+    demarrerPilote(w, p);
+    const e = p.pilote!;
+    e.file = [{ k: 'chasser', zone: 'incarnam', sub: null, cartes: [], nom: 'ici', fin: {} }];
+    remplir(w, 6);
+    ajouterOrdre(w, p, { k: 'coffre', min: 'commun', vendre: false });
+    expect(e.file.map(o => o.k)).toEqual(['coffre', 'chasser']);
+    jouer(w, 120);
+    expect(w.coffre.onglets.flat().length).toBeGreaterThan(0);
+    expect(e.file.map(o => o.k)).toEqual(['chasser']);
+  }, 60_000);
+
+  it('Idle : quand le chef range au coffre, le sac du compagnon est rangé aussi', () => {
+    const w = monde(), p = w.player;
+    demarrerPilote(w, p);
+    p.pilote!.file = [];
+    const q = ajouterCompagnon(w, { classId: 'cra', etat: null, pilote: null })!;
+    const id = Object.keys(ITEMS.equipment).find(k => !ITEMS.equipment[k].familier && ITEMS.equipment[k].level <= 20)!;
+    for (let i = 0; i < 3; i++) q.bag.push(rollItem(id, ITEMS.equipment[id], 'rare', w.rng, 900000 + i));
+    q.equipment = {};
+    const avant = q.bag.length;
+    ajouterOrdre(w, p, { k: 'coffre', min: 'commun', vendre: false }, true);
+    for (let t = 0, dt = 1 / 30; t < 120; t += dt) { w.step(dt, entreesPilote(w, p, dt)); w.drainEvents(); }
+    expect(q.bag.length).toBeLessThan(avant);
   }, 60_000);
 
   it('coffre plein : ce qui ne rentre pas est vendu, et le journal le dit', () => {
