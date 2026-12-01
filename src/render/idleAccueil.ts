@@ -15,13 +15,17 @@ import { horsLigneFiche, ORDRES_SCENE } from './ordresScene';
 import { Compte } from './compte';
 import { v } from './assetUrl';
 import { Son } from './son';
+import { CSS_CADRE, cadreDe, portrait } from './idleMenus';
+import { heureParis } from './heure';
+import { BOSS_MONDE, VIVANT, candidatsInvasion, heureTexte, invasionDe, rendezVous } from '../sim/mondeVivant';
 
 /** Diablofus Idle : l'accueil du jeu (4A + 4B), avec ses onglets du bas. Accueil (rapport d'absence et son moment fort, héros,
  *  ordre en cours, contrats du jour, défis, expédition, gros bouton « Donner un ordre »), Groupe (places, rôles, règles, chef,
  *  détacher, expéditions), Objectifs (places à gagner, succès de groupe), Renaissance (menu manuel, Éclats temporels, Recherche)
  *  et Journal. Il ne touche pas à la partie : il lit et écrit les fiches des héros et l'état du compte. */
 export type Onglet = 'accueil' | 'groupe' | 'objectifs' | 'renaissance' | 'journal';
-const ONGLETS: [Onglet, string, string][] = [['accueil', 'Accueil', '⌂'], ['groupe', 'Groupe', '⚔'], ['objectifs', 'Objectifs', '★'], ['renaissance', 'Renaissance', '⧗'], ['journal', 'Journal', '✎']];
+/** « Idle accueil : » 7A : Accueil, Héros, Journal et Options en bas ; Objectifs et Renaissance s'ouvrent depuis Héros et depuis le jeu. */
+const ONGLETS: [Onglet | 'options', string, string][] = [['accueil', 'Accueil', '⌂'], ['groupe', 'Héros', '☺'], ['journal', 'Journal', '✎'], ['options', 'Options', '⚙']];
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const nomClasse = (k: string) => GAME_DATA.classes[k]?.name ?? k;
 const nf = (n: number) => Math.round(n).toLocaleString('fr-FR');
@@ -46,10 +50,11 @@ export class IdleAccueil {
     this.root = document.createElement('div');
     this.root.id = 'idle'; this.root.hidden = true;
     document.body.appendChild(this.root);
-    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    const st = document.createElement('style'); st.textContent = CSS + CSS_CADRE; document.head.appendChild(st);
     this.root.addEventListener('click', e => this.clic(e));
     this.root.addEventListener('change', e => this.change(e));
     Compte.ecouter(() => { if (!this.root.hidden) this.render(); });
+    setInterval(() => { const el = this.root.hidden ? null : this.root.querySelector<HTMLElement>('[data-vivant]'); if (el) { const h = this.vivant(); if (h !== el.innerHTML) el.innerHTML = h; } }, 20_000);
   }
   get visible() { return !this.root.hidden; }
   hide() { this.root.hidden = true; }
@@ -110,15 +115,17 @@ export class IdleAccueil {
       case 'renaissance': corps = this.pageRenaissance(e); break;
       case 'journal': corps = this.pageJournal(); break;
     }
-    const pastille = (o: Onglet) => o === 'renaissance' && this.conseillees(e).length ? '<i class="pt"></i>'
+    const pastille = (o: Onglet | 'options') => o === 'groupe' && this.conseillees(e).length ? '<i class="pt"></i>'
       : o === 'accueil' && [...e.contrats.liste, ...e.defis.liste].some(c => c.fait >= c.n && !c.pris) ? '<i class="pt"></i>' : '';
+    const sur = this.onglet === 'groupe' || this.onglet === 'objectifs' || this.onglet === 'renaissance' ? 'groupe' : this.onglet;
+    this.root.classList.toggle('lance', this.onglet === 'accueil');
     this.root.innerHTML = `<div class="haut"><img class="logo" src="${v('assets/logo/idle-logo.webp')}" alt="Diablofus Idle">
         <div class="eclats" title="Éclats temporels">⧗ ${nf(e.eclats)}</div>
-        <button type="button" class="petit" data-a="options" title="Options">⚙</button>
+        <a class="diablofus" href="./" title="Le jeu d'action, avec les mêmes héros"><span class="long">Jouer à </span>Diablofus</a>
         <button type="button" class="petit" data-a="compte" title="Compte">${Compte.etat === 'connecte' ? '●' : '○'} ${Compte.etat === 'connecte' ? esc(Compte.infos?.nom ?? 'Compte') : 'Discord'}</button></div>
-      ${this.note ? `<div class="note">${esc(this.note)}</div>` : ''}
+      <div>${this.note ? `<div class="note">${esc(this.note)}</div>` : ''}</div>
       <main>${corps}</main>
-      <nav>${ONGLETS.map(([k, n, i]) => `<button type="button" data-onglet="${k}" class="${k === this.onglet ? 'on' : ''}"><b>${i}</b><span>${n}</span>${pastille(k)}</button>`).join('')}</nav>
+      <nav>${ONGLETS.map(([k, n, i]) => `<button type="button" ${k === 'options' ? 'data-a="options"' : `data-onglet="${k}"`} class="${k === sur ? 'on' : ''}"><b>${i}</b><span>${n}</span>${pastille(k)}</button>`).join('')}</nav>
       ${this.confirmer != null ? this.modaleRenaissance(e, this.confirmer) : ''}`;
   }
 
@@ -136,28 +143,73 @@ export class IdleAccueil {
   }
   private conseillees(e: EtatIdle) { return this.heros().filter(([s, p]) => renaissanceConseillee(e, s, p.etat?.level ?? 1)); }
 
-  private contrat(c: EtatIdle['contrats']['liste'][number], defi = false) {
-    const fini = c.fait >= c.n;
-    return `<div class="contrat ${c.pris ? 'pris' : ''}"><div><b>${esc(c.texte)}</b><div class="barre"><i style="width:${Math.round(100 * c.fait / c.n)}%"></i></div>
-      <span class="sous">${nf(c.fait)} / ${nf(c.n)} · ⧗ ${c.eclats}${c.kamas ? ` · ${nf(c.kamas)} kamas` : ''}${defi ? ' · défi de la semaine' : ''}</span></div>
-      ${c.pris ? '<span class="ok">✓</span>' : `<button type="button" data-encaisser="${esc(c.id)}" ${fini ? '' : 'disabled'}>Encaisser</button>`}</div>`;
+  /** Héros : le groupe, les objectifs et la renaissance (7A : un seul onglet en bas). */
+  private sousOnglets(): string {
+    const e = lireEtatIdle(), n = this.conseillees(e).length;
+    return `<div class="sousO">${([['groupe', 'Groupe et rôles'], ['objectifs', 'Objectifs'], ['renaissance', 'Renaissance']] as [Onglet, string][]).map(([k, t]) =>
+      `<button type="button" data-onglet="${k}" class="${k === this.onglet ? 'on' : ''}">${t}${k === 'renaissance' && n ? ' <i class="pt"></i>' : ''}</button>`).join('')}</div>`;
   }
 
+  /** « Idle accueil : » 1A écran de lancement : le groupe en grand (3A, places à gagner 3B), l'absence en une ligne (4A),
+   *  « Reprendre » (5A), et à droite le monde vivant (6A), ce qui est à encaisser (6B) et le dernier carnet (6D).
+   *  Le fond est la vitrine du jeu derrière (2A : la carte du dernier héros, assombrie). */
   private pageAccueil(e: EtatIdle): string {
-    const hs = this.heros(), g = ensemble(e), chef = g[0] ?? hs[0]?.[0];
+    const hs = this.heros(), persos = lirePersos(), g = ensemble(e), chef = g[0] ?? hs[0]?.[0];
+    const cadre = cadreDe(e), n = places(e);
+    const cartes = e.groupe.membres.map(s => persos[s] ? this.grandHeros(e, s, persos[s]!, cadre) : '').join('');
+    const vides = Array.from({ length: Math.max(0, GROUPE.max - e.groupe.membres.length) }, (_, j) => {
+      const i = e.groupe.membres.length + j;
+      if (i < n) return `<button type="button" class="gh vide" data-onglet="groupe"><b>＋</b><span>Place ${i + 1} libre</span><span class="sous">${hs.length > e.groupe.membres.length ? 'Ajoute un héros' : 'Crée un héros'}</span></button>`;
+      const ob = OBJECTIFS.find(o => o.slot === i + 1); if (!ob) return '';
+      const c = (k: string) => e.compteurs[k as Compteur] ?? 0;
+      const av = ob.c.reduce((a, x) => a + Math.min(1, c(x.k) / x.n), 0) / Math.max(1, ob.c.length);
+      return `<button type="button" class="gh verrou" data-onglet="objectifs"><b>🔒</b><span>Place ${i + 1}</span><span class="sous">${esc(ob.texte)}</span><div class="barre"><i style="width:${Math.round(av * 100)}%"></i></div></button>`;
+    }).join('');
     const r = e.rapport;
-    const rapport = r ? `<section class="rapport"><h3>Pendant ton absence <span class="sous">${duree(r.duree * 1000)}</span></h3>
-      <p class="fort">✦ ${esc(r.moment)}</p><ul>${r.lignes.map(l => `<li>${esc(l)}</li>`).join('')}</ul><button type="button" class="lien" data-a="rapportVu">Fermer</button></section>` : '';
+    const absence = r ? `<div class="absence"><b>Pendant ton absence · ${duree(r.duree * 1000)}</b><span class="fort">✦ ${esc(r.moment)}</span>${r.lignes.map(l => `<span>${esc(l)}</span>`).join('')}<button type="button" class="lien" data-a="rapportVu" title="Masquer">✕</button></div>` : '';
     const x = e.expedition;
-    const exped = x ? `<section><h3>Expédition : ${esc(x.donjon)}</h3>${expeditionFinie(e, Date.now())
-      ? `<p>Le groupe est rentré !</p><button type="button" class="or" data-a="rentrer">Voir le butin</button>`
-      : `<div class="barre"><i style="width:${Math.round(100 * (Date.now() - x.debut) / x.duree)}%"></i></div><p class="sous">Retour dans ${duree(x.debut + x.duree - Date.now())}</p>`}</section>` : '';
-    return `${rapport}
-      <section><h3>Tes héros</h3>${hs.length ? hs.filter(([s]) => e.groupe.membres.includes(s)).map(([s, p]) => this.carteHeros(e, s, p)).join('') : '<p>Crée ton premier héros pour commencer.</p>'}</section>
-      <button type="button" class="ordre-btn" data-a="${chef != null ? 'jouer' : 'creer'}" ${chef != null ? `data-slot="${chef}"` : ''}>${chef != null ? 'Donner un ordre' : 'Créer un héros'}</button>
-      ${exped}
-      <section><h3>Contrats du jour</h3>${e.contrats.liste.map(c => this.contrat(c)).join('')}</section>
-      <section><h3>Défis de la semaine</h3>${e.defis.liste.map(c => this.contrat(c, true)).join('')}</section>`;
+    const exped = x ? `<div class="carte"><span class="t">EXPÉDITION · ${esc(x.donjon).toUpperCase()}</span>${expeditionFinie(e, Date.now())
+      ? `<div class="l"><span>Le groupe est rentré !</span><button type="button" class="or" data-a="rentrer">Voir le butin</button></div>`
+      : `<div class="barre"><i style="width:${Math.round(100 * (Date.now() - x.debut) / x.duree)}%"></i></div><span class="sous">Retour dans ${duree(x.debut + x.duree - Date.now())}</span>`}</div>` : '';
+    const tous = [...e.contrats.liste, ...e.defis.liste], finis = tous.filter(c => c.fait >= c.n && !c.pris);
+    const nb = (l: typeof tous) => `${l.filter(c => c.pris).length} / ${l.length}`;
+    const encaisser = `<div class="carte"><span class="t">À ENCAISSER</span>${finis.length ? finis.map(c => `<div class="l"><span>${esc(c.texte)} <span class="sous">⧗ ${c.eclats}${c.kamas ? ` · ${nf(c.kamas)} kamas` : ''}</span></span><button type="button" data-encaisser="${esc(c.id)}">Encaisser</button></div>`).join('')
+      : '<span class="sous">Rien pour l’instant : tes héros y travaillent.</span>'}<span class="sous">Contrats encaissés ${nb(e.contrats.liste)} · défis ${nb(e.defis.liste)}</span></div>`;
+    const j = (JOURNAL.entrees as { date: string; titre: string; resume: string }[])[0];
+    const carnet = j ? `<div class="carte"><span class="t">CARNET DU ${new Date(`${j.date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }).toUpperCase()}</span><b>${esc(j.titre)}</b><span class="sous">${esc(j.resume)}</span><button type="button" class="petit" data-onglet="journal">Lire</button></div>` : '';
+    const nomChef = chef != null ? persos[chef]?.nom : null;
+    return `<div class="lanceur"><div class="gauche">
+        <div class="titre"><span class="sous">${hs.length ? `Ton groupe · ${g.length} héros` : 'Bienvenue'}</span><h2>${nomChef ? `De retour, ${esc(nomChef)} !` : 'Crée ton premier héros'}</h2></div>
+        <div class="grands">${cartes}${vides}</div>
+        ${absence}
+        <div class="go"><button type="button" class="reprendre" data-a="${chef != null ? 'jouer' : 'creer'}" ${chef != null ? `data-slot="${chef}"` : ''}>${chef != null ? 'Reprendre' : 'Créer un héros'}</button>
+          <button type="button" data-onglet="groupe">Héros et groupe</button></div></div>
+      <div class="droite"><div class="carte" data-vivant>${this.vivant()}</div>${exped}${encaisser}${carnet}</div></div>`;
+  }
+
+  /** Un héros en grand (3A) : portrait et cadre, classe, niveau, rôle, XP, ce qu'il fait. */
+  private grandHeros(e: EtatIdle, s: number, p: Perso, cadre: string): string {
+    const niv = p.etat?.level ?? 1, base = GAME_DATA.classes[p.classe]?.xpBase ?? 0, xp = base ? Math.max(0, Math.min(1, (p.etat?.xp ?? 0) / (base * niv))) : 0;
+    const role = roleDe(e, s, p.classe), ordre = p.ordres?.file?.[0], avance = this.enCours.get(s), det = e.groupe.detaches.includes(s);
+    const etat = e.expedition?.membres.includes(s) ? 'En expédition' : avance != null ? 'Rattrape son absence…' : det ? (ordre ? nomOrdre(null, ordre) : 'Attend tes ordres') : s === ensemble(e)[0] ? (ordre ? nomOrdre(null, ordre) : 'Attend tes ordres') : 'Suit le chef';
+    const tete = v(`assets/accueil/${TETES[p.classe] ? `h_${TETES[p.classe]}${p.sexe === 'f' ? 1 : 0}` : `c_${p.classe}`}.png`);
+    return `<div class="gh ${s === ensemble(e)[0] ? 'chef' : ''}">${portrait(`<img src="${tete}" alt="">`, cadre)}
+      <b>${esc(p.nom)}${s === ensemble(e)[0] ? ' ★' : ''}${renaissanceConseillee(e, s, niv) ? ' <i class="pt" title="Renaissance conseillée"></i>' : ''}</b>
+      <span class="sous">${nomClasse(p.classe)} · niv. ${niv}</span><span class="role r-${role}">${ROLES[role].nom}</span>
+      <div class="barre"><i ${avance != null ? `data-avance="${s}" ` : ''}style="width:${Math.round((avance ?? xp) * 100)}%"></i></div><span class="ordre">${esc(etat)}</span></div>`;
+  }
+
+  /** 6A : boss du monde et invasion en cours, à l'heure de Paris (comme l'accueil de Diablofus). */
+  private candidats: number[] | null = null;
+  private vivant(): string {
+    const t = heureParis(), rv = rendezVous(t), cur = rv.enCours, def = BOSS_MONDE[cur ? cur.cle : rv.suivant.cle];
+    if (!def) return '<span class="t">MONDE</span>';
+    const subs = GAME_DATA.zones.astrub?.open?.subareas ?? {}, lieu = subs[String(def.sousZone)]?.name ?? 'Amakna';
+    const min = (n: number) => { const m = Math.max(1, Math.ceil(n / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
+    if (!this.candidats) this.candidats = candidatsInvasion(GAME_DATA);
+    const inv = invasionDe(t, this.candidats), nomInv = inv ? subs[String(inv.sub)]?.name : '';
+    return `<span class="t">MONDE</span><div class="l"><span>${cur ? 'Boss du monde' : 'Prochain boss'} : <em>${esc(def.nom)}</em><br><span class="sous">${esc(lieu)}</span></span><span>${cur ? `encore ${min(cur.debut + VIVANT.boss.attente - t)}` : heureTexte(rv.suivant.debut)}</span></div>
+      ${nomInv ? `<div class="l"><span><i class="rouge"></i>Invasion : ${esc(nomInv)}</span><span>${min(inv!.fin - t)}</span></div>` : ''}`;
   }
 
   private pageGroupe(e: EtatIdle): string {
@@ -185,7 +237,7 @@ export class IdleAccueil {
       <select data-f="heures">${EXPEDITIONS.durees.map(h => `<option value="${h}">${h} h</option>`).join('')}</select>
       <button type="button" class="or" data-a="expedition" ${ensemble(e).length ? '' : 'disabled'}>Envoyer le groupe</button></div>
       <p class="sous">Le groupe part hors de ta vue et revient avec de l'XP, des kamas et des donjons comptés. Pendant ce temps, ces héros ne prennent pas d'ordres.</p>`;
-    return `<section><h3>Le groupe <span class="sous">${e.groupe.membres.length} / ${n} places · bonus de groupe varié : +${varie} % d'XP</span></h3>
+    return `${this.sousOnglets()}<section><h3>Le groupe <span class="sous">${e.groupe.membres.length} / ${n} places · bonus de groupe varié : +${varie} % d'XP</span></h3>
       <p class="sous">Les héros du groupe jouent ensemble sur la même carte, derrière le chef. Un héros « détaché » suit sa propre file d'ordres.</p>
       <div class="places">${places4}</div>
       ${horsGroupe.length ? `<h4>Hors du groupe</h4>${horsGroupe.map(([s, p]) => `<div class="place">${this.carteHeros(e, s, p, true)}<div class="actions"><button type="button" data-ajouter="${s}" ${e.groupe.membres.length >= n ? 'disabled' : ''}>Ajouter au groupe</button><button type="button" data-a="jouer" data-slot="${s}">Ordres</button></div></div>`).join('')}` : ''}
@@ -201,7 +253,7 @@ export class IdleAccueil {
     const succes = SUCCES_IDLE.map(s => { const fait = e.succes.includes(s.id), ap = s.apparat ? OBJETS[s.apparat]?.name : null;
       return `<div class="succes ${fait ? 'fait' : ''}"><b>${fait ? '✓ ' : ''}${esc(s.nom)}</b><span class="sous">${esc(s.texte)} · ⧗ ${s.eclats}${ap ? ` · apparat « ${esc(ap)} » pour Diablofus` : ''}</span>
         ${fait ? '' : `<div class="barre"><i style="width:${Math.min(100, Math.round(100 * c(s.k) / s.n))}%"></i></div>`}</div>`; }).join('');
-    return `<section><h3>Places de héros</h3>${obj}</section><section><h3>Succès de groupe <span class="sous">${e.succes.length} / ${SUCCES_IDLE.length}</span></h3>${succes}</section>`;
+    return `${this.sousOnglets()}<section><h3>Places de héros</h3>${obj}</section><section><h3>Succès de groupe <span class="sous">${e.succes.length} / ${SUCCES_IDLE.length}</span></h3>${succes}</section>`;
   }
 
   private pageRenaissance(e: EtatIdle): string {
@@ -215,7 +267,7 @@ export class IdleAccueil {
       const r = e.recherche[n.id] ?? 0, max = r >= n.rangs;
       return `<div class="noeud ${r ? 'pris' : ''}"><b>${esc(n.nom)}</b> <span class="rang">${r} / ${n.rangs}</span><span class="sous">${esc(n.texte)}</span>
         ${max ? '' : `<button type="button" data-rang="${n.id}" ${peutMonter(e, n.id) ? '' : 'disabled'}>+1 (⧗ ${prixRang(n, r)})</button>`}</div>`; }).join('')}</div>`).join('');
-    return `<section class="ren"><h3>Renaissance</h3>
+    return `${this.sousOnglets()}<section class="ren"><h3>Renaissance</h3>
       <p class="sous">Dès le niveau ${RENAISSANCE.niveauMin}, un héros peut renaître quand tu le décides : il repart au niveau ${niveauDepart(e)} et gagne des Éclats temporels, d'autant plus qu'il est monté haut (et +${RENAISSANCE.parDonjon} par donjon fini depuis sa dernière renaissance). Son record est gardé : jusqu'à lui, il gagne l'XP deux fois plus vite. Le coffre, la Recherche et les objectifs restent ; son équipement va au coffre.</p>
       ${hs}</section>
       <section><h3>Recherche <span class="sous">⧗ ${nf(e.eclats)} à dépenser</span></h3><div class="branches">${branches}</div>
@@ -310,6 +362,43 @@ export class IdleAccueil {
 const CSS = `
 #idle{position:fixed;inset:0;z-index:41;display:grid;grid-template-rows:auto auto 1fr auto;background:radial-gradient(ellipse at 50% 0%,#2a2414,#12141b 70%);color:#e8e2d4;font:500 15px Lexend,Nunito,system-ui,sans-serif}
 #idle[hidden]{display:none}
+#idle.lance{background:linear-gradient(90deg,#0b0c10f5 0%,#0b0c10dd 45%,#0b0c1070 75%,#0b0c1040 100%)}
+#idle.lance .haut{border-bottom-color:transparent}
+#idle.lance main{max-width:1320px}
+#idle .diablofus{font:600 13px Lexend,sans-serif;color:#f4ead0;text-decoration:none;background:linear-gradient(#7a2018,#4a120c);border:1px solid #c9583a;border-radius:8px;padding:6px 12px}
+#idle .lanceur{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:24px;align-items:start}
+#idle .gauche{display:grid;gap:16px;align-content:start}
+#idle .titre h2{margin:2px 0 0;font:400 28px Rowdies,Lexend,sans-serif;color:#f4ead0;text-shadow:0 2px 8px #000}
+#idle .titre .sous{letter-spacing:.12em;text-transform:uppercase;font-size:12px;font-weight:700}
+#idle .grands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#idle .gh{display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;padding:14px 10px 12px;border-radius:14px;background:#14161ee8;border:1px solid #3d4356;font:inherit;color:inherit}
+#idle .gh.chef{border-color:#c9a35a;box-shadow:0 0 18px #c9a35a33}
+#idle .gh img{width:76px;height:76px;object-fit:contain;border-radius:50%;background:#2a2c22;display:block}
+#idle .gh .idle-po{margin:26px 0 24px}
+#idle .gh>img{margin:6px 0}
+#idle .gh b{font-size:15px}
+#idle .gh .barre{width:100%}
+#idle .gh .ordre{font-size:12px;color:#d8cfb4}
+#idle .gh .role{font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:#2b3040;border-radius:5px;padding:1px 7px}
+#idle .gh.vide,#idle .gh.verrou{border-style:dashed;background:#14161eb0;cursor:pointer;justify-content:center;align-content:center;min-height:200px}
+#idle .gh.vide>b,#idle .gh.verrou>b{font-size:26px;color:#8e8a78}
+#idle .gh.verrou .barre i{background:linear-gradient(90deg,#8a6a2a,#e6c47a)}
+#idle .absence{position:relative;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 40px 10px 14px;border-radius:12px;background:#1d2414e8;border:1px solid #5d7a2c;font-size:14px}
+#idle .absence b{color:#d3f46f}
+#idle .absence .fort{color:#ffc14d;font-weight:700}
+#idle .absence .lien{position:absolute;right:8px;top:6px}
+#idle .go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#idle .reprendre{font:400 24px Rowdies,Lexend,sans-serif;padding:14px 48px;background:linear-gradient(#d3f46f,#a2d332);border:0;color:#1d2a06;border-radius:14px;box-shadow:0 6px 0 #5b7a17,0 10px 24px #000a}
+#idle .droite{display:grid;gap:12px}
+#idle .carte{display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:#14161ee8;border:1px solid #3d4356;font-size:14px}
+#idle .carte .t{font-size:11px;font-weight:700;letter-spacing:.1em;color:#a7a28a}
+#idle .carte .l{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#idle .carte em{font-style:normal;color:#ffc14d;font-weight:700}
+#idle .carte button{justify-self:start;padding:5px 12px;font-size:13px}
+#idle .rouge{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e8665a;margin-right:6px;box-shadow:0 0 6px #e8665a}
+#idle .sousO{display:flex;gap:6px;flex-wrap:wrap}
+#idle .sousO button.on{background:#3a3424;border-color:#ffc14d;color:#ffc14d}
+@media (max-width:820px){#idle .lanceur{grid-template-columns:1fr}#idle .reprendre{flex:1}}
 #idle .haut{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid #3a3424}
 #idle .logo{height:56px;width:auto;margin-right:auto;filter:drop-shadow(0 4px 8px #000a)}
 #idle .eclats{font:400 18px Rowdies,Lexend,sans-serif;color:#7fe07a;text-shadow:0 0 8px #3c8a2c}
@@ -324,7 +413,7 @@ const CSS = `
 #idle h4{margin:10px 0 6px;color:#c9a35a}
 #idle .sous{color:#a7a28a;font-size:13px;font-weight:500}
 #idle .note{margin:8px 16px 0;padding:8px 12px;border-radius:8px;background:#24361f;border:1px solid #4d7a3a;color:#d8f0c8}
-#idle nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #3a3424;background:#0e0f13;padding-bottom:env(safe-area-inset-bottom)}
+#idle nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #3a3424;background:#0e0f13;padding-bottom:env(safe-area-inset-bottom)}
 #idle nav button{position:relative;display:grid;justify-items:center;gap:2px;background:none;border:0;border-radius:0;padding:8px 2px;color:#8e8a78}
 #idle nav button b{font-size:20px;line-height:1}
 #idle nav button span{font-size:12px}
@@ -365,5 +454,5 @@ const CSS = `
 #idle .noeud button{justify-self:start;padding:5px 10px;font-size:13px}
 #idle .voile{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:2;padding:16px}
 #idle .modale{max-width:440px;background:#1b1c1c;border:2px solid #c9a35a;border-radius:14px;padding:18px}
-@media (max-width:600px){#idle .logo{height:40px}#idle main{padding:10px 16px 20px}#idle .haut button.petit:last-child{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (max-width:600px){#idle .diablofus .long{display:none}#idle .logo{height:40px}#idle main{padding:10px 16px 20px}#idle .haut button.petit:last-child{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 `;
