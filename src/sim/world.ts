@@ -3461,6 +3461,7 @@ export class World {
   /** Le joueur se tient devant un coffre (il peut y ranger et y prendre). */
   get presCoffre(): boolean {
     const p = this.player;
+    if (p.pilote?.idle) return true;   // Diablofus Idle : le coffre se gère depuis la fenêtre, où que soit le groupe (2026-12-01)
     return this.postes.some(po => po.coffre && Math.hypot(po.x - p.x, po.y - p.y) <= FABRICATION.portee + 60);
   }
   /** Range un objet du sac dans l'onglet du coffre (12A). */
