@@ -33,7 +33,25 @@ export function creerOrdres({ db, connecte, lireCorps, env = process.env, fetch:
     envoyee: db.prepare('UPDATE ordres SET envoyee = 1 WHERE compte = ? AND emplacement = ?'),
     idle: db.prepare('SELECT donnees, maj FROM ordres_idle WHERE compte = ?'),
     ecrireIdle: db.prepare('INSERT INTO ordres_idle (compte, donnees, maj) VALUES (?, ?, ?) ON CONFLICT (compte) DO UPDATE SET donnees = excluded.donnees, maj = excluded.maj'),
+    tousIdle: db.prepare('SELECT i.compte, i.donnees, c.nom FROM ordres_idle i JOIN comptes c ON c.id = i.compte'),
+    amis: db.prepare("SELECT l.vers, c.nom FROM liens l JOIN comptes c ON c.id = l.vers WHERE l.de = ? AND l.sorte = 'ami'"),
   };
+  /** Le groupe d'Idle d'un compte : ses héros (nom, classe, niveau), lus dans ses fiches d'ordres. */
+  function groupeDe(compte, idle) {
+    const fiches = new Map(q.tous.all(compte).map(r => [r.emplacement, JSON.parse(r.donnees)]));
+    const membres = Array.isArray(idle?.groupe?.membres) ? idle.groupe.membres : [];
+    return membres.map(i => fiches.get(i)).filter(Boolean).map(f => ({ nom: String(f.nom ?? ''), classe: String(f.classe ?? ''), niveau: Number(f.etat?.level) || 1 }));
+  }
+  /** « Idle menus : » 16C : classement des groupes (niveaux du groupe, puis renaissances, puis contrats), les 50 premiers. */
+  function classement(moi) {
+    const l = q.tousIdle.all().map(r => {
+      let idle = null; try { idle = JSON.parse(r.donnees); } catch { /* sauvegarde abîmée */ }
+      const c = idle?.compteurs ?? {};
+      return { compte: r.compte, nom: r.nom, niveaux: groupeDe(r.compte, idle).reduce((n, h) => n + h.niveau, 0), renaissances: Number(c.renaissances) || 0, contrats: Number(c.contrats) || 0 };
+    }).filter(g => g.niveaux > 0);
+    l.sort((a, b) => b.niveaux - a.niveaux || b.renaissances - a.renaissances || b.contrats - a.contrats);
+    return l.slice(0, 50).map(({ compte, ...g }) => ({ ...g, ...(compte === moi ? { moi: true } : {}) }));
+  }
   const json = (res, code, corps) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(corps)); };
   const emplacement = s => { const i = Number(s); return Number.isInteger(i) && i >= 0 && i < ORDRES.emplacements ? i : null; };
   const robot = env.DISCORD_BOT_TOKEN ?? '';
@@ -71,6 +89,12 @@ export function creerOrdres({ db, connecte, lireCorps, env = process.env, fetch:
     if (!c) return json(res, 401, { erreur: 'connexion' }), true;
     if (m === 'GET' && p === '/ordres')
       return json(res, 200, { persos: q.tous.all(c.id).map(r => ({ emplacement: r.emplacement, perso: JSON.parse(r.donnees), maj: r.maj, fin: r.fin, alerte: !!r.alerte })), robot: !!robot }), true;
+    // « Idle menus : » 16A + 16C : les groupes des amis, et le classement des groupes
+    if (m === 'GET' && p === '/ordres/classement') return json(res, 200, { groupes: classement(c.id) }), true;
+    if (m === 'GET' && p === '/ordres/amis') return json(res, 200, { amis: q.amis.all(c.id).map(a => {
+      const r = q.idle.get(a.vers); let idle = null; try { idle = r ? JSON.parse(r.donnees) : null; } catch { /* abîmée */ }
+      return { nom: a.nom, groupe: groupeDe(a.vers, idle) };
+    }) }), true;
     // Diablofus Idle (2026-12-01) : l'état du compte (groupe, objectifs, contrats, Éclats, Recherche), un seul par compte
     //   GET /ordres/idle → { idle, maj } ; PUT /ordres/idle ← { idle, maj }
     if (p === '/ordres/idle') {

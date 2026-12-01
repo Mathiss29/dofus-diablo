@@ -37,7 +37,7 @@ import { GridMap, WorldGrid, type MapData, type WorldData } from '../sim/gridmap
 import { ISO } from '../sim/iso';
 import { NO_INPUT, type PlayerInput } from '../sim/input';
 import { entreesAllies } from '../sim/allie';
-import { demarrerPilote, entreesPilote, restaurerPilote } from '../sim/pilote';
+import { ajouterOrdre, demarrerPilote, entreesPilote, restaurerPilote } from '../sim/pilote';
 import { MODE_ORDRES } from './modeOrdres';
 import { PanneauOrdres, attenteHorsLigne } from './enOrdres';
 import { EcranOrdres, ecranTelephoneOrdres } from './ordresTel';
@@ -137,8 +137,10 @@ import { Mesure } from './mesureImages';
 import { MODE_IDLE } from './modeOrdres';
 import { apparatsIdle } from './idleEtat';
 import { IdleHud } from './idleHud';
+import { IdleMenus } from './idleMenus';
+import { lireEtatIdle } from './idleEtat';
 import { lirePersos as lirePersosIdle } from './persos';
-import { bossMondeDe, noterRapport, comptabiliser, compagnonsDe, preparerGroupe, rangerCompagnons, sauverCompagnons } from './idleScene';
+import { bossMondeDe, noterRapport, comptabiliser, compagnonsDe, majBonus, preparerGroupe, rangerCompagnons, sauverCompagnons } from './idleScene';
 import { entreesCompagnons } from '../sim/ordresPartie';
 import { modeConsole, petitEcranConsole, reglerModeConsole, suivreModeConsole, REGLAGE_THOR, REGLAGE_THOR_V2, REGLAGE_THOR_V3, REGLAGE_THOR_V4, echelleInterface, echelleEcranTel, garderEcranAllume, noterReprise } from './console';
 import { BOUTONS_JEU, COUCHE_LT, MenuStart, cibleAuto, dirMonde, interactionProche, paquetDense, type Interaction } from './manetteJeu';
@@ -183,6 +185,7 @@ export class ZoneScene extends Phaser.Scene {
   private bossIdle = 0;
   /** Diablofus Idle : l'interface en jeu (« Idle interface : »), à la place de celle de Diablofus. */
   private idleHud: IdleHud | null = null;
+  private idleMenus: IdleMenus | null = null;
   /** Hors ligne en cours de calcul (ou fini, la scène va repartir) : la sauvegarde ne doit plus écrire le monde affiché. */
   private horsLigne = false;
   private vitrineT = 0;
@@ -759,13 +762,30 @@ export class ZoneScene extends Phaser.Scene {
           const panneau = new PanneauOrdres(this.world, oo);
           this.ordres = panneau;
           const persos = lirePersosIdle(), slots = this.groupeIdle ?? [this.slot];
+          const noms = slots.map(s => persos[s]?.nom ?? '');
+          let menus: IdleMenus | null = null;
           const ih = this.idleHud = new IdleHud(this.world, {
-            slots, noms: slots.map(s => persos[s]?.nom ?? ''), sexes: slots.map(s => persos[s]?.sexe ?? 'm'),
-            suivre: i => { const q = this.world.players[i]; if (q) this.cameras.main.startFollow(this.viewOf(q).sprite, true, 0.12, 0.12, 0, 30); },
+            slots, noms, sexes: slots.map(s => persos[s]?.sexe ?? 'm'),
+            suivre: i => { const q = this.world.players[i]; if (q) this.cameras.main.startFollow(this.viewOf(q).sprite, true, 0.12, 0.12, 0, 30); menus?.suivre(i); },
             menu: onglet => { noterReprise(null); this.sauver(); this.game.events.emit('accueil', undefined, onglet); },
-            fenetre: f => this.windows?.toggle(f),
+            fenetre: f => { menus?.fermer(); this.windows?.toggle(f); },
+            idle: f => menus?.basculer(f),
+            carte: () => { menus?.fermer(); this.windows?.close(); this.carte?.basculer(); },
             ordres: () => panneau.basculer(),
           });
+          // « Idle menus : » : fenêtres du héros suivi (2A+2C), fenêtres d'Idle, « Envoyer le groupe ici » sur la carte (11A)
+          if (this.windows) {
+            menus = this.idleMenus = new IdleMenus(this.world, { windows: this.windows, noms, slots, suivi: () => ih.suiviIndex, suivre: i => ih.suivre(i),
+              sauver: () => this.sauver(), dire: t => ih.dire(t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)), encaisser: id => ih.encaisser(id) });
+            menus.onMajBonus = () => majBonus(this.world, slots);
+            const m = menus;
+            this.events.once('shutdown', () => { m.detruire(); if (this.idleMenus === m) this.idleMenus = null; });
+          }
+          if (this.carte) this.carte.envoyer = (zone, sub, nom) => {
+            const ok = ajouterOrdre(this.world, this.world.players[0], { k: 'chasser', zone, sub, cartes: [], nom, fin: {} }, true);
+            ih.dire(ok ? `Le groupe part chasser à ${nom}` : 'La file est pleine');
+          };
+          if (lireEtatIdle().reglages.ecranDepart) ih.basculerEcran(true);
           const toast = this.hud.toast.bind(this.hud);
           this.hud.toast = (t: string, d?: number) => { ih.dire(t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)); toast(t, d); };
           this.events.once('shutdown', () => { ih.detruire(); if (this.idleHud === ih) this.idleHud = null; });
@@ -2186,7 +2206,7 @@ export class ZoneScene extends Phaser.Scene {
       this.consumeEvents();
       Coop.apresPas(this.world, ZoneScene.STEP);
       if (this.ordres && (this.ordresT += ZoneScene.STEP) >= 0.5) {
-        this.ordresT = 0; this.ordres.maj(); this.idleHud?.maj();
+        this.ordresT = 0; this.ordres.maj(); this.idleHud?.maj(); this.idleMenus?.maj();
         // Diablofus Idle : contrats, défis, objectifs et succès du groupe
         if (this.groupeIdle && !this.horsLigne) { for (const n of comptabiliser(this.world, this.groupeIdle, this.bossIdle)) this.hud.toast(`Succès de groupe : ${n}`); this.bossIdle = 0; }
       }

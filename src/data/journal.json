@@ -2659,6 +2659,15 @@
             "etiquettes": [
               "Diablofus Idle"
             ]
+          },
+          {
+            "titre": "Tous les menus dans Idle",
+            "phrase": "Boutique, quêtes, campagne, succès, social, classement et guide : Idle a ses menus en quatre familles.",
+            "details": "Les fenêtres du sac, des caracs et des sorts montrent le héros que suit la caméra. Une quête de Diablofus se met dans la file et le pilote la joue.",
+            "icone": "quete",
+            "etiquettes": [
+              "Diablofus Idle"
+            ]
           }
         ],
         "Corrections": [
@@ -2666,7 +2675,8 @@
           "Pilote : le héros ne frappe plus dans le vide en courant et n'attire plus un monstre déjà au contact."
         ],
         "En coulisses": [
-          "Le hors ligne calcule aussi les compagnons du groupe, en moins de temps par héros."
+          "Le hors ligne calcule aussi les compagnons du groupe, en moins de temps par héros.",
+          "Les zones de chasse et les donjons des ordres viennent des cartes : chaque nouvelle région arrive dans Idle."
         ]
       }
     }

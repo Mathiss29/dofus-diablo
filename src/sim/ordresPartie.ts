@@ -284,7 +284,7 @@ export function minutesOrdres(e: EtatPilote): (number | null)[] {
       return Number.isFinite(m) ? Math.max(0, m) : null;
     }
     if (o.k === 'donjon') return 5 * Math.max(0, o.fois - (c?.faits ?? 0));
-    return o.k === 'vendre' ? 1.5 : o.k === 'coffre' ? (o.vendre ? 2 : 1) : 1;
+    return o.k === 'vendre' ? 1.5 : o.k === 'coffre' ? (o.vendre ? 2 : 1) : o.k === 'quete' ? 10 : 1;
   });
 }
 

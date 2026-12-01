@@ -202,6 +202,8 @@ export class CarteMonde {
   private get monde() { return this.world.zone.open?.world ?? ''; }
   private get zoneId() { return this.world.opts.zone ?? ''; }
   basculer() { if (this.root && !this.sur) this.fermer(); else { this.fermer(true); this.ouvrir(); } }
+  /** Diablofus Idle (11A) : clic sur une sous-zone = le groupe va y chasser (zone, sous-zone, nom). */
+  envoyer: ((zone: string, sub: number, nom: string) => void) | null = null;
   /** 11B : carte transparente par-dessus le jeu (Tab). */
   basculerSurimpression() { if (this.root && this.sur) this.fermer(true); else if (!this.root) this.ouvrir(undefined, false, true); }
   /** Ouvre la carte avec les endroits où trouver une ressource (Métiers UI). */
@@ -389,6 +391,13 @@ export class CarteMonde {
       }
       // « Montures : » 10A : monté, un clic (sans glisser) sur la carte = la monture y court toute seule
       const d = drag; drag = null; vue.classList.remove('drag');
+      // Diablofus Idle (« Idle menus : » 11A) : un clic sur une sous-zone = « Envoyer le groupe ici »
+      if (d?.u && !d.bouge && this.envoyer && this.onglet !== '_douze' && this.P) {
+        const tx = Math.floor(d.u.x), ty = Math.floor(d.u.y), m = this.P.maps.find(k => k[0] === tx && k[1] === ty);
+        const zone = this.zoneDe(this.onglet), sz = m ? GAME_DATA.zones[zone]?.open?.subareas[String(m[2])] : undefined;
+        if (m && sz && !fermee(m[3], this.world)) { this.envoyer(zone, m[2], sz.name); this.fermer(); }
+        return;
+      }
       if (d?.u && !d.bouge && this.world.player.monte && this.estIci()) {
         const q = this.versJeu(d.u.x, d.u.y);
         if (q) { this.onGeste({ course: q }); this.fermer(); }
@@ -728,7 +737,7 @@ export class CarteMonde {
       ${archis.length ? `<div class="l el">Archimonstre${archis.length > 1 ? 's' : ''} (${archis.filter(a => w.player.ames.includes(a)).length} / ${archis.length} capturés) : ${archis.slice(0, 4).map(a => esc(nomM(a)) + (w.player.ames.includes(a) ? ' ✔' : '')).join(', ')}${archis.length > 4 ? '…' : ''}</div>` : ''}
       ${res.length ? `<div class="l"><b>Ressources</b> : ${res.slice(0, 8).map(x => esc(x!)).join(', ')}${res.length > 8 ? '…' : ''}</div>` : ''}
       ${donjons.map(n => `<div class="l"><b>Donjon</b> : ${esc(this.estIci() ? this.etatDonjon(n) : n)}</div>`).join('')}
-      <div class="l ${pc === 100 ? 'ok' : ''}">Exploré : ${pc} %</div>${this.renommeeHtml(zone, d.region)}`;
+      <div class="l ${pc === 100 ? 'ok' : ''}">Exploré : ${pc} %</div>${this.renommeeHtml(zone, d.region)}${this.envoyer && d.monsters.length ? '<div class="l ok">Clic : envoyer le groupe chasser ici</div>' : ''}`;
     // contour lumineux de la sous-zone
     const t = this.surCanvas!, xs = cases.map(k => k[0]), ys = cases.map(k => k[1]), x0 = Math.min(...xs) - 1, y0 = Math.min(...ys) - 1;
     const nx = Math.max(...xs) - x0 + 2, ny = Math.max(...ys) - y0 + 2, S = Math.max(12, Math.min(48, Math.floor(1600 / Math.max(nx, ny))));

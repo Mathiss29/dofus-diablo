@@ -4,7 +4,7 @@ import type { SimEvent } from '../sim/events';
 import { exporterJoueur } from '../sim/sauvegarde';
 import { exporterPilote, appliquerArbre, cleClasse } from '../sim/pilote';
 import { ajouterCompagnon, type Compagnon } from '../sim/ordresPartie';
-import {
+import { BOUTIQUE_IDLE, parcheminActif,
   avanceeDe, bonusHeros, compter, momentFort, ensemble, noterAvancee, noterMax, renouveler, roleDe, verifierSucces, type Avancee, type EtatIdle, type Role,
 } from '../sim/idle';
 import { lirePersos, sauverPersoSeul, type Perso } from './persos';
@@ -39,12 +39,16 @@ export function preparerGroupe(w: World, slot: number): number[] {
 }
 
 /** Bonus de chaque héros du groupe (à refaire quand la Recherche, les rôles ou les règles changent). */
+let parcheminVu = false;
 export function majBonus(w: World, slots: number[], e = lireEtatIdle()) {
+  parcheminVu = parcheminActif(e, Date.now());
   const classes = w.players.map(q => cleClasse(q));
   const roles: Role[] = slots.map((s, i) => roleDe(e, s, classes[i]));
   w.players.forEach((q, i) => {
     if (!q.pilote || slots[i] == null) return;
-    q.pilote.idle = { ...bonusHeros(e, slots[i], classes[i], slots.length > 1 ? roles : []), ...(i > 0 ? { compagnon: true } : {}) };
+    const bh = bonusHeros(e, slots[i], classes[i], slots.length > 1 ? roles : []);
+    if (parcheminVu) bh.sagesse += BOUTIQUE_IDLE.parchemin.xp;   // « Idle menus : » 4A : parchemin d'XP de groupe
+    q.pilote.idle = { ...bh, ...(i > 0 ? { compagnon: true } : {}) };
     appliquerArbre(q);
   });
 }
@@ -84,6 +88,7 @@ const bilanDe = (q: Player): Avancee => {
 export function comptabiliser(w: World, slots: number[], bossMonde = 0): string[] {
   const e = lireEtatIdle();
   renouveler(e, jourIdle());
+  if (parcheminActif(e, Date.now()) !== parcheminVu) majBonus(w, slots, e);   // parchemin pris ou fini
   const enGroupe = slots.length > 1;
   let donjons = 0;
   w.players.forEach((q, i) => {

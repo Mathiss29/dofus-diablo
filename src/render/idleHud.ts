@@ -7,6 +7,8 @@ import { encaisser, roleDe, ROLES, verifierSucces, type Role } from '../sim/idle
 import { lireEtatIdle, sauverEtatIdle } from './idleEtat';
 import { jourIdle } from './idleScene';
 import { TETES, type Onglet } from './idleAccueil';
+import { cadreDe, placerPoints, type FenIdle } from './idleMenus';
+import { REGLES_IDOLES, scoreIdoles } from '../sim/idoles';
 import { v } from './assetUrl';
 
 /** Diablofus Idle : l'interface en jeu (« Idle interface : 1A 2A+2B 3A+3B 4A 5A+5B 6A 7B 8A 9A 10A 11A »).
@@ -14,7 +16,9 @@ import { v } from './assetUrl';
  *  par heure et la suite de la file (3A+3B), les gains de la séance (4A), les menus d'Idle et « Héros » (5A+5B), le fil des
  *  moments marquants (6A), le mode écran (8A), les contrats du jour en direct (9A). Pas de jeu à la main (7B). */
 
-export type FenetreHeros = 'car' | 'sorts' | 'inv' | 'job' | 'elevage' | 'succes' | 'bestiaire' | 'opt';
+export type FenetreHeros = 'car' | 'sorts' | 'inv' | 'job' | 'elevage' | 'bestiaire' | 'almanax' | 'hdv' | 'dofus' | 'tresor' | 'idoles' | 'garde';
+/** Une entrée de la colonne des menus (« Idle menus : » 1A) : un onglet de l'accueil, une fenêtre du héros, une fenêtre d'Idle, la carte. */
+type Entree = { m: Onglet } | { f: FenetreHeros } | { i: FenIdle } | { carte: true };
 export interface OptionsIdleHud {
   /** Emplacement du perso de chaque joueur (players[i]). */
   slots: number[];
@@ -23,16 +27,23 @@ export interface OptionsIdleHud {
   suivre: (i: number) => void;
   menu: (onglet: Onglet) => void;
   fenetre: (f: FenetreHeros) => void;
+  idle: (f: FenIdle) => void;
+  carte: () => void;
   ordres: () => void;
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const nf = (n: number) => Math.round(n).toLocaleString('fr-FR');
-const HEROS: [FenetreHeros, string, string][] = [
-  ['car', 'Caractéristiques', 'C'], ['sorts', 'Sorts', 'S'], ['inv', 'Équipement et sac', 'I'], ['job', 'Métiers', 'J'],
-  ['elevage', 'Montures', ''], ['succes', 'Succès', 'U'], ['bestiaire', 'Bestiaire', 'B'], ['opt', 'Réglages', 'O'],
+/** 1A : quatre familles, icônes officielles de Dofus 3 (public/assets/ui/menu). 13A : Dofus, Trésor, Idoles, Apparence en plus du héros. */
+const FAMILLES: [string, [string, string, Entree, string?][]][] = [
+  ['Groupe', [['home', 'Accueil', { m: 'accueil' }], ['character', 'Groupe et rôles', { m: 'groupe' }], ['success', 'Succès', { i: 'succes' }], ['breach', 'Renaissance', { m: 'renaissance' }]]],
+  ['Héros suivi', [['inventory', 'Sac', { f: 'inv' }, 'I'], ['characteristic', 'Caractéristiques', { f: 'car' }, 'C'], ['spells', 'Sorts', { f: 'sorts' }, 'S'],
+    ['job', 'Métiers', { f: 'job' }, 'J'], ['mount', 'Montures', { f: 'elevage' }], ['bestiary', 'Bestiaire', { f: 'bestiaire' }, 'B'],
+    ['campagne', 'Dofus et trophées', { f: 'dofus' }], ['objets/178109.webp', 'Idoles : difficulté du groupe', { f: 'idoles' }]]],
+  ['Monde', [['quest', 'Quêtes', { i: 'quetes' }, 'L'], ['map', 'Carte', { carte: true }, 'M'], ['calendar', 'Almanax', { f: 'almanax' }], ['hdv', 'Hôtel de Vente', { f: 'hdv' }]]],
+  ['Compte', [['shop', 'Boutique', { i: 'boutique' }], ['social', 'Social', { i: 'social' }], ['ladder', 'Classement', { i: 'classement' }],
+    ['guide', 'Guide', { i: 'guide' }], ['options', 'Réglages', { i: 'reglages' }, 'O']]],
 ];
-const MENUS: [Onglet, string, string][] = [['accueil', 'Accueil', '⌂'], ['groupe', 'Groupe', '⚔'], ['objectifs', 'Objectifs', '◎'], ['renaissance', 'Renaissance', '✦']];
 
 const CSS = `
 #ih{position:fixed;inset:0;z-index:29;pointer-events:none;font:500 12.5px/1.35 Lexend,Nunito,system-ui,sans-serif;color:#e8e2d4}
@@ -64,11 +75,13 @@ const CSS = `
 #ih .ord .suite span{background:#232733;border-radius:5px;padding:1px 7px;color:#d8cfb4}
 #ih .gains{position:absolute;right:12px;top:10px;width:180px;padding:8px 11px;display:grid;gap:2px}
 #ih .gains div{display:flex;justify-content:space-between}#ih .gains em{font-style:normal;color:#b9e54b;font-weight:700}
-#ih .menu{position:absolute;right:12px;top:118px;display:grid;gap:6px;width:150px}
-#ih .menu button{text-align:left;padding:7px 10px;font-size:12.5px}
-#ih .menu .liste{display:grid;gap:4px;padding:6px}
-#ih .menu .liste button{display:flex;justify-content:space-between;background:#232733;color:#e8e2d4;font:500 12px Lexend,sans-serif}
-#ih .menu .liste kbd{font:600 10px ui-monospace,monospace;color:#c9a35a}
+#ih .menu{position:absolute;right:12px;top:118px;display:grid;gap:6px;width:180px}
+#ih .menu .fam{padding:5px 7px 7px;display:grid;gap:4px}
+#ih .menu .ics{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#ih .menu .ic{position:relative;height:36px;padding:0;background:#232733;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #3a3f50}
+#ih .menu .ic:hover{background:#2f3444;box-shadow:inset 0 0 0 1px #c9a35a}
+#ih .menu .ic img{width:28px;height:28px;object-fit:contain}
+#ih .menu .ic kbd{position:absolute;right:2px;bottom:0;font:600 9px ui-monospace,monospace;color:#c9a35a}
 #ih .fil{position:absolute;left:12px;bottom:12px;width:min(380px,40vw);padding:8px 11px;display:grid;gap:2px;font-size:12px;color:#cfc8b0}
 #ih .fil span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ih .fil small{color:#7d796a;margin-right:6px;font-variant-numeric:tabular-nums}
 #ih .bas{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 10px;display:flex;gap:8px}
@@ -84,6 +97,8 @@ const CSS = `
 #ih.ecran .hero .l .role,#ih.ecran .hero i{display:none}
 #ih.ecran .bas{bottom:auto;top:10px;left:auto;right:12px;transform:none}
 #ih .bas .mini{display:none}#ih.ecran .bas .mini{display:inline;align-self:center;font-size:12px;color:#a7a28a;padding-right:4px}#ih.ecran .bas .mini em{font-style:normal;color:#b9e54b}
+/* la carte du monde (M) prend tout l'écran : l'interface d'Idle s'efface le temps qu'elle est ouverte */
+body:has(.dw.cm) #ih,body:has(.dw.cm) #imf,body:has(.dw.cm) #ordres-fen{display:none!important}
 /* Idle : la barre de « Diablofus en ordres » est remplacée par le panneau de l'ordre ; la fenêtre des ordres au milieu */
 #ordres-panneau{display:none!important}
 #ordres-fen{right:auto!important;left:12px;top:290px!important;bottom:130px!important}
@@ -97,9 +112,8 @@ const CSS = `
   #ih .gains,#ih .fil{display:none}
   #ih .ord{top:auto;bottom:calc(52px + env(safe-area-inset-bottom));width:calc(100vw - 12px)}
   #ih .ord .z{display:none}
-  #ih .menu{top:auto;right:6px;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));width:auto;display:flex;gap:4px}
-  #ih .menu > button{flex:1;text-align:center;padding:9px 2px;font-size:11px}#ih .menu > button .n{display:none}
-  #ih .menu .liste{position:absolute;bottom:44px;right:0;width:220px}
+  #ih .menu{top:auto;right:6px;left:6px;bottom:calc(6px + env(safe-area-inset-bottom));width:auto;display:flex;gap:4px;overflow-x:auto}
+  #ih .menu .fam{flex:none;padding:4px}#ih .menu .fam .t{display:none}#ih .menu .ics{display:flex}#ih .menu .ic{width:34px;height:34px}#ih .menu .ic kbd{display:none}
   #ih .ctr{top:58px;bottom:auto;right:6px;width:min(250px,60vw)}
   #ih .bas{display:none}
   #ordres-fen{left:6px;top:56px!important;bottom:120px!important;width:calc(100vw - 12px)!important}
@@ -114,7 +128,6 @@ export class IdleHud {
   private h: Record<'grp' | 'ord' | 'gains' | 'menu' | 'fil' | 'ctr' | 'bas', HTMLDivElement>;
   private cache: Record<string, string> = {};
   private suivi = 0;
-  private herosOuvert = false;
   private ecran = false;
   private note = '';
   private noteT = 0;
@@ -155,6 +168,7 @@ export class IdleHud {
   }
 
   private ajouter(html: string) {
+    if (!lireEtatIdle().reglages.alertes && !/^Succès/.test(html)) return;   // 17B : le fil peut se taire
     this.fil.push({ t: Date.now(), texte: html });
     if (this.fil.length > 30) this.fil.splice(0, this.fil.length - 30);
   }
@@ -184,6 +198,10 @@ export class IdleHud {
       a.level = p.level; a.xp = p.xp; a.kamas = p.kamas;
     });
     if (this.suivi >= w.players.length) this.suivi = 0;
+    // 14B : l'offrande de l'Almanax dans le sac du chef fait avancer son contrat ; 9B : points placés selon le rôle
+    const ei = lireEtatIdle(), chef = w.players[0];
+    for (const c of ei.contrats.liste) if (c.objet && !c.pris) c.fait = Math.min(c.n, chef.resources[c.objet] ?? 0);
+    placerPoints(w, this.o.slots);
     this.poser('grp', this.groupe());
     this.poser('ord', this.ordre());
     this.poser('gains', this.seance());
@@ -195,13 +213,13 @@ export class IdleHud {
   private poser(k: keyof IdleHud['h'], html: string) { if (this.cache[k] !== html) { this.cache[k] = html; this.h[k].innerHTML = html; } }
 
   private groupe() {
-    const w = this.world, e = lireEtatIdle();
+    const w = this.world, e = lireEtatIdle(), cadre = cadreDe(e);
     return w.players.map((p, i) => {
       const cls = cleClasse(p), slot = this.o.slots[i], n = TETES[cls];
       const role: Role | null = w.players.length > 1 && slot != null ? roleDe(e, slot, cls) : null;
       const tete = v(`assets/accueil/${n ? `h_${n}${this.o.sexes[i] === 'f' ? 1 : 0}` : `c_${cls}`}.png`);
       return `<div class="pan hero ${i === 0 ? 'chef' : ''} ${i === this.suivi ? 'suivi' : ''} ${p.dead ? 'mort' : ''}" data-suivre="${i}" title="La caméra suit ce héros">
-        <img src="${tete}" alt=""><div><div class="l"><b>${esc(this.o.noms[i] ?? '')}${i === 0 ? ' ★' : ''}</b>${role ? `<span class="role">${ROLES[role].nom}</span>` : ''}</div>
+        <img src="${tete}" alt="" style="${cadre ? `box-shadow:${cadre}` : ''}"><div><div class="l"><b>${esc(this.o.noms[i] ?? '')}${i === 0 ? ' ★' : ''}</b>${role ? `<span class="role">${ROLES[role].nom}</span>` : ''}</div>
         <i>${esc(GAME_DATA.classes[cls]?.name ?? cls)} · niv. ${p.level}</i>
         <div class="jg pv"><u style="width:${Math.max(0, Math.min(100, p.hp / p.maxHp * 100)).toFixed(0)}%"></u></div>
         <div class="jg xp"><u style="width:${Math.max(0, Math.min(100, p.xp / p.xpNeeded * 100)).toFixed(0)}%"></u></div></div></div>`;
@@ -239,31 +257,40 @@ export class IdleHud {
   }
 
   private dessinerMenu() {
-    this.h.menu.innerHTML = MENUS.map(([k, n, i]) => `<button type="button" class="g pan" data-menu="${k}">${i} <span class="n">${n}</span></button>`).join('')
-      + `<button type="button" class="g pan" data-fen="inv">▣ <span class="n">Sac</span></button>`
-      + `<button type="button" class="g pan" data-heros="1">☺ <span class="n">Héros</span></button>`
-      + (this.herosOuvert ? `<div class="pan liste">${HEROS.map(([k, n, t]) => `<button type="button" data-fen="${k}"><span>${n}</span><kbd>${t}</kbd></button>`).join('')}</div>` : '');
+    this.h.menu.innerHTML = FAMILLES.map(([fam, l]) => `<div class="pan fam"><span class="t">${fam}</span><div class="ics">${l.map(([ic, n, , t], j) =>
+      `<button type="button" class="ic" data-ent="${FAMILLES.findIndex(f => f[0] === fam)}:${j}" title="${esc(n)}${t ? ` (${t})` : ''}"><img src="${v(ic.includes('/') ? `assets/ui/${ic}` : `assets/ui/menu/${ic}.png`)}" alt="${esc(n)}">${t ? `<kbd>${t}</kbd>` : ''}</button>`).join('')}</div></div>`).join('');
   }
 
   private clic(ev: Event) {
     const b = (ev.target as HTMLElement).closest<HTMLElement>('button, [data-suivre]'); if (!b) return;
     const d = b.dataset, p = this.world.players[0];
-    if (d.suivre != null) { this.suivi = +d.suivre; this.o.suivre(this.suivi); }
+    if (d.suivre != null) this.suivre(+d.suivre);
     else if (d.pause && p.pilote) pauserPilote(p, !p.pilote.pause);
     else if (d.ordres) this.o.ordres();
-    else if (d.menu) this.o.menu(d.menu as Onglet);
-    else if (d.heros) { this.herosOuvert = !this.herosOuvert; this.dessinerMenu(); return; }
-    else if (d.fen) { this.herosOuvert = false; this.dessinerMenu(); this.o.fenetre(d.fen as FenetreHeros); }
-    else if (d.ecran) { this.ecran = !this.ecran; this.root.classList.toggle('ecran', this.ecran); }
-    else if (d.encaisser) {
-      const e = lireEtatIdle(), r = encaisser(e, d.encaisser);
-      if (r) {
-        if (r.kamas) p.kamas += r.kamas;   // en jeu, au chef (sa fiche est sauvée par la scène)
-        this.note = `+${r.eclats} Éclats temporels${r.kamas ? `, +${nf(r.kamas)} kamas` : ''}`; this.noteT = performance.now() + 6000;
-        for (const s of verifierSucces(e)) this.ajouter(`Succès de groupe : <em>${esc(s.nom)}</em>`);
-        sauverEtatIdle(e, true);
-      }
+    else if (d.ent) {
+      const [a, j] = d.ent.split(':').map(Number), en = FAMILLES[a]?.[1][j]?.[2]; if (!en) return;
+      if ('m' in en) this.o.menu(en.m); else if ('f' in en) this.o.fenetre(en.f); else if ('i' in en) this.o.idle(en.i); else this.o.carte();
     }
+    else if (d.ecran) this.basculerEcran();
+    else if (d.encaisser) this.encaisser(d.encaisser);
+    this.maj();
+  }
+  /** Le héros i est suivi : caméra et fenêtres (2A + 2B). */
+  suivre(i: number) { this.suivi = i; this.o.suivre(i); this.maj(); }
+  basculerEcran(oui = !this.ecran) { this.ecran = oui; this.root.classList.toggle('ecran', oui); }
+  /** Encaisser un contrat ou un défi : kamas au chef ; l'Almanax prend l'offrande de son sac (14B) ; les idoles du chef
+   *  donnent plus d'Éclats (14A). */
+  encaisser(id: string) {
+    const p = this.world.players[0], e = lireEtatIdle();
+    const c = e.contrats.liste.find(x => x.id === id);
+    if (c?.objet && (p.resources[c.objet] ?? 0) < c.n) { this.note = "L'offrande n'est plus dans le sac du chef"; this.noteT = performance.now() + 6000; return; }
+    const r = encaisser(e, id, 1 + scoreIdoles(this.world.idolesActives) * REGLES_IDOLES.pctParPoint / 100);
+    if (!r) return;
+    if (r.objet) { p.resources[r.objet] -= r.n; if (p.resources[r.objet] <= 0) delete p.resources[r.objet]; }
+    if (r.kamas) p.kamas += r.kamas;   // en jeu, au chef (sa fiche est sauvée par la scène)
+    this.note = `+${r.eclats} Éclats temporels${r.kamas ? `, +${nf(r.kamas)} kamas` : ''}`; this.noteT = performance.now() + 6000;
+    for (const s of verifierSucces(e)) this.ajouter(`Succès de groupe : <em>${esc(s.nom)}</em>`);
+    sauverEtatIdle(e, true);
     this.maj();
   }
 }

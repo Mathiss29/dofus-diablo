@@ -4,6 +4,8 @@ import type { Coffre } from './coffre';
 import { COFFRE } from './coffre';
 import type { Item } from './items';
 import type { SauvePilote } from './pilote';
+import { jourAlmanax } from './almanax';
+import { ITEMS } from './data';
 
 /** Diablofus Idle (lignes « Ordres jeu : » et « Ordres jeu suite : », Mathis 2026-12-01) : le jeu à part, avec un groupe de
  *  2 à 4 héros, des objectifs longs qui ouvrent les places, des contrats du jour, des défis de la semaine, des succès de groupe,
@@ -26,7 +28,18 @@ export const SUCCES_IDLE = IDLE.succes as unknown as SuccesIdle[];
 /** Apparats que Diablofus Idle fait gagner pour Diablofus (6B : le seul pont entre les deux jeux). */
 export const APPARATS_IDLE = IDLE.apparats as string[];
 
-export interface Contrat { id: string; k: string; texte: string; n: number; fait: number; eclats: number; kamas: number; pris?: boolean }
+export interface Contrat { id: string; k: string; texte: string; n: number; fait: number; eclats: number; kamas: number; pris?: boolean;
+  /** Contrat de l'Almanax (« Idle menus : » 14B) : l'offrande du jour, prise dans le sac du chef à l'encaissement. */
+  objet?: string }
+/** Chapitre de la campagne d'Idle (6A) : des compteurs à atteindre, Éclats et kamas au chef. */
+export interface Chapitre { id: string; nom: string; texte: string; c: { k: string; n: number }[]; eclats: number; kamas: number }
+export const CAMPAGNE_IDLE = IDLE.campagne as unknown as Chapitre[];
+export const BOUTIQUE_IDLE = IDLE.boutique as { file: number[]; eclair: number; parchemin: { xp: number; duree: number };
+  marche: { id: string; nom: string; texte: string; potions: number; kamas: number }[] };
+/** Boutique d'Idle (4A + 4D) : places de file achetées, cadres de portrait (articles Ogrines du compte) et fin du parchemin d'XP (ms). */
+export interface BoutiqueIdle { file: number; cadre: string; parchemin: number }
+/** Réglages d'Idle (17B) : caracs placées seules selon le rôle (9B), mode écran au départ, alertes du fil. */
+export interface ReglagesIdle { caracsAuto: boolean; ecranDepart: boolean; alertes: boolean }
 export interface HerosIdle { record: number; renaissances: number; /** Donjons finis depuis la dernière renaissance (bonus d'Éclats). */ donjons: number }
 export interface Expedition { membres: number[]; donjon: string; debut: number; duree: number; niveau: number }
 /** Moment fort du rapport d'absence (7B) et ce qu'il résume. */
@@ -52,11 +65,16 @@ export interface EtatIdle {
   rapport: RapportIdle | null;
   /** Bilan déjà compté de chaque héros (emplacement → valeurs), pour ne compter chaque avancée qu'une fois. */
   vus: Record<string, Avancee>;
+  boutique: BoutiqueIdle;
+  reglages: ReglagesIdle;
+  /** Chapitres de la campagne déjà encaissés (6A). */
+  campagne: string[];
 }
 
 export function nouvelIdle(): EtatIdle {
   return { v: 1, maj: 0, groupe: { membres: [], detaches: [], roles: {}, regles: [...IDLE.reglesDepart] }, heros: {}, compteurs: {}, succes: [],
-    contrats: { jour: '', liste: [] }, defis: { semaine: '', liste: [] }, eclats: 0, recherche: {}, expedition: null, apparats: [], rapport: null, vus: {} };
+    contrats: { jour: '', liste: [] }, defis: { semaine: '', liste: [] }, eclats: 0, recherche: {}, expedition: null, apparats: [], rapport: null, vus: {},
+    boutique: { file: 0, cadre: '', parchemin: 0 }, reglages: { caracsAuto: true, ecranDepart: false, alertes: true }, campagne: [] };
 }
 /** Relit un état sauvé (navigateur ou compte), en gardant ce qui est valable. */
 export function lireIdle(s: unknown): EtatIdle {
@@ -81,6 +99,10 @@ export function lireIdle(s: unknown): EtatIdle {
   e.apparats = Array.isArray(o.apparats) ? o.apparats.filter(a => APPARATS_IDLE.includes(a)) : [];
   if (o.rapport && typeof o.rapport.moment === 'string') e.rapport = o.rapport;
   for (const [k, a] of Object.entries(o.vus ?? {})) if (a && typeof a === 'object') e.vus[k] = { ...avanceeVide(), ...a };
+  if (o.boutique && typeof o.boutique === 'object') e.boutique = { file: Math.max(0, Math.min(BOUTIQUE_IDLE.file.length, Math.floor(Number(o.boutique.file) || 0))),
+    cadre: typeof o.boutique.cadre === 'string' ? o.boutique.cadre : '', parchemin: Math.max(0, Number(o.boutique.parchemin) || 0) };
+  if (o.reglages && typeof o.reglages === 'object') for (const k of ['caracsAuto', 'ecranDepart', 'alertes'] as const) if (typeof o.reglages[k] === 'boolean') e.reglages[k] = o.reglages[k];
+  e.campagne = Array.isArray(o.campagne) ? o.campagne.filter(id => CAMPAGNE_IDLE.some(c => c.id === id)) : [];
   e.maj = Number(o.maj) || 0;
   return e;
 }
@@ -145,13 +167,14 @@ export function bonusVariete(e: EtatIdle, roles: Role[]): number {
 // --- Ce que le pilote d'un héros emporte en jeu ------------------------------------------------------------------------
 /** Bonus d'un héros (rangés dans EtatPilote.idle) : la Recherche, le rattrapage jusqu'à son record, le groupe varié, son rôle. */
 export interface BonusIdle { sagesse: number; prospection: number; puissance: number; vitalite: number; dommages: number; resistance: number; soins: number;
-  rattrapage: number; record: number; variete: number; role?: Role; regles: string[]; chef?: number }
+  rattrapage: number; record: number; variete: number; role?: Role; regles: string[]; chef?: number;
+  /** Places de file achetées à la boutique d'Idle (4A). */ file?: number }
 export function bonusHeros(e: EtatIdle, slot: number, classe: string, roles: Role[]): BonusIdle {
   const h = e.heros[slot];
   return { sagesse: effet(e, 'sagesse'), prospection: effet(e, 'prospection'), puissance: effet(e, 'puissance'), vitalite: effet(e, 'vitalite'),
     dommages: effet(e, 'dommages'), resistance: effet(e, 'resistance'), soins: effet(e, 'soins'),
     rattrapage: RENAISSANCE.rattrapage + effet(e, 'rattrapage'), record: h?.record ?? 0, variete: Math.round(bonusVariete(e, roles) * 100),
-    role: roleDe(e, slot, classe), regles: e.groupe.regles.filter(r => regleOuverte(e, r)) };
+    role: roleDe(e, slot, classe), regles: e.groupe.regles.filter(r => regleOuverte(e, r)), ...(e.boutique.file ? { file: e.boutique.file } : {}) };
 }
 
 // --- Contrats du jour et défis de la semaine ---------------------------------------------------------------------------
@@ -177,7 +200,14 @@ export function contratsDuJour(e: EtatIdle, jour: string): Contrat[] {
     const c = sortes.splice(Math.floor(r() * sortes.length), 1)[0], d = Math.floor(r() * 3);
     out.push({ id: `${jour}:${c.k}`, k: c.k, texte: texte(c.texte, c.n[d]), n: c.n[d], fait: 0, eclats: c.eclats[d], kamas: Math.round(c.kamas[d] * bourse) });
   }
+  const a = contratAlmanax(jour, bourse); if (a) out.push(a);
   return out;
+}
+/** 14B : l'Almanax devient un contrat du jour de plus (apporter l'offrande du jour). */
+function contratAlmanax(jour: string, bourse = 1): Contrat | null {
+  const j = jourAlmanax(jour); if (!j) return null;
+  const nom = ITEMS.resources[j.offrande]?.name ?? 'offrande';
+  return { id: `${jour}:almanax`, k: 'almanax', texte: `Almanax : ${j.n} ${nom}`, n: j.n, fait: 0, eclats: IDLE.almanax.eclats, kamas: Math.round(IDLE.almanax.kamas * bourse), objet: j.offrande };
 }
 /** Les défis de la semaine (7C). */
 export function defisDeLaSemaine(semaine: string): Contrat[] {
@@ -191,6 +221,7 @@ export function defisDeLaSemaine(semaine: string): Contrat[] {
 /** Nouveau jour, nouvelle semaine : nouveaux contrats et défis (ceux d'avant non pris sont perdus). */
 export function renouveler(e: EtatIdle, jour: string) {
   if (e.contrats.jour !== jour) e.contrats = { jour, liste: contratsDuJour(e, jour) };
+  else if (!e.contrats.liste.some(c => c.k === 'almanax')) { const a = contratAlmanax(jour); if (a) e.contrats.liste.push(a); }   // contrats d'avant le 14B
   const s = semaineDe(jour);
   if (e.defis.semaine !== s) e.defis = { semaine: s, liste: defisDeLaSemaine(s) };
 }
@@ -213,12 +244,13 @@ export function avanceeDe(e: EtatIdle, slot: number, b: Avancee): Avancee {
   return out;
 }
 /** Encaisser un contrat ou un défi rempli : Éclats (et kamas, rendus au héros qui l'encaisse). */
-export function encaisser(e: EtatIdle, id: string): { eclats: number; kamas: number } | null {
+export function encaisser(e: EtatIdle, id: string, k = 1): { eclats: number; kamas: number; objet?: string; n: number } | null {
   const c = e.contrats.liste.find(x => x.id === id) ?? e.defis.liste.find(x => x.id === id);
   if (!c || c.pris || c.fait < c.n) return null;
-  c.pris = true; e.eclats += c.eclats;
+  const eclats = Math.round(c.eclats * k);   // 14A : la difficulté des idoles du chef donne plus d'Éclats
+  c.pris = true; e.eclats += eclats;
   if (e.contrats.liste.includes(c)) compter(e, 'contrats', 1); else compter(e, 'defis', 1);
-  return { eclats: c.eclats, kamas: c.kamas };
+  return { eclats, kamas: c.kamas, objet: c.objet, n: c.n };
 }
 
 // --- Succès de groupe (7D) et apparats pour Diablofus (6B) --------------------------------------------------------------
@@ -321,4 +353,44 @@ export function gagnerNiveaux(etat: EtatJoueur, xpBase: number, niveaux: number,
   if (etat.level >= max) etat.xp = 0;
   xp = 0;
   return n;
+}
+
+// --- Campagne d'Idle (6A), boutique (4A), caracs par rôle (9B) -----------------------------------------------------------
+/** Le chapitre en cours : le premier pas encore encaissé (null : campagne finie). */
+export const chapitreEnCours = (e: EtatIdle): Chapitre | null => CAMPAGNE_IDLE.find(c => !e.campagne.includes(c.id)) ?? null;
+export const chapitreRempli = (e: EtatIdle, c: Chapitre) => c.c.every(x => (e.compteurs[x.k as Compteur] ?? 0) >= x.n);
+/** Encaisser le chapitre en cours s'il est rempli : Éclats au groupe, kamas rendus (au chef). */
+export function finirChapitre(e: EtatIdle): Chapitre | null {
+  const c = chapitreEnCours(e);
+  if (!c || !chapitreRempli(e, c)) return null;
+  e.campagne.push(c.id); e.eclats += c.eclats;
+  return c;
+}
+/** Prix de la prochaine place de file (null : toutes prises). */
+export const prixPlaceFile = (e: EtatIdle): number | null => BOUTIQUE_IDLE.file[e.boutique.file] ?? null;
+/** Achat en Éclats (4A) : une place de file de plus. */
+export function acheterPlaceFile(e: EtatIdle): boolean {
+  const prix = prixPlaceFile(e);
+  if (prix == null || e.eclats < prix) return false;
+  e.eclats -= prix; e.boutique.file++;
+  return true;
+}
+/** Expédition éclair (4A) : l'expédition en cours rentre tout de suite. */
+export function expeditionEclair(e: EtatIdle, maintenant: number): boolean {
+  if (!e.expedition || expeditionFinie(e, maintenant) || e.eclats < BOUTIQUE_IDLE.eclair) return false;
+  e.eclats -= BOUTIQUE_IDLE.eclair; e.expedition.duree = Math.max(0, maintenant - e.expedition.debut);
+  return true;
+}
+/** Parchemin d'XP de groupe (4A) : +50 % d'XP jusqu'à la fin (prolongé s'il est déjà actif). */
+export function lireParchemin(e: EtatIdle, maintenant: number) { e.boutique.parchemin = Math.max(e.boutique.parchemin, maintenant) + BOUTIQUE_IDLE.parchemin.duree * 1000; }
+export const parcheminActif = (e: EtatIdle, maintenant: number) => e.boutique.parchemin > maintenant;
+/** Caractéristique que monte un héros selon son rôle (9B) : Vitalité pour le rempart, Intelligence pour le soin,
+ *  sinon celle de l'élément de ses sorts (terre Force, feu Intelligence, eau Chance, air Agilité). */
+export function caracDuRole(role: Role, elements: string[]): 'vitalite' | 'force' | 'intelligence' | 'chance' | 'agilite' {
+  if (role === 'rempart') return 'vitalite';
+  if (role === 'soin') return 'intelligence';
+  const n: Record<string, number> = {};
+  for (const el of elements) n[el] = (n[el] ?? 0) + 1;
+  const el = Object.entries(n).filter(([k]) => k !== 'neutre').sort((a, b) => b[1] - a[1])[0]?.[0];
+  return el === 'feu' ? 'intelligence' : el === 'eau' ? 'chance' : el === 'air' ? 'agilite' : 'force';
 }

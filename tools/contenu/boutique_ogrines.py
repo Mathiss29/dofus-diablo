@@ -77,8 +77,13 @@ for i in ['21', '23', '16', '15', '66', '60', '86', '85', '99', '100', '153', '1
 SERVICES = {
     'nom': {'nom': 'Potion de changement de nom', 'texte': 'Renomme un de tes persos en ligne (à l\'accueil, Mes personnages).', 'prix': 500},
     'apparence': {'nom': 'Potion de changement d\'apparence', 'texte': 'Change la tête et les couleurs d\'un perso (à l\'accueil, Mes personnages).', 'prix': 300},
+    # Diablofus Idle (« Idle menus : » 4A) : +50 % d'XP pour tout le groupe pendant 1 h, utilisé depuis la boutique d'Idle
+    'parchemin': {'nom': 'Parchemin d\'XP de groupe', 'texte': 'Diablofus Idle : +50 % d\'XP pour tout le groupe pendant 1 h.', 'prix': 150},
 }
 for k, d in SERVICES.items(): articles[f'v{k}'] = {'cat': 'service', 'prix': d['prix'], 'service': k}
+# Diablofus Idle (« Idle menus : » 4D) : cadres de portrait du groupe (images faites par Mathis ; en attendant, un anneau dessiné)
+CADRES = [('cuivre', 'Cadre de cuivre', 100), ('argent', "Cadre d'argent des Zaaps", 200), ('or', "Cadre d'or du chef de meute", 300), ('eclats', 'Cadre des Éclats temporels', 300), ('bouftou', 'Cadre Bouftou', 200), ('wabbit', 'Cadre Wabbit', 200), ('foret', "Cadre de la forêt d'Amakna", 250), ('givre', 'Cadre de givre de Frigost', 300), ('braise', 'Cadre de braise des Douze Enfers', 400), ('renaissance', 'Cadre de la Renaissance', 500)]
+for k, n, prix in CADRES: articles[f'c{k}'] = {'cat': 'cadre', 'prix': prix, 'nom': n}
 
 out = {
     '_': __doc__.split('\n\n')[0] + ' Écrit par tools/contenu/boutique_ogrines.py.',
