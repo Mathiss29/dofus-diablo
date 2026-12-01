@@ -18,7 +18,7 @@ import { v } from './assetUrl';
 
 export type FenetreHeros = 'car' | 'sorts' | 'inv' | 'job' | 'elevage' | 'bestiaire' | 'almanax' | 'hdv' | 'dofus' | 'tresor' | 'idoles' | 'garde';
 /** Une entrée de la colonne des menus (« Idle menus : » 1A) : un onglet de l'accueil, une fenêtre du héros, une fenêtre d'Idle, la carte. */
-type Entree = { m: Onglet } | { f: FenetreHeros } | { i: FenIdle } | { carte: true };
+type Entree = { m: Onglet } | { f: FenetreHeros } | { i: FenIdle } | { carte: true } | { url: string };
 export interface OptionsIdleHud {
   /** Emplacement du perso de chaque joueur (players[i]). */
   slots: number[];
@@ -36,13 +36,15 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 const nf = (n: number) => Math.round(n).toLocaleString('fr-FR');
 /** 1A : quatre familles, icônes officielles de Dofus 3 (public/assets/ui/menu). 13A : Dofus, Trésor, Idoles, Apparence en plus du héros. */
 const FAMILLES: [string, [string, string, Entree, string?][]][] = [
-  ['Groupe', [['home', 'Accueil', { m: 'accueil' }], ['character', 'Groupe et rôles', { m: 'groupe' }], ['success', 'Succès', { i: 'succes' }], ['breach', 'Renaissance', { m: 'renaissance' }]]],
+  // « Idle en jeu : » 3B : Groupe, Objectifs, Renaissance et Journal sont des fenêtres en jeu (plus d'accueil)
+  ['Groupe', [['character', 'Groupe et rôles', { m: 'groupe' }], ['quetes/questObjective.png', 'Objectifs : places de héros', { m: 'objectifs' }], ['success', 'Succès', { i: 'succes' }], ['breach', 'Renaissance', { m: 'renaissance' }],
+    ['quetes/questPrincipale.png', 'Journal d’Idle', { m: 'journal' }]]],
   ['Héros suivi', [['inventory', 'Sac', { f: 'inv' }, 'I'], ['characteristic', 'Caractéristiques', { f: 'car' }, 'C'], ['spells', 'Sorts', { f: 'sorts' }, 'S'],
     ['job', 'Métiers', { f: 'job' }, 'J'], ['mount', 'Montures', { f: 'elevage' }], ['bestiary', 'Bestiaire', { f: 'bestiaire' }, 'B'],
     ['campagne', 'Dofus et trophées', { f: 'dofus' }], ['objets/178109.webp', 'Idoles : difficulté du groupe', { f: 'idoles' }]]],
   ['Monde', [['quest', 'Quêtes', { i: 'quetes' }, 'L'], ['map', 'Carte', { carte: true }, 'M'], ['calendar', 'Almanax', { f: 'almanax' }], ['hdv', 'Hôtel de Vente', { f: 'hdv' }]]],
   ['Compte', [['shop', 'Boutique', { i: 'boutique' }], ['social', 'Social', { i: 'social' }], ['ladder', 'Classement', { i: 'classement' }],
-    ['guide', 'Guide', { i: 'guide' }], ['options', 'Réglages', { i: 'reglages' }, 'O']]],
+    ['guide', 'Guide', { i: 'guide' }], ['options', 'Réglages', { i: 'reglages' }, 'O'], ['home', 'Jouer à Diablofus', { url: './' }]]],
 ];
 
 const CSS = `
@@ -66,6 +68,9 @@ const CSS = `
 #ih .role{flex:none;font:700 9px Lexend,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:#2b3040;color:#8fc3ff}
 #ih .jg{height:6px;border-radius:3px;background:#2b2b2e;overflow:hidden;margin-top:3px}#ih .jg u{display:block;height:100%}
 #ih .pv u{background:linear-gradient(90deg,#d9473a,#f0735f)}#ih .xp u{background:#b9e54b}
+#ih .rap{position:absolute;left:50%;top:96px;transform:translateX(-50%);width:min(620px,60vw);padding:9px 34px 9px 14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;pointer-events:auto;background:#1d2414f0;border-color:#5d7a2c;font-size:13px}
+#ih .rap b{color:#d3f46f}#ih .rap .fort{color:#ffc14d;font-weight:700}
+#ih .rap .x{position:absolute;right:6px;top:5px;background:none;border:0;color:#c9a35a;cursor:pointer;font-size:14px}
 #ih .ord{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(560px,46vw);padding:7px 12px 8px;display:grid;gap:4px}
 #ih .ord .z{font:400 12px Rowdies,Lexend,sans-serif;color:#c9a35a;text-align:center}
 #ih .ord .l1{display:flex;align-items:center;gap:8px}
@@ -149,6 +154,18 @@ export class IdleHud {
     this.avant = world.players.map(p => ({ level: p.level, xp: p.xp, kamas: p.kamas, tues: p.pilote?.bilan.tues ?? 0, journal: p.pilote?.journal.length ?? 0 }));
     this.dessinerMenu();
     this.maj();
+    this.rapport();
+  }
+
+  /** « Idle en jeu : » 2A : le rapport d'absence en bandeau à l'arrivée, avec son moment fort ; la croix le range. */
+  private rapport() {
+    const r = lireEtatIdle().rapport;
+    if (!r) return;
+    const m = Math.round(r.duree / 60), d = m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`;
+    const b = document.createElement('div'); b.className = 'pan rap';
+    b.innerHTML = `<b>Pendant ton absence · ${d}</b><span class="fort">✦ ${esc(r.moment)}</span>${r.lignes.map(l => `<span>${esc(l)}</span>`).join('')}<button type="button" class="x" title="Fermer">✕</button>`;
+    b.querySelector('button')!.addEventListener('click', ev => { ev.stopPropagation(); const e = lireEtatIdle(); e.rapport = null; sauverEtatIdle(e, true); b.remove(); });
+    this.root.appendChild(b);
   }
 
   detruire() { this.root.remove(); this.style.remove(); }
@@ -270,7 +287,7 @@ export class IdleHud {
     else if (d.ordres) this.o.ordres();
     else if (d.ent) {
       const [a, j] = d.ent.split(':').map(Number), en = FAMILLES[a]?.[1][j]?.[2]; if (!en) return;
-      if ('m' in en) this.o.menu(en.m); else if ('f' in en) this.o.fenetre(en.f); else if ('i' in en) this.o.idle(en.i); else this.o.carte();
+      if ('m' in en) this.o.menu(en.m); else if ('f' in en) this.o.fenetre(en.f); else if ('i' in en) this.o.idle(en.i); else if ('url' in en) location.href = en.url; else this.o.carte();
     }
     else if (d.ecran) this.basculerEcran();
     else if (d.encaisser) this.encaisser(d.encaisser);
