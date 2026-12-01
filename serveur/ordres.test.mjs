@@ -46,6 +46,11 @@ test('ordres : sauvegarde à part du compte, alerte privée à l\'heure de fin',
   await comptes.ordres.tour(); assert.equal(envois.length, 2);   // une seule fois
 
   assert.equal((await fetch(`${base}/ordres/9`, { method: 'PUT', headers: auth, body: '{}' })).status, 404);
+  // Diablofus Idle : l'état du compte
+  assert.deepEqual(await (await fetch(`${base}/ordres/idle`, { headers: auth })).json(), { idle: null, maj: 0 });
+  assert.equal((await fetch(`${base}/ordres/idle`, { method: 'PUT', headers: auth, body: JSON.stringify({ idle: { v: 1, eclats: 12 }, maj: 5 }) })).status, 200);
+  assert.deepEqual(await (await fetch(`${base}/ordres/idle`, { headers: auth })).json(), { idle: { v: 1, eclats: 12 }, maj: 5 });
+  assert.equal((await fetch(`${base}/ordres/idle`, { method: 'PUT', headers: auth, body: '{}' })).status, 400);
   assert.equal((await fetch(`${base}/ordres/0`, { method: 'DELETE', headers: auth })).status, 200);
   assert.equal((await (await fetch(`${base}/ordres`, { headers: auth })).json()).persos.length, 0);
   await new Promise(ok => { s.close(ok); s.closeAllConnections(); });

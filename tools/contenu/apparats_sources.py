@@ -129,6 +129,8 @@ for e, d in MONDE.items():
 for i in ENUTROF:   # le coffre au trésor de l'Enutrof donne aussi les apparats de sa classe
     if i not in out: poser(i, {'k': 'enutrof'}, 'epique')
 for i in TIWA: poser(i, {'k': 'tiwa'}, 'epique')
+# Diablofus Idle (2026-12-01) : ces apparats se gagnent par les succès de groupe de Diablofus Idle (src/data/idle.json)
+for i in json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'data', 'idle.json'), encoding='utf-8'))['apparats']: poser(i, {'k': 'idle'}, 'epique')
 TOUS = list(A) + [k for k, v in F.items() if v.get('apparat')]
 for i in TOUS:
     if i in out: continue

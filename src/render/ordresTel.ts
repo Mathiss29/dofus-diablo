@@ -830,7 +830,7 @@ export class EcranOrdres {
       if (b.dataset.o === 'veux') {
         if (recette >= 0) { this.fermerFeuille(); this.montrerPlan(planifier(w, this.p, recette, 1)); return; }
         if (src && ajouterOrdre(w, this.p, { k: 'chasser', zone: src.zone, sub: src.sub, cartes: [], nom: src.nom, fin: { minutes: 60 } })) { this.sauver(); this.fermerFeuille(); this.toast(`Ajouté : chasser à ${src.nom} (1 h)`); this.maj(); }
-      } else if (b.dataset.o === 'partager') void partager(this.carteImage({ titre: d.name, ligne: `${rareteNom(rarete!)} · niveau ${d.level ?? '?'}`, couleur: col, icone: iconeUrl(w, id) }), `${d.name} · Diablofus en ordres`);
+      } else if (b.dataset.o === 'partager') void partager(this.carteImage({ titre: d.name, ligne: `${rareteNom(rarete!)} · niveau ${d.level ?? '?'}`, couleur: col, icone: iconeUrl(w, id) }), `${d.name} · Diablofus Idle`);
     }));
   }
 
@@ -871,7 +871,7 @@ export class EcranOrdres {
       else if (b.dataset.r === 'partager') {
         const mo = meilleur ? w.opts.items?.equipment[meilleur.id] : null;
         void partager(this.carteImage({ titre: nom, ligne: `${r.niveaux ? `+${r.niveaux} niveau${r.niveaux > 1 ? 'x' : ''} · ` : ''}${r.tues.toLocaleString('fr-FR')} monstres · ${duree(r.duree / 60)}`,
-          couleur: meilleur ? RARITY_COLORS[meilleur.rarete as Rarity] ?? '#f4ead0' : '#f4ead0', icone: meilleur ? iconeUrl(w, meilleur.id) : null, sous: mo ? mo.name : undefined }), `${nom} · Diablofus en ordres`);
+          couleur: meilleur ? RARITY_COLORS[meilleur.rarete as Rarity] ?? '#f4ead0' : '#f4ead0', icone: meilleur ? iconeUrl(w, meilleur.id) : null, sous: mo ? mo.name : undefined }), `${nom} · Diablofus Idle`);
       }
     });
     this.root.appendChild(el);
@@ -892,14 +892,14 @@ export class EcranOrdres {
       if (im) { g.fillStyle = '#ffffff10'; g.beginPath(); g.arc(540, 590, 190, 0, Math.PI * 2); g.fill(); g.drawImage(im, 540 - 150, 590 - 150, 300, 300); }
     }
     if (o.sous) { g.fillStyle = o.couleur; g.font = '56px Rowdies, Lexend, sans-serif'; g.fillText(o.sous.slice(0, 26), 540, 880); }
-    g.fillStyle = '#a7a28a'; g.font = '600 36px Lexend, sans-serif'; g.fillText('diablofus.com/ordres', 540, 990);
+    g.fillStyle = '#a7a28a'; g.font = '600 36px Lexend, sans-serif'; g.fillText('diablofus.com/idle', 540, 990);
     return new Promise(res => c.toBlob(b => res(b), 'image/png'));
   }
 
   private montrerGanymede() {
     let i = 0;
     const d = document.createElement('div'); d.className = 'gany';
-    const dessiner = () => { d.innerHTML = `<div class="c"><small class="mini">Diablofus en ordres</small><h3>Ganymède</h3><p>${GANYMEDE[i]}</p><button type="button" class="ok">${i < GANYMEDE.length - 1 ? 'Suite' : 'À toi de donner les ordres'}</button></div>`; };
+    const dessiner = () => { d.innerHTML = `<div class="c"><small class="mini">Diablofus Idle</small><h3>Ganymède</h3><p>${GANYMEDE[i]}</p><button type="button" class="ok">${i < GANYMEDE.length - 1 ? 'Suite' : 'À toi de donner les ordres'}</button></div>`; };
     d.addEventListener('click', e => {
       if (!(e.target as HTMLElement).closest('button')) return;
       if (++i < GANYMEDE.length) dessiner();
@@ -1059,6 +1059,6 @@ function chargerImage(src: string): Promise<HTMLImageElement | null> {
 async function partager(bp: Promise<Blob | null>, titre: string) {
   const b = await bp; if (!b) return;
   const f = new File([b], 'diablofus-ordres.png', { type: 'image/png' });
-  try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: titre, text: 'diablofus.com/ordres' }); return; } } catch { return; }
+  try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: titre, text: 'diablofus.com/idle' }); return; } } catch { return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }

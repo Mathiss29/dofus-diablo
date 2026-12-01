@@ -12,7 +12,8 @@ import { brancherDensite, reglerDensite } from './render/pixel';
 import { chargerReglages } from './render/ambiance';
 import { prevenirCarteGraphique } from './render/fluidite';
 import { adresseLadder } from './render/ladder';
-import { MODE_ORDRES } from './render/modeOrdres';
+import { MODE_ORDRES, MODE_IDLE } from './render/modeOrdres';
+import { IdleAccueil } from './render/idleAccueil';
 import { demarrerManette, reglerControles } from './render/manette';
 import { noterReprise, reglerModeConsole, repriseEnAttente } from './render/console';
 import { brancherMiseAJour } from './render/miseAJour';
@@ -90,9 +91,17 @@ function demarrer() {
     // Accueil 8B : essayer une classe 60 s dans les Champs d'Astrub, puis retour à la création
     (classe, sexe, apparence) => { accueil.hide(); zone().scene.restart({ classe, zone: 'champs-astrub', essai: sexe, apparence }); });
   accueil.onOptions = () => zone().ouvrirOptions();
-  game.events.on('accueil', (page?: 'creation' | 'persos') => { noterReprise(null); void Compte.toutEnvoyer(); zone().scene.restart({ vitrine: true }); accueil.show(page ?? 'accueil'); });
+  // Diablofus Idle (4A + 4B) : son propre accueil ; celui de Diablofus ne sert plus qu'à créer un héros et au compte Discord
+  const idle = MODE_IDLE ? new IdleAccueil({
+    jouer: slot => { idle!.hide(); accueil.hide(); ZoneScene.clicJouer = performance.now(); zone().scene.restart({ slot }); },
+    creer: () => { idle!.hide(); accueil.show('creation'); },
+    options: () => zone().ouvrirOptions(),
+    compte: () => { idle!.hide(); accueil.show('persos'); },
+  }) : null;
+  if (idle) accueil.versIdle = () => idle.show();
+  game.events.on('accueil', (page?: 'creation' | 'persos') => { noterReprise(null); void Compte.toutEnvoyer(); zone().scene.restart({ vitrine: true }); if (idle && !page) idle.show(); else accueil.show(page ?? 'accueil'); });
   // Ladder (maquette « Ladder : » 1C) : diablofus.com/#ladder ouvre le classement, #ladder/Nom la fiche d'un perso
-  if (!dev) { if (lad) accueil.ouvrirLadder(lad.nom); else if (persoRepris == null) accueil.show(); }
+  if (!dev) { if (lad) accueil.ouvrirLadder(lad.nom); else if (persoRepris == null) { if (idle) idle.show(); else accueil.show(); } }
   addEventListener('hashchange', () => { const l = adresseLadder(); if (l && accueil.visible) accueil.ouvrirLadder(l.nom); });
 
   // Accès console / tests automatisés

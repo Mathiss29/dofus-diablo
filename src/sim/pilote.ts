@@ -12,6 +12,7 @@ import ORDRES from '../data/ordres.json';
 import { GAME_DATA } from './data';
 import { COFFRE } from './coffre';
 import { relever } from './estimations';
+import { GROUPE, type BonusIdle } from './idle';
 
 /** « Diablofus en ordres » (V1, 2026-11-29) : le pilote joue le perso tout seul. Il ne fait que produire les entrées d'un pas
  *  (comme un joueur au clavier) ; la partie reste celle de Diablofus. Le joueur lui donne une file d'ordres (Chasser, Donjon,
@@ -66,7 +67,9 @@ export interface EtatPilote {
   /** Temps de jeu du pilote (s) : sert d'horloge à tout ce qui doit survivre à un changement de zone. */
   horloge: number;
   journal: LigneJournal[];
-  bilan: { tues: number; morts: number; potions: number; sorts: number; ramasses: number; blocages: number; ordres: number; kamas: number };
+  bilan: { tues: number; morts: number; potions: number; sorts: number; ramasses: number; blocages: number; ordres: number; kamas: number; donjons?: number; elites?: number };
+  /** Diablofus Idle : bonus du héros (Recherche, rattrapage, groupe varié), son rôle et les règles du groupe ; compagnon : il suit le chef (players[0]). */
+  idle?: BonusIdle & { compagnon?: boolean };
   /** Ce qui ne survit pas à un changement de monde (identifiants de monstres, points de passage). */
   cible: number | null;
   cibleHp: number;
@@ -88,6 +91,8 @@ export interface EtatPilote {
   niveauVu: number;
   /** Règle du sac plein déjà appliquée pour ce sac plein (pas de boucle si rien ne peut sortir du sac). */
   sacVu?: boolean;
+  /** Diablofus Idle : dernier départ en Zaap vers une autre zone. */
+  zaapT?: number;
 }
 
 export const PILOTE = {
@@ -187,10 +192,10 @@ export function oublierMonde(e: EtatPilote, p: Player) {
 }
 
 // --- Sauvegarde ---------------------------------------------------------------------------------------------------
-export type SauvePilote = Pick<EtatPilote, 'file' | 'cours' | 'reglages' | 'arbre' | 'maitrise' | 'horloge' | 'journal' | 'bilan' | 'niveauVu'> & { pause?: boolean };
+export type SauvePilote = Pick<EtatPilote, 'file' | 'cours' | 'reglages' | 'arbre' | 'maitrise' | 'horloge' | 'journal' | 'bilan' | 'niveauVu'> & { pause?: boolean; idle?: EtatPilote['idle'] };
 export function exporterPilote(e: EtatPilote, pause = false): SauvePilote {
-  const { file, cours, reglages, arbre, maitrise, horloge, journal, bilan, niveauVu } = e;
-  return JSON.parse(JSON.stringify({ file, cours, reglages, arbre, maitrise, horloge, journal, bilan, niveauVu, pause: pause || !!e.pause })) as SauvePilote;
+  const { file, cours, reglages, arbre, maitrise, horloge, journal, bilan, niveauVu, idle } = e;
+  return JSON.parse(JSON.stringify({ file, cours, reglages, arbre, maitrise, horloge, journal, bilan, niveauVu, pause: pause || !!e.pause, ...(idle ? { idle } : {}) })) as SauvePilote;
 }
 export function restaurerPilote(p: Player, s: SauvePilote | null | undefined): EtatPilote {
   const e = nouveauPilote(p);
@@ -204,6 +209,7 @@ export function restaurerPilote(p: Player, s: SauvePilote | null | undefined): E
     e.bilan = { ...e.bilan, ...s.bilan };
     e.niveauVu = Number(s.niveauVu) || p.level;
     e.pause = !!s.pause;
+    if (s.idle && typeof s.idle === 'object') e.idle = { ...s.idle, regles: Array.isArray(s.idle.regles) ? s.idle.regles : [] };
   }
   e.repereT = e.horloge;
   return e;
@@ -243,7 +249,19 @@ export function appliquerArbre(p: Player) {
     if (pr) p.addMod('prospection' as Stat, pr, Infinity, 'arbre');
     if (vi) p.addMod('vitalite' as Stat, Math.round((p.maxHp * vi) / 100), Infinity, 'arbre');
   }
+  appliquerIdle(p);
   const hp = p.hp; p.recompute(); p.hp = Math.min(hp, p.maxHp);
+}
+/** Diablofus Idle : Recherche, rattrapage XP ×2 jusqu'au record (12A) et bonus de groupe varié, en bonus du perso (source « idle »). */
+export function appliquerIdle(p: Player) {
+  p.mods = p.mods.filter(m => m.src !== 'idle');
+  const b = p.pilote?.idle;
+  if (!b) return;
+  const sag = b.sagesse + b.variete + (p.level < b.record ? b.rattrapage : 0);
+  const ajoute = (k: string, n: number) => { if (n) p.addMod(k as Stat, n, Infinity, 'idle'); };
+  ajoute('sagesse', sag); ajoute('prospection', b.prospection); ajoute('puissance', b.puissance); ajoute('dommages', b.dommages); ajoute('soins', b.soins);
+  if (b.vitalite) ajoute('vitalite', Math.round(p.cls.hp * b.vitalite / 100 * Math.max(1, p.level / 10)));
+  for (const r of ['resTerre', 'resFeu', 'resEau', 'resAir', 'resNeutre']) ajoute(r, b.resistance);
 }
 export const tailleFile = (e: EtatPilote) => PILOTE.file + bonus(e, 'file');
 
@@ -334,6 +352,7 @@ function pas(w: World, p: Player, e: EtatPilote, dt: number): PlayerInput {
   if (w.passage || w.zaapDepart) return ici(p);   // devant une porte : le fondu passe
   controler(w, p, e);
   equiperMieux(w, p);
+  if (e.idle?.compagnon && w.players[0] !== p) return suivre(w, p, e);
   reflexes(w, p, e);
 
   const o = e.file[0] ?? null;
@@ -552,12 +571,16 @@ function combattre(w: World, p: Player, e: EtatPilote, cartes: string[] | null, 
     if (r) return { ...NO_INPUT, aim: { x: m.x, y: m.y }, dest: r };
   }
   const aim = { x: m.x, y: m.y }, d = Math.hypot(m.x - p.x, m.y - p.y);
+  // Diablofus Idle : le soigneur du groupe soigne d'abord l'allié le plus blessé
+  const soinA = e.idle && w.players.length > 1 ? soinAllie(w, p, e, potion) : null;
+  if (soinA) return soinA;
   // soin sur soi (Eniripsa) quand les PV baissent
   const soin = sortDeSoin(p, e);
   if (soin) { e.bilan.sorts++; return { ...NO_INPUT, aim: { x: p.x, y: p.y }, pressed: soin, potion }; }
   // à distance (Crâ, Sadida…) : garder ses distances avec un monstre éveillé trop proche
-  if (R.distance > 0 && m.state !== 'idle' && d < R.distance * 0.45 && p.pm >= 1) {
-    const r = reculer(w, p, m, R.distance * 0.7);
+  const dist = e.idle?.role === 'rempart' ? 0 : e.idle?.role === 'soutien' || e.idle?.role === 'soin' ? Math.max(R.distance, 220) : R.distance;
+  if (dist > 0 && m.state !== 'idle' && d < dist * 0.45 && p.pm >= 1) {
+    const r = reculer(w, p, m, dist * 0.7);
     if (r && Math.floor(e.horloge * 2) % 3 === 0) return { ...NO_INPUT, aim, dest: r, potion };
   }
   const sort = sortPret(w, p, e, m, d - m.radius);
@@ -582,9 +605,82 @@ function choisirCible(w: World, p: Player, e: EtatPilote, cartes: string[] | nul
     if (contact) s -= 400;
     if (elites && (m.def.elite || m.def.boss)) s -= 300;
     if (bonus(e, 'achever') > 0 && d < 250) s -= (1 - m.hp / m.maxHp) * 200;
+    if (e.idle && w.players.length > 1) { const g = scoreGroupe(w, p, e, m, contact); if (g == null) continue; s += g; }
     if (s < bs) { bs = s; best = m; }
   }
   return best;
+}
+
+// --- Diablofus Idle : le groupe de héros (« Ordres jeu : » 2A, 5A-5C) ---------------------------------------------------
+/** Ce que les règles du groupe ajoutent au score d'un monstre (plus bas = choisi d'abord) ; null : on le laisse. */
+function scoreGroupe(w: World, p: Player, e: EtatPilote, m: Monster, contact: boolean): number | null {
+  const R = e.idle!.regles, chef = w.players[0];
+  let s = 0;
+  // un compagnon reste près du chef : rien au-delà de sa laisse (sauf ce qui le frappe)
+  if (e.idle!.compagnon && chef !== p && !contact && Math.hypot(m.x - chef.x, m.y - chef.y) > (R.includes('groupes') ? GROUPE.laisse : GROUPE.laisseLarge) + 250) return null;
+  if (R.includes('boss') && (m.def.elite || m.def.boss)) s -= 350;
+  if (R.includes('achever')) s -= (1 - m.hp / m.maxHp) * 260;
+  if (R.includes('soigneur')) {
+    const soigneur = w.players.find(q => q !== p && !q.dead && q.pilote?.idle?.role === 'soin');
+    if (soigneur && m.state !== 'idle' && Math.hypot(m.x - soigneur.x, m.y - soigneur.y) < 170) s -= 450;
+  }
+  const autres = w.players.filter(q => q !== p && q.pilote?.cible === m.id).length;
+  if (R.includes('chacun')) s += autres * 260;
+  else if (chef !== p && chef.pilote?.cible === m.id) s -= 250;
+  // « Le Rempart ouvre » : tant que le Rempart n'est pas au contact, les autres ne réveillent rien
+  if (R.includes('rempartDabord') && e.idle!.role !== 'rempart' && !contact && m.state === 'idle') {
+    const rem = w.players.find(q => q !== p && !q.dead && q.pilote?.idle?.role === 'rempart');
+    if (rem && Math.hypot(rem.x - m.x, rem.y - m.y) > 160) return null;
+  }
+  return s;
+}
+
+/** Soigneur du groupe : l'allié le plus blessé sous son seuil reçoit un sort de soin (visé sur lui), sinon rien. */
+function soinAllie(w: World, p: Player, e: EtatPilote, potion: boolean): PlayerInput | null {
+  if (e.idle?.role !== 'soin') return null;
+  let q: Player | null = null, pire = e.reglages.soin;
+  for (const a of w.players) { if (a === p || a.dead) continue; const r = a.hp / a.maxHp; if (r < pire) { pire = r; q = a; } }
+  if (!q) return null;
+  for (const id of p.bar) {
+    if (!id) continue;
+    const sp = p.spell(id);
+    if (!sp?.soin || sp.move || !p.canStart(id)) continue;
+    const r = porteeSort(w, id) || 200, d = Math.hypot(q.x - p.x, q.y - p.y);
+    if (d > r) return { ...NO_INPUT, aim: { x: q.x, y: q.y }, dest: { x: q.x, y: q.y }, potion };
+    e.bilan.sorts++;
+    return { ...NO_INPUT, aim: { x: q.x, y: q.y }, pressed: id, potion };
+  }
+  return null;
+}
+
+/** Un compagnon suit le chef : il se regroupe s'il est trop loin (autre carte, donjon, chute), recule sous 30 % avec la règle Repli,
+ *  soigne s'il est soigneur, se bat avec le groupe, et sinon marche dans les pas du chef. */
+function suivre(w: World, p: Player, e: EtatPilote): PlayerInput {
+  const chef = w.players[0], B = e.idle!;
+  const d = Math.hypot(chef.x - p.x, chef.y - p.y);
+  const wg = w.worldGrid, carteP = wg?.mapAt(p.x, p.y)?.tag, carteC = wg?.mapAt(chef.x, chef.y)?.tag;
+  if (!chef.dead && (d > GROUPE.rappel || (carteP !== carteC && d > 420))) {
+    const q = w.map.nearestFree(chef.x + w.rng.range(-70, 70), chef.y + w.rng.range(-50, 50));
+    p.x = q.x; p.y = q.y; p.stopMove(); oublierMonde(e, p);
+    return ici(p);
+  }
+  if (B.regles.includes('repli') && p.hp < p.maxHp * 0.3 && (p.potions <= 0 || p.potionCd > 0)) {
+    const m = w.monsters.find(x => vivant(x) && x.state !== 'idle' && Math.hypot(x.x - p.x, x.y - p.y) < 300);
+    if (m) {
+      const dx = chef.x - m.x, dy = chef.y - m.y, n = Math.hypot(dx, dy) || 1;
+      const derriere = w.map.nearestFree(chef.x + dx / n * 140, chef.y + dy / n * 140);
+      return { ...NO_INPUT, aim: { x: m.x, y: m.y }, dest: derriere, potion: p.potions > 0 && p.potionCd <= 0 };
+    }
+  }
+  const f = combattre(w, p, e, null);
+  if (f) return f;
+  const r = ramasser(w, p, e);
+  if (r && Math.hypot(chef.x - p.x, chef.y - p.y) < (B.regles.includes('groupes') ? GROUPE.laisse : GROUPE.laisseLarge)) return r;
+  if (d > 140 && !chef.dead) {
+    const ang = (w.players.indexOf(p) * 2.1) % (Math.PI * 2), q = { x: chef.x + Math.cos(ang) * 70, y: chef.y + Math.sin(ang) * 50 };
+    return { ...NO_INPUT, aim: q, dest: w.walkable(q.x, q.y) ? q : { x: chef.x, y: chef.y } };
+  }
+  return ici(p);
 }
 
 /** Premier sort de la barre prêt, à portée et permis par sa règle. */
@@ -737,6 +833,7 @@ function voyager(w: World, p: Player, e: EtatPilote, but: string): PlayerInput {
   if (!e.voie || e.voie.but !== but || e.horloge - e.voie.t > 5 || e.voie.liens[0]?.vers === tag) {
     const ch = plusCourt(tag, but, t => liens(w, t));
     e.voie = ch ? { but, liens: ch, t: e.horloge } : null;
+    if (!ch && e.idle && !combatEnCours(w, p, e)) return parZaap(w, p, e, but);   // Diablofus Idle (8A) : tout le monde s'ouvre, le Zaap y mène
     if (!ch) {   // pas de chemin : on finit l'ordre plutôt que de tourner en rond
       const o = e.file[0];
       if (o) finirOrdre(w, p, e, o, false, 'chemin introuvable');
@@ -750,6 +847,26 @@ function voyager(w: World, p: Player, e: EtatPilote, but: string): PlayerInput {
   if (l.genre === 'portail') return { ...NO_INPUT, aim: l.de, dest: l.de, versPortail: l.nom ?? null };
   if (l.genre === 'chemin' && l.a && Math.hypot(l.de.x - p.x, l.de.y - p.y) < 40) return { ...NO_INPUT, aim: l.a, dest: l.a };
   return l.genre === 'porte' ? versPorte(w, p, e, l.de) : { ...NO_INPUT, aim: l.de, dest: l.de };
+}
+
+/** Diablofus Idle : pas de chemin à pied (île, autre région) : le héros prend le Zaap. Une carte du même monde : il y est posé ;
+ *  une autre zone : le monde change, comme par un Zaap (une fois toutes les 10 s au plus). */
+function parZaap(w: World, p: Player, e: EtatPilote, but: string): PlayerInput {
+  const wg = w.worldGrid;
+  if (but.startsWith('zone:')) {
+    const z = but.slice(5);
+    if ((e.zaapT ?? -99) > e.horloge - 10 || !w.opts.data.zones[z]?.open) { if (e.file[0]) finirOrdre(w, p, e, e.file[0], false, 'chemin introuvable'); return ici(p); }
+    e.zaapT = e.horloge;
+    noter(e, `Prend le Zaap vers ${w.opts.data.zones[z].name}`, 'info');
+    w.emit({ k: 'changeZone', zone: z, nom: w.opts.data.zones[z].name });
+    return ici(p);
+  }
+  const cases = wg?.freeByMap.get(but);
+  if (!cases?.length) { if (e.file[0]) finirOrdre(w, p, e, e.file[0], false, 'chemin introuvable'); return ici(p); }
+  const q = wg!.cellToWorld(cases[Math.floor(cases.length / 2)]);
+  noter(e, `Prend le Zaap vers [${wg!.mapByTag(but)?.x},${wg!.mapByTag(but)?.y}]`, 'info');
+  p.x = q.x; p.y = q.y; p.stopMove(); oublierMonde(e, p);
+  return ici(p);
 }
 
 /** Va prendre une porte. S'il vient d'arriver par elle, elle ne le reprend pas tant qu'il ne s'en est pas éloigné :
@@ -774,7 +891,7 @@ function donjon(w: World, p: Player, e: EtatPilote, o: Extract<Ordre, { k: 'donj
     if (!a.fini) return combattre(w, p, e, null) ?? ramasser(w, p, e) ?? { ...NO_INPUT, aim: a.pts.arrivee, dest: a.pts.arrivee };
     const r = ramasser(w, p, e); if (r) return r;
     if (!a.coffreOuvert) return { ...NO_INPUT, aim: a.pts.coffre, dest: a.pts.coffre };
-    if (c.phase !== 'sortie') { c.faits++; noter(e, `${o.nom} terminé (${c.faits} / ${o.fois})`, 'ordre'); }
+    if (c.phase !== 'sortie') { c.faits++; e.bilan.donjons = (e.bilan.donjons ?? 0) + 1; noter(e, `${o.nom} terminé (${c.faits} / ${o.fois})`, 'ordre'); }
     c.phase = 'sortie';
     return { ...NO_INPUT, aim: a.pts.sortie, dest: a.pts.sortie };
   }
@@ -953,8 +1070,9 @@ function controler(w: World, p: Player, e: EtatPilote) {
 }
 
 /** Appelé par le monde quand un monstre tombe : compte pour l'ordre en cours de chaque perso piloté proche. */
-export function notePilote(p: Player) {
+export function notePilote(p: Player, m?: Monster) {
   const e = p.pilote; if (!e) return;
   e.bilan.tues++;
+  if (m && (m.def.elite || m.def.boss)) e.bilan.elites = (e.bilan.elites ?? 0) + 1;
   if (e.cours) e.cours.tues++;
 }

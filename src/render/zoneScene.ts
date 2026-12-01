@@ -134,6 +134,10 @@ import type { EquipSlot } from '../sim/items';
 import { BTN, brancherJeu, brancheActuelle, elementManette, focusManette, manetteActive, reglerControles, reglerVibrations, reglerSticks, reglerBoutons, appliNative, vibrer, type BrancheJeu, type ImageManette } from './manette';
 import { reglerAllegements } from './allege';
 import { Mesure } from './mesureImages';
+import { MODE_IDLE } from './modeOrdres';
+import { apparatsIdle } from './idleEtat';
+import { bossMondeDe, noterRapport, comptabiliser, compagnonsDe, preparerGroupe, rangerCompagnons, sauverCompagnons } from './idleScene';
+import { entreesCompagnons } from '../sim/ordresPartie';
 import { modeConsole, petitEcranConsole, reglerModeConsole, suivreModeConsole, REGLAGE_THOR, REGLAGE_THOR_V2, REGLAGE_THOR_V3, REGLAGE_THOR_V4, echelleInterface, echelleEcranTel, garderEcranAllume, noterReprise } from './console';
 import { BOUTONS_JEU, COUCHE_LT, MenuStart, cibleAuto, dirMonde, interactionProche, paquetDense, type Interaction } from './manetteJeu';
 import { comparerAuSol, A_LONG, cibleDansDirection, decrireInteraction, Pichenette, RoueConso } from './confortManette';
@@ -172,6 +176,9 @@ export class ZoneScene extends Phaser.Scene {
   /** « Diablofus en ordres » : panneau de l'ordre en cours (page ordres.html seulement). */
   private ordres: PanneauOrdres | EcranOrdres | null = null;
   private ordresT = 0;
+  /** Diablofus Idle : emplacement de chaque héros du groupe (players[i]), et boss du monde vus depuis le dernier compte. */
+  private groupeIdle: number[] | null = null;
+  private bossIdle = 0;
   /** Hors ligne en cours de calcul (ou fini, la scène va repartir) : la sauvegarde ne doit plus écrire le monde affiché. */
   private horsLigne = false;
   private vitrineT = 0;
@@ -555,6 +562,8 @@ export class ZoneScene extends Phaser.Scene {
     }
     if (this.perso?.etat) restaurerJoueur(this.world, this.perso.etat);
     else if (this.test?.etat) restaurerJoueur(this.world, this.test.etat);
+    // Diablofus Idle (6B) : les apparats gagnés là-bas vont à tous les persos de Diablofus
+    if (!MODE_ORDRES && this.perso) for (const id of apparatsIdle()) if (!this.world.player.apparats.includes(id)) this.world.player.apparats.push(id);
     // « Enclos : 5A » : au premier lancement de la session, le résumé de l'élevage une fois le temps passé rattrapé
     if (!ZoneScene.resumeEnclosVu && !this.vitrine && this.world.player.v07) {
       this.resumeEnclos = 'attente';
@@ -736,6 +745,7 @@ export class ZoneScene extends Phaser.Scene {
         moi.pilote = restaurerPilote(moi, perso.ordres);
         demarrerPilote(this.world, moi);
         this.horsLigne = false;
+        this.groupeIdle = MODE_IDLE ? preparerGroupe(this.world, this.slot) : null;   // Diablofus Idle 2A : le groupe joue ensemble
         const oo = { rapport: prendreRapport(), sauver: () => this.sauver(), coach: (d: string) => coachFil(this.world, this.classId, d) };
         if (ecranTelephoneOrdres()) {
           // « Ordres téléphone : » : écran entier pour le doigt, le monde en vignette sans l'interface du jeu (1A),
@@ -750,9 +760,12 @@ export class ZoneScene extends Phaser.Scene {
         if (s >= ORDRES_SCENE.absenceMin && !moi.pilote.pause && moi.pilote.file.length) {
           this.horsLigne = true; moi.pilote.pause = true;
           const ecran = attenteHorsLigne(s);
-          horsLigneFil(this.world, this.classId, s, ecran.avance).then(r => {
+          const groupe = this.groupeIdle;
+          horsLigneFil(this.world, this.classId, s, ecran.avance, groupe && groupe.length > 1 ? compagnonsDe(this.world) : undefined).then(r => {
+            if (groupe) rangerCompagnons(groupe, r.compagnons, r.zone);
             perso.etat = { ...r.etat, zone: r.zone }; perso.ordres = r.pilote; perso.ordresQuitte = Date.now(); perso.maj = Date.now();
             sauverPerso(this.slot, perso); garderRapport(r.rapport);
+            if (MODE_IDLE) noterRapport(r.rapport, perso.nom);
             if (r.coffre) sauverCoffre(this.sorteCoffre, r.coffre);   // « Ordres téléphone : » 20A : rangé au coffre pendant l'absence
             ecran.fin(); this.scene.restart({ slot: this.slot });
           }, err => {
@@ -871,6 +884,7 @@ export class ZoneScene extends Phaser.Scene {
     const p = this.perso;
     p.etat = exporterJoueur(this.world); p.maj = Date.now();
     if (this.ordres) sauverOrdres(this.world, p, this.slot, document.hidden || this.depart);
+    if (this.groupeIdle && this.groupeIdle.length > 1) sauverCompagnons(this.world, this.groupeIdle);
     p.lieu = this.world.area?.name ?? (this.world.dansHavreSac ? 'Havre-Sac' : this.world.dansBastion ? this.world.zone.name : p.lieu);
     sauverPerso(this.slot, p); sauverBestiaire(this.bestiaire);
   };
@@ -1446,7 +1460,7 @@ export class ZoneScene extends Phaser.Scene {
       },
       quitter: c => {
         this.sauver();
-        if (c === 'seul') location.href = 'ordres.html#action=ici';
+        if (c === 'seul') location.href = 'idle.html#action=ici';
         else this.game.events.emit('accueil');
       },
     });
@@ -2142,14 +2156,18 @@ export class ZoneScene extends Phaser.Scene {
     while (this.acc >= ZoneScene.STEP && this.hitstop <= 0) {
       this.acc -= ZoneScene.STEP;
       // alliés de test (F1) conduits par le jeu, invités de la coop par leurs propres entrées
-      const autres = this.world.players.length > 1 ? { ...entreesAllies(this.world), ...Coop.entrees() } : undefined;
+      const autres = this.world.players.length > 1 ? { ...entreesAllies(this.world), ...(this.groupeIdle ? entreesCompagnons(this.world, ZoneScene.STEP) : {}), ...Coop.entrees() } : undefined;
       const moi = this.world.players[0];   // « Diablofus en ordres » : le pilote joue à la place du clavier
       const libre = { ...NO_INPUT, aim: { x: moi.x, y: moi.y }, test: input.test };   // en ordres et en pause : le perso attend
       this.world.step(ZoneScene.STEP, moi.pilote ? { ...entreesPilote(this.world, moi, ZoneScene.STEP), test: input.test } : this.ordres ? libre : input, autres);
       input = { ...input, pressed: null, potion: false, boisson: false, reponse: null, test: null, havreSac: false, coffre: false, zaap: null };
       this.consumeEvents();
       Coop.apresPas(this.world, ZoneScene.STEP);
-      if (this.ordres && (this.ordresT += ZoneScene.STEP) >= 0.5) { this.ordresT = 0; this.ordres.maj(); }
+      if (this.ordres && (this.ordresT += ZoneScene.STEP) >= 0.5) {
+        this.ordresT = 0; this.ordres.maj();
+        // Diablofus Idle : contrats, défis, objectifs et succès du groupe
+        if (this.groupeIdle && !this.horsLigne) { for (const n of comptabiliser(this.world, this.groupeIdle, this.bossIdle)) this.hud.toast(`Succès de groupe : ${n}`); this.bossIdle = 0; }
+      }
     }
     Mesure.fin('sim');
     if (this.hitstop > 0) this.acc = 0;
@@ -2216,6 +2234,7 @@ export class ZoneScene extends Phaser.Scene {
   private consumeEvents() {
     for (const e of this.world.drainEvents()) {
       Coop.noter(e);
+      if (this.groupeIdle) this.bossIdle += bossMondeDe(e);
       this.publicArene?.evenement(e);
       if (this.perso?.stats && this.perso.session) noter(e, this.perso.stats, this.perso.session, this.bestiaire, GAME_DATA.monsters, ITEMS.equipment);
       this.fx.handle(e);

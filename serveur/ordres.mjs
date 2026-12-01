@@ -22,7 +22,8 @@ const DISCORD = 'https://discord.com/api/v10';
 export function creerOrdres({ db, connecte, lireCorps, env = process.env, fetch: f = fetch, maintenant = Date.now }) {
   db.exec(`CREATE TABLE IF NOT EXISTS ordres (compte INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE, emplacement INTEGER NOT NULL,
     donnees TEXT NOT NULL, maj INTEGER NOT NULL, fin INTEGER, alerte INTEGER NOT NULL DEFAULT 0, texte TEXT NOT NULL DEFAULT '',
-    envoyee INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (compte, emplacement));`);
+    envoyee INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (compte, emplacement));
+    CREATE TABLE IF NOT EXISTS ordres_idle (compte INTEGER PRIMARY KEY REFERENCES comptes(id) ON DELETE CASCADE, donnees TEXT NOT NULL, maj INTEGER NOT NULL);`);
   const q = {
     tous: db.prepare('SELECT emplacement, donnees, maj, fin, alerte FROM ordres WHERE compte = ?'),
     ecrire: db.prepare(`INSERT INTO ordres (compte, emplacement, donnees, maj, fin, alerte, texte, envoyee) VALUES (?, ?, ?, ?, ?, ?, ?, 0)
@@ -30,6 +31,8 @@ export function creerOrdres({ db, connecte, lireCorps, env = process.env, fetch:
     effacer: db.prepare('DELETE FROM ordres WHERE compte = ? AND emplacement = ?'),
     dues: db.prepare('SELECT o.compte, o.emplacement, o.fin, o.texte, c.discord FROM ordres o JOIN comptes c ON c.id = o.compte WHERE o.alerte = 1 AND o.envoyee = 0 AND o.fin IS NOT NULL AND o.fin <= ?'),
     envoyee: db.prepare('UPDATE ordres SET envoyee = 1 WHERE compte = ? AND emplacement = ?'),
+    idle: db.prepare('SELECT donnees, maj FROM ordres_idle WHERE compte = ?'),
+    ecrireIdle: db.prepare('INSERT INTO ordres_idle (compte, donnees, maj) VALUES (?, ?, ?) ON CONFLICT (compte) DO UPDATE SET donnees = excluded.donnees, maj = excluded.maj'),
   };
   const json = (res, code, corps) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(corps)); };
   const emplacement = s => { const i = Number(s); return Number.isInteger(i) && i >= 0 && i < ORDRES.emplacements ? i : null; };
@@ -68,6 +71,19 @@ export function creerOrdres({ db, connecte, lireCorps, env = process.env, fetch:
     if (!c) return json(res, 401, { erreur: 'connexion' }), true;
     if (m === 'GET' && p === '/ordres')
       return json(res, 200, { persos: q.tous.all(c.id).map(r => ({ emplacement: r.emplacement, perso: JSON.parse(r.donnees), maj: r.maj, fin: r.fin, alerte: !!r.alerte })), robot: !!robot }), true;
+    // Diablofus Idle (2026-12-01) : l'état du compte (groupe, objectifs, contrats, Éclats, Recherche), un seul par compte
+    //   GET /ordres/idle → { idle, maj } ; PUT /ordres/idle ← { idle, maj }
+    if (p === '/ordres/idle') {
+      if (m === 'GET') { const r = q.idle.get(c.id); return json(res, 200, r ? { idle: JSON.parse(r.donnees), maj: r.maj } : { idle: null, maj: 0 }), true; }
+      if (m !== 'PUT') return json(res, 405, { erreur: 'methode' }), true;
+      let b;
+      try { b = await lireCorps(req); } catch (err) { return json(res, err.code === 413 ? 413 : 400, { erreur: err.code === 413 ? 'trop-gros' : 'json' }), true; }
+      if (!b || !b.idle || typeof b.idle !== 'object') return json(res, 400, { erreur: 'idle' }), true;
+      const donnees = JSON.stringify(b.idle);
+      if (donnees.length > ORDRES.tailleMax) return json(res, 413, { erreur: 'trop-gros' }), true;
+      q.ecrireIdle.run(c.id, donnees, Number(b.maj) || maintenant());
+      return json(res, 200, { ok: true }), true;
+    }
     const i = emplacement(p.slice('/ordres/'.length));
     if (i == null) return json(res, 404, { erreur: 'emplacement' }), true;
     if (m === 'DELETE') { q.effacer.run(c.id, i); push.planifier(c.id, i, null); return json(res, 200, { ok: true }), true; }
