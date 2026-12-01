@@ -7,7 +7,7 @@ import { encaisser, roleDe, ROLES, verifierSucces, type Role } from '../sim/idle
 import { lireEtatIdle, sauverEtatIdle } from './idleEtat';
 import { jourIdle } from './idleScene';
 import { TETES, type Onglet } from './idleAccueil';
-import { cadreDe, placerPoints, type FenIdle } from './idleMenus';
+import { cadreDe, CSS_CADRE, placerPoints, portrait, type FenIdle } from './idleMenus';
 import { REGLES_IDOLES, scoreIdoles } from '../sim/idoles';
 import { v } from './assetUrl';
 
@@ -59,6 +59,7 @@ const CSS = `
 #ih .hero.suivi{background:#1d2130ee}
 #ih .hero img{width:44px;height:44px;border-radius:50%;background:#232733;box-shadow:inset 0 0 0 1px #4a5166}
 #ih .hero.mort img{filter:grayscale(1) brightness(.6)}
+#ih .hero .idle-po img{width:34px;height:34px}#ih.ecran .hero .idle-po img{width:24px;height:24px}
 #ih .hero .l{display:flex;justify-content:space-between;gap:6px;align-items:baseline;min-width:0}
 #ih .hero b{font:400 13px Rowdies,Lexend,sans-serif;color:#f4ead0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ih .hero i{font-style:normal;color:#a7a28a;font-size:11px}
@@ -138,7 +139,7 @@ export class IdleHud {
   private fil: Ligne[] = [];
 
   constructor(private world: World, private o: OptionsIdleHud) {
-    this.style = document.createElement('style'); this.style.textContent = CSS; document.head.appendChild(this.style);
+    this.style = document.createElement('style'); this.style.textContent = CSS + CSS_CADRE; document.head.appendChild(this.style);
     const r = this.root = document.createElement('div'); r.id = 'ih';
     const pan = (c: string) => { const d = document.createElement('div'); d.className = `pan ${c}`; r.appendChild(d); return d; };
     this.h = { grp: document.createElement('div'), ord: pan('ord'), gains: pan('gains'), menu: document.createElement('div'), fil: pan('fil'), ctr: pan('ctr'), bas: pan('bas') };
@@ -219,7 +220,7 @@ export class IdleHud {
       const role: Role | null = w.players.length > 1 && slot != null ? roleDe(e, slot, cls) : null;
       const tete = v(`assets/accueil/${n ? `h_${n}${this.o.sexes[i] === 'f' ? 1 : 0}` : `c_${cls}`}.png`);
       return `<div class="pan hero ${i === 0 ? 'chef' : ''} ${i === this.suivi ? 'suivi' : ''} ${p.dead ? 'mort' : ''}" data-suivre="${i}" title="La caméra suit ce héros">
-        <img src="${tete}" alt="" style="${cadre ? `box-shadow:${cadre}` : ''}"><div><div class="l"><b>${esc(this.o.noms[i] ?? '')}${i === 0 ? ' ★' : ''}</b>${role ? `<span class="role">${ROLES[role].nom}</span>` : ''}</div>
+        ${portrait(`<img src="${tete}" alt="">`, cadre)}<div><div class="l"><b>${esc(this.o.noms[i] ?? '')}${i === 0 ? ' ★' : ''}</b>${role ? `<span class="role">${ROLES[role].nom}</span>` : ''}</div>
         <i>${esc(GAME_DATA.classes[cls]?.name ?? cls)} · niv. ${p.level}</i>
         <div class="jg pv"><u style="width:${Math.max(0, Math.min(100, p.hp / p.maxHp * 100)).toFixed(0)}%"></u></div>
         <div class="jg xp"><u style="width:${Math.max(0, Math.min(100, p.xp / p.xpNeeded * 100)).toFixed(0)}%"></u></div></div></div>`;

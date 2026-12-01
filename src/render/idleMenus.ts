@@ -16,6 +16,7 @@ import { jourIdle } from './idleScene';
 import { API, Compte } from './compte';
 import { REGLES } from './enOrdres';
 import type { Mode, Windows } from './windows';
+import { v } from './assetUrl';
 
 /** Diablofus Idle, les menus (ligne « Idle menus : 1A 2A+2C 3A+3B+3C 4A+4B+4C+4D 5A 6A+6B 7A 8A+8B+8C 9A+9B+9C 10A+10B 11A+11B+11C
  *  12A+12B 13A 14A+14B 15A 16A+16B+16C 17A+17B 18A+18B », Mathis 2026-12-01).
@@ -41,14 +42,19 @@ export function vuePour(w: World, q: Player): World {
   });
 }
 
-/** Cadres de portrait (4D) : anneaux dessinés en attendant les images de Mathis. Clé = article Ogrines sans le « c ». */
-export const CADRES: Record<string, string> = {
-  cuivre: '0 0 0 3px #b8733d,0 0 0 5px #6e3f1c', argent: '0 0 0 3px #d7dde6,0 0 8px 3px #8fd0ff88', or: '0 0 0 3px #f2c14e,0 0 0 5px #8a6420',
-  eclats: '0 0 0 3px #8a6b3f,0 0 10px 3px #b77cff99', bouftou: '0 0 0 4px #f4ecd6,0 0 0 6px #c9b48c', wabbit: '0 0 0 3px #d9b98a,0 0 0 5px #f08a2b',
-  foret: '0 0 0 3px #5f8f3a,0 0 0 5px #f3d046', givre: '0 0 0 3px #bfe6ff,0 0 10px 3px #e8f7ffaa', braise: '0 0 0 3px #2a2220,0 0 10px 3px #ff6a1aaa',
-  renaissance: '0 0 0 3px #fff3d6,0 0 12px 4px #ffb347aa',
+/** Cadres de portrait (4D), dessinés par Mathis. Clé = article Ogrines sans le « c » ; valeur = taille du trou par rapport à l'image. */
+export const CADRES: Record<string, number> = {
+  cuivre: 0.678, argent: 0.723, or: 0.628, eclats: 0.604, bouftou: 0.615,
+  wabbit: 0.49, foret: 0.65, givre: 0.649, braise: 0.591, renaissance: 0.622,
 };
-export const cadreDe = (e: EtatIdle) => CADRES[e.boutique.cadre] ?? '';
+/** Portrait entouré du cadre `k` (rien si aucun cadre). */
+export function portrait(img: string, k: string): string {
+  const t = CADRES[k];
+  return t ? `<span class="idle-po" style="--cad:url('${v(`assets/ui/cadres/${k}.webp`)}');--k:${(1.06 / t).toFixed(3)}">${img}</span>` : img;
+}
+export const cadreDe = (e: EtatIdle) => e.boutique.cadre in CADRES ? e.boutique.cadre : '';
+/** CSS commun aux portraits encadrés. */
+export const CSS_CADRE = `.idle-po{position:relative;display:block;line-height:0;align-self:center;justify-self:center;height:max-content}.idle-po>*{display:block}.idle-po::after{content:'';position:absolute;inset:calc(50% - var(--k) * 50%);background:var(--cad) center/contain no-repeat;pointer-events:none}`;
 
 /** Fenêtres de héros (où le sélecteur 2C apparaît). */
 const FEN_HEROS = new Set<Mode>(['inv', 'car', 'sorts', 'job', 'elevage', 'bestiaire', 'succes', 'dofus', 'tresor', 'idoles', 'garde', 'art', 'forge']);
@@ -91,7 +97,7 @@ const CSS = `
 #imf .solde{display:flex;gap:14px;flex-wrap:wrap;padding:6px 10px;border-radius:8px;background:#232733;font-size:12.5px}#imf .solde em{font-style:normal;color:#e6b85c;font-weight:700}
 #imf .cadres{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 #imf .cad{display:grid;justify-items:center;gap:6px;padding:10px 6px;border-radius:8px;background:#1c1f29;text-align:center;font-size:12px}
-#imf .cad i{width:46px;height:46px;border-radius:50%;background:#2b3040}
+#imf .cad .idle-po{margin:16px 0 14px}#imf .cad i{display:block;width:46px;height:46px;border-radius:50%;background:#2b3040}
 #imf .cad.on{box-shadow:inset 0 0 0 1px #b9e54b}
 #imf .msg{color:#b9e54b;min-height:1.2em}
 #imf h4{margin:6px 0 0;font:400 13px Rowdies,Lexend,sans-serif;color:#c9a35a}
@@ -121,7 +127,7 @@ export class IdleMenus {
   private distant: { cle: string; t: number; html: string } | null = null;
 
   constructor(private world: World, private o: OptionsMenus) {
-    this.style = document.createElement('style'); this.style.textContent = CSS; document.head.appendChild(this.style);
+    this.style = document.createElement('style'); this.style.textContent = CSS + CSS_CADRE; document.head.appendChild(this.style);
     this.root = document.createElement('div'); this.root.id = 'imf'; this.root.hidden = true; document.body.appendChild(this.root);
     this.root.addEventListener('click', e => this.clic(e));
     this.root.addEventListener('change', e => this.changer(e));
@@ -265,9 +271,9 @@ export class IdleMenus {
     if (on === 'cadres') {
       const A = BOUTIQUE_OGRINES.articles;
       return `${solde}<p class="mini">Un cadre autour des portraits du groupe. Payé en Ogrines du compte (codes cadeaux et événements, jamais d'argent réel).</p>
-        <div class="cadres">${Object.entries(CADRES).map(([k, ombre]) => {
+        <div class="cadres">${Object.keys(CADRES).map((k) => {
           const id = `c${k}`, a = A[id], a2 = !!B?.achats.includes(id);
-          return `<div class="cad ${e.boutique.cadre === k ? 'on' : ''}"><i style="box-shadow:${ombre}"></i><b>${esc(a?.nom ?? k)}</b>
+          return `<div class="cad ${e.boutique.cadre === k ? 'on' : ''}">${portrait('<i></i>', k)}<b>${esc(a?.nom ?? k)}</b>
             ${a2 ? (e.boutique.cadre === k ? '<button type="button" class="g" data-cadre="">Retirer</button>' : `<button type="button" data-cadre="${k}">Mettre</button>`)
               : `<button type="button" data-art="${id}" ${co ? '' : 'disabled'}>${a?.prix ?? '?'} Ogrines</button>`}</div>`;
         }).join('')}</div>${co ? '' : '<p class="mini">Connecte-toi avec Discord (accueil, bouton du compte) pour acheter.</p>'}`;
