@@ -290,7 +290,13 @@ export function ajouterOrdre(w: World, p: Player, o: Ordre, enTete = false): boo
   if (!p.pilote) p.pilote = nouveauPilote(p, []);
   const e = p.pilote;
   if (e.file.length >= tailleFile(e)) return false;
+  // un ordre court (vendre, coffre, fabriquer) ajouté derrière une chasse ou une récolte sans fin ne serait jamais joué :
+  // il passe devant elle, et elle reprend après (2026-12-01, « l'ordre du dépôt au coffre ne fonctionne pas »)
+  const court = o.k === 'vendre' || o.k === 'coffre' || o.k === 'fabriquer';
+  const sansFin = court && !enTete ? e.file.findIndex(x => (x.k === 'chasser' || x.k === 'recolter') && !Object.values(x.fin).some(v => v != null)) : -1;
+  if (sansFin === 0) enTete = true;
   if (enTete) { e.file.unshift(o); e.cours = null; e.cible = null; e.voie = null; }
+  else if (sansFin > 0) e.file.splice(sansFin, 0, o);
   else e.file.push(o);
   noter(e, `${enTete ? 'Tout de suite' : 'Ajouté'} : ${nomOrdre(w, o)}`, 'ordre');
   return true;
@@ -1111,13 +1117,17 @@ function deposer(w: World, p: Player, e: EtatPilote, o: Extract<Ordre, { k: 'cof
   if (c.phase === 'voyage') {
     if ((c.t -= dt) > 0) return ici(p);
     const I = w.opts.items, seuil = RARITIES.indexOf(o.min);
-    const l = p.bag.filter(it => RARITIES.indexOf(it.rarity) >= seuil && !I?.equipment[it.id]?.familier && !w.meilleurQuePorte(it));
+    // Diablofus Idle : les compagnons suivent le chef sans prendre d'ordres ; quand le chef range, tout le groupe range (2026-12-01)
+    const sacs = w.players[0] === p ? w.players.filter(q => q === p || q.pilote?.idle?.compagnon) : [p];
     let n = 0, refus = 0;
-    for (const it of l) {
-      const onglet = w.coffre.onglets.find(t => t.length < COFFRE.places);
-      if (!onglet) { refus++; it.cadenas = false; continue; }
-      const i = p.bag.indexOf(it); if (i < 0) continue;
-      onglet.push(p.bag.splice(i, 1)[0]); n++;
+    for (const q of sacs) {
+      const l = w.commeJoueur(q, () => q.bag.filter(it => RARITIES.indexOf(it.rarity) >= seuil && !I?.equipment[it.id]?.familier && !w.meilleurQuePorte(it)));
+      for (const it of l) {
+        const onglet = w.coffre.onglets.find(t => t.length < COFFRE.places);
+        if (!onglet) { refus++; it.cadenas = false; continue; }
+        const i = q.bag.indexOf(it); if (i < 0) continue;
+        onglet.push(q.bag.splice(i, 1)[0]); n++;
+      }
     }
     if (n) w.emit({ k: 'coffre' });
     noter(e, `Coffre : ${n} objet${n > 1 ? 's' : ''} rangé${n > 1 ? 's' : ''}${refus ? `, coffre plein : ${refus} à vendre` : ''}`, 'butin');

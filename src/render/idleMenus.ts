@@ -175,11 +175,11 @@ export class IdleMenus {
       const e = q.pilote, auto = e?.reglages.equiperAuto !== false;
       const d = barre(`<span class="t">Idle :</span><button type="button" data-a="mieux">Équiper le meilleur</button>
         <label title="Le héros met seul ce qui vaut mieux (les légendaires : il te demande)"><input type="checkbox" data-a="auto" ${auto ? 'checked' : ''}>Équiper seul</label>
-        <button type="button" class="g" data-a="coffre" title="Ordre : ranger au coffre partagé l'équipement Rare et mieux">Déposer au coffre</button>`);
+        <button type="button" class="g" data-a="coffre" title="Tout de suite : le groupe range au coffre partagé l'équipement du sac (sauf le cadenassé et ce qui vaut mieux que le porté), puis reprend son ordre">Déposer au coffre</button>`);
       d.addEventListener('click', ev => {
         const a = (ev.target as HTMLElement).dataset.a;
         if (a === 'mieux') { const n = equiperLeMieux(w, q); this.o.dire(n ? `${n} objet${n > 1 ? 's' : ''} équipé${n > 1 ? 's' : ''}` : 'Rien de mieux dans le sac'); this.o.sauver(); this.o.windows.refresh(); }
-        else if (a === 'coffre') this.o.dire(ajouterOrdre(w, this.chef, { k: 'coffre', min: 'rare', vendre: false }) ? 'Ordre ajouté : Déposer au coffre' : 'La file est pleine');
+        else if (a === 'coffre') this.o.dire(ajouterOrdre(w, this.chef, { k: 'coffre', min: 'commun', vendre: false }, true) ? 'Le groupe part ranger au coffre' : 'La file est pleine');
       });
       d.addEventListener('change', ev => { const t = ev.target as HTMLInputElement; if (t.dataset.a === 'auto' && e) { e.reglages.equiperAuto = t.checked; this.o.sauver(); } });
     } else if (mode === 'car') {
