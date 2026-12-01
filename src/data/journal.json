@@ -2672,6 +2672,7 @@
         ],
         "Corrections": [
           "Diablofus en ordres : l'ancienne adresse mène maintenant à Diablofus Idle.",
+          "Accueil : un bouton « Diablofus Idle » en haut à droite mène au jeu idle.",
           "Pilote : le héros ne frappe plus dans le vide en courant et n'attire plus un monstre déjà au contact."
         ],
         "En coulisses": [
