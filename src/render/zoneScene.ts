@@ -188,6 +188,9 @@ export class ZoneScene extends Phaser.Scene {
   private idleMenus: IdleMenus | null = null;
   /** Hors ligne en cours de calcul (ou fini, la scène va repartir) : la sauvegarde ne doit plus écrire le monde affiché. */
   private horsLigne = false;
+  /** « Idle en jeu : » 4A : la partie est figée le temps que le groupe se reforme (les fiches viennent d'être changées
+   *  hors de la scène : plus aucune sauvegarde ne doit les écraser, même à la fermeture de la scène). */
+  private figee = false;
   private vitrineT = 0;
   /** Accueil 8B : essai d'une classe, 60 s dans les Champs d'Astrub, sans perso ni sauvegarde (sexe choisi, temps écoulé). */
   private essai: { sexe: 'm' | 'f'; t: number; averti: boolean } | null = null;
@@ -360,7 +363,7 @@ export class ZoneScene extends Phaser.Scene {
     this.depart = false; this.rideau = null; this.arriveePar = data?.par ?? null;
     this.essai = data?.essai ? { sexe: data.essai, t: 0, averti: false } : null;
     this.apparenceEssai = data?.apparence;
-    this.vitrine = !!data?.vitrine; this.vitrineT = 0; this.sauveT = 0; this.mortDefinitive = false;
+    this.vitrine = !!data?.vitrine; this.vitrineT = 0; this.sauveT = 0; this.mortDefinitive = false; this.figee = false;
     this.slot = data?.slot ?? -1;
     this.perso = this.slot >= 0 ? lirePersos()[this.slot] : null;
     // Accueil 4A/4C : résumé du perso et nouvelle « dernière partie » ; Bestiaire du compte (1A)
@@ -767,7 +770,7 @@ export class ZoneScene extends Phaser.Scene {
           const ih = this.idleHud = new IdleHud(this.world, {
             slots, noms, sexes: slots.map(s => persos[s]?.sexe ?? 'm'),
             suivre: i => { const q = this.world.players[i]; if (q) this.cameras.main.startFollow(this.viewOf(q).sprite, true, 0.12, 0.12, 0, 30); menus?.suivre(i); },
-            menu: onglet => { noterReprise(null); this.sauver(); this.game.events.emit('accueil', undefined, onglet); },
+            menu: onglet => { menus?.fermer(); this.windows?.close(); this.game.events.emit('idle-fenetre', onglet); },
             fenetre: f => { menus?.fermer(); this.windows?.toggle(f); },
             idle: f => menus?.basculer(f),
             carte: () => { menus?.fermer(); this.windows?.close(); this.carte?.basculer(); },
@@ -922,7 +925,7 @@ export class ZoneScene extends Phaser.Scene {
       const j = this.world.opts.aujourdhui; t.jour = j && j !== jourDuPC() ? j : undefined;   // Outil test 5A
       sauverTest(t); return;
     }
-    if (!this.perso || this.slot < 0 || this.mortDefinitive || !this.world || this.horsLigne) return;
+    if (!this.perso || this.slot < 0 || this.mortDefinitive || !this.world || this.horsLigne || this.figee) return;
     const p = this.perso;
     p.etat = exporterJoueur(this.world); p.maj = Date.now();
     if (this.ordres) sauverOrdres(this.world, p, this.slot, document.hidden || this.depart);
@@ -959,6 +962,29 @@ export class ZoneScene extends Phaser.Scene {
     this.essaiMonde = t;
     this.hud.toast(seul ? 'Ta partie passe sur le serveur' : 'Tu rejoins le monde de ton groupe');
     Coop.mondeGroupe(this.zoneId, { jeton: j, emplacement: this.slot }, seul);
+  }
+  /** « Idle en jeu : » : enregistre tout de suite (avant qu'une fenêtre d'Idle change les fiches des héros). */
+  sauverMaintenant() { this.sauver(); }
+  /** Recalcule les bonus d'Idle (rôles, règles, Recherche) sans relancer la partie. */
+  majBonusIdle() { if (this.groupeIdle && this.world) majBonus(this.world, this.groupeIdle); }
+  /** Une partie avec un héros tourne (pas la vitrine de l'accueil). */
+  get enPartie() { return !!this.perso && !this.vitrine && this.slot >= 0; }
+  /** « Idle en jeu : » 4A+4B : le groupe se reforme sur place après un changement des fiches (chef, membres, renaissance,
+   *  expédition) : plus de sauvegarde, lumière sur le héros qui renaît, fondu court, et la scène repart avec ce chef. */
+  reformer(slot: number, renait?: number) {
+    if (this.figee) return;
+    this.figee = true;
+    const i = renait != null ? (this.groupeIdle ?? [this.slot]).indexOf(renait) : -1, q = i >= 0 ? this.world.players[i] : null;
+    const partir = () => this.cameras.main.fadeOut(350, 0, 0, 0, (_c: unknown, t: number) => { if (t >= 1) this.scene.restart({ slot }); });
+    if (!q) { this.idleHud?.dire('Le groupe se reforme…'); partir(); return; }
+    this.idleHud?.dire('Renaissance !');
+    const sp = this.viewOf(q).sprite, x = sp.x, y = sp.y;
+    const g = this.add.graphics().setDepth(sp.depth + 1).setBlendMode(Phaser.BlendModes.ADD);
+    g.fillStyle(0xffe9a8, 0.55); g.fillRect(-26, -900, 52, 900);
+    g.fillStyle(0xfff6d6, 0.9); g.fillEllipse(0, 0, 150, 56);
+    g.setPosition(x, y).setScale(0.2, 1).setAlpha(0);
+    this.tweens.add({ targets: g, alpha: 1, scaleX: 1, duration: 450, ease: 'Sine.easeOut', yoyo: true, hold: 350, onComplete: () => { g.destroy(); partir(); } });
+    this.cameras.main.flash(500, 255, 240, 200);
   }
   /** Retour à l'écran d'accueil (main.ts relance la partie en vitrine). */
   private versAccueil(page?: 'persos') { noterReprise(null); this.sauver(); this.game.events.emit('accueil', page); }

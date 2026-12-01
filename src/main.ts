@@ -13,7 +13,7 @@ import { chargerReglages } from './render/ambiance';
 import { prevenirCarteGraphique } from './render/fluidite';
 import { adresseLadder } from './render/ladder';
 import { MODE_ORDRES, MODE_IDLE } from './render/modeOrdres';
-import { IdleAccueil, type Onglet } from './render/idleAccueil';
+import { IdleAccueil, demarrageIdle, type Onglet } from './render/idleAccueil';
 import { demarrerManette, reglerControles } from './render/manette';
 import { noterReprise, reglerModeConsole, repriseEnAttente } from './render/console';
 import { brancherMiseAJour } from './render/miseAJour';
@@ -83,25 +83,42 @@ function demarrer() {
   const reprise = dev || lad ? null : repriseEnAttente();
   // « Ordres téléphone : » 13A, 14A : bouton de notification ou raccourci de l'icône (#action=…) : droit dans la partie du dernier perso
   const action = MODE_ORDRES && /action=\w+/.test(location.hash) ? dernier() : null;
-  const persoRepris = reprise != null && lirePersos()[reprise] ? reprise : action != null && lirePersos()[action] ? action : null;
+  // « Idle en jeu : » 1A : Diablofus Idle part droit en jeu avec le chef du groupe (l'accueil ne sert plus qu'au tout premier héros)
+  const chefIdle = MODE_IDLE && !dev && !lad ? demarrageIdle() : null;
+  const persoRepris = reprise != null && lirePersos()[reprise] ? reprise : action != null && lirePersos()[action] ? action : chefIdle;
   if (persoRepris != null) { prendreSecours(); ZoneScene.clicJouer = performance.now(); }
   game.scene.add('zone', ZoneScene, true, dev ? {} : persoRepris != null ? { slot: persoRepris } : { vitrine: true });
   const zone = () => game.scene.getScene('zone') as ZoneScene;
-  const accueil = new Accueil(slot => { accueil.hide(); ZoneScene.clicJouer = performance.now(); zone().scene.restart({ slot }); },
+  // « Idle en jeu : » 5A : un héros tout juste créé rejoint le groupe, et on repart en jeu avec le chef
+  const accueil = new Accueil(slot => { accueil.hide(); ZoneScene.clicJouer = performance.now(); zone().scene.restart({ slot: MODE_IDLE ? demarrageIdle() ?? slot : slot }); },
     // Accueil 8B : essayer une classe 60 s dans les Champs d'Astrub, puis retour à la création
     (classe, sexe, apparence) => { accueil.hide(); zone().scene.restart({ classe, zone: 'champs-astrub', essai: sexe, apparence }); });
   accueil.onOptions = () => zone().ouvrirOptions();
   // Diablofus Idle (4A + 4B) : son propre accueil ; celui de Diablofus ne sert plus qu'à créer un héros et au compte Discord
   const idle = MODE_IDLE ? new IdleAccueil({
     jouer: slot => { idle!.hide(); accueil.hide(); ZoneScene.clicJouer = performance.now(); zone().scene.restart({ slot }); },
-    creer: () => { idle!.hide(); accueil.show('creation'); },
+    creer: () => { idle!.hide(); if (zone().enPartie) zone().scene.restart({ vitrine: true }); accueil.show('creation'); },
     options: () => zone().ouvrirOptions(),
     compte: () => { idle!.hide(); accueil.show('persos'); },
+    enPartie: () => zone().enPartie,
+    sauverJeu: () => zone().sauverMaintenant(),
+    reformer: (slot, renait) => zone().reformer(slot, renait),
+    majBonus: () => zone().majBonusIdle(),
   }) : null;
-  if (idle) accueil.versIdle = () => idle.show();
-  game.events.on('accueil', (page?: 'creation' | 'persos', onglet?: Onglet) => { noterReprise(null); void Compte.toutEnvoyer(); zone().scene.restart({ vitrine: true }); if (idle && !page) idle.show(onglet); else accueil.show(page ?? 'accueil'); });
+  // Idle : sans héros, page de bienvenue (6B) ; avec, retour direct en jeu
+  const versJeuIdle = () => { const c = demarrageIdle(); if (c == null) { zone().scene.restart({ vitrine: true }); idle!.bienvenue(); } else { ZoneScene.clicJouer = performance.now(); zone().scene.restart({ slot: c }); } };
+  if (idle) {
+    accueil.versIdle = () => versJeuIdle();
+    game.events.on('idle-fenetre', (onglet: Onglet) => idle.ouvrir(onglet));
+    if (chefIdle != null) idle.enArriere();
+  }
+  game.events.on('accueil', (page?: 'creation' | 'persos', onglet?: Onglet) => {
+    noterReprise(null); void Compte.toutEnvoyer();
+    if (idle && !page) { idle.hide(); if (onglet) { zone().scene.restart({ vitrine: true }); idle.show(onglet); } else versJeuIdle(); return; }
+    zone().scene.restart({ vitrine: true }); accueil.show(page ?? 'accueil');
+  });
   // Ladder (maquette « Ladder : » 1C) : diablofus.com/#ladder ouvre le classement, #ladder/Nom la fiche d'un perso
-  if (!dev) { if (lad) accueil.ouvrirLadder(lad.nom); else if (persoRepris == null) { if (idle) idle.show(); else accueil.show(); } }
+  if (!dev) { if (lad) accueil.ouvrirLadder(lad.nom); else if (persoRepris == null) { if (idle) idle.bienvenue(); else accueil.show(); } }
   addEventListener('hashchange', () => { const l = adresseLadder(); if (l && accueil.visible) accueil.ouvrirLadder(l.nom); });
 
   // Accès console / tests automatisés

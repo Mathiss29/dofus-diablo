@@ -35,7 +35,32 @@ const OBJETS = (APPARATS as unknown as { objets: Record<string, { name: string }
 const NOMS_COMPTEURS: Record<string, string> = { donjonsGroupe: 'donjons en groupe', renaissances: 'renaissance', bossMonde: 'boss du monde', contrats: 'contrats du jour' };
 const duree = (ms: number) => { const m = Math.max(0, Math.round(ms / 60e3)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
 
-export interface OptionsIdle { jouer: (slot: number) => void; creer: () => void; options: () => void; compte: () => void }
+export interface OptionsIdle {
+  jouer: (slot: number) => void; creer: () => void; options: () => void; compte: () => void;
+  /** « Idle en jeu : » la partie qui tourne derrière les fenêtres : l'enregistrer avant de changer les fiches, la relancer
+   *  avec le groupe reformé (4A, lumière 4B sur le héros qui renaît), recalculer les bonus sans la relancer. */
+  enPartie: () => boolean; sauverJeu: () => void; reformer: (slot: number, renait?: number) => void; majBonus: () => void;
+}
+const TITRES: Record<Onglet, string> = { accueil: 'Diablofus Idle', groupe: 'Groupe et rôles', objectifs: 'Objectifs', renaissance: 'Renaissance', journal: 'Journal' };
+
+/** « Idle en jeu : » 1A : à l'ouverture, on part droit en jeu. Range le groupe (nouveaux héros, contrats du jour) et donne
+ *  le chef à lancer, ou null s'il n'y a encore aucun héros (6B : page de bienvenue). */
+export function demarrageIdle(): number | null {
+  const e = lireEtatIdle(), persos = lirePersos();
+  rangerGroupe(e);
+  sauverEtatIdle(e);
+  const chef = ensemble(e)[0] ?? e.groupe.membres[0] ?? persos.findIndex(p => p);
+  return chef != null && chef >= 0 && persos[chef] ? chef : null;
+}
+/** Remet le groupe d'aplomb : plus de héros disparus, les nouveaux héros entrent tant qu'il reste des places, contrats du jour. */
+function rangerGroupe(e: EtatIdle) {
+  const persos = lirePersos(), n = places(e);
+  e.groupe.membres = e.groupe.membres.filter(s => persos[s]);
+  e.groupe.detaches = e.groupe.detaches.filter(s => e.groupe.membres.includes(s));
+  for (let s = 0; s < persos.length && e.groupe.membres.length < n; s++) if (persos[s] && !e.groupe.membres.includes(s) && !e.vus[`entre${s}`]) { e.groupe.membres.push(s); e.vus[`entre${s}`] = { tues: 0, donjons: 0, niveaux: 0, kamas: 0, ordres: 0, elites: 0 }; }
+  e.groupe.membres = e.groupe.membres.slice(0, n);
+  renouveler(e, jourIdle());
+}
 
 export class IdleAccueil {
   private root: HTMLDivElement;
@@ -53,11 +78,26 @@ export class IdleAccueil {
     const st = document.createElement('style'); st.textContent = CSS + CSS_CADRE; document.head.appendChild(st);
     this.root.addEventListener('click', e => this.clic(e));
     this.root.addEventListener('change', e => this.change(e));
+    addEventListener('keydown', e => { if (e.key === 'Escape' && this.visible && this.enJeu) { this.hide(); e.stopPropagation(); } }, true);
     Compte.ecouter(() => { if (!this.root.hidden) this.render(); });
     setInterval(() => { const el = this.root.hidden ? null : this.root.querySelector<HTMLElement>('[data-vivant]'); if (el) { const h = this.vivant(); if (h !== el.innerHTML) el.innerHTML = h; } }, 20_000);
   }
   get visible() { return !this.root.hidden; }
-  hide() { this.root.hidden = true; }
+  /** « Idle en jeu : » 3B : fenêtre ouverte par-dessus la partie (Groupe, Objectifs, Renaissance ou Journal). */
+  private enJeu = false;
+  hide() { this.root.hidden = true; this.confirmer = null; }
+  /** Ouvre une fenêtre d'Idle en jeu ; la même ferme si elle était déjà ouverte. */
+  ouvrir(onglet: Onglet) {
+    if (this.visible && this.enJeu && this.onglet === onglet) { this.hide(); return; }
+    this.enJeu = true; this.note = ''; this.show(onglet);
+  }
+  /** Rattrape les héros détachés et reprend l'état du compte, sans rien montrer (ouverture directe en jeu). */
+  enArriere() {
+    this.rattraperDetaches();
+    if (!this.recu) { this.recu = true; recupererEtatIdle().then(c => { if (c && this.visible) this.render(); }); }
+  }
+  /** Page de bienvenue (6B) : seulement tant qu'il n'y a aucun héros. */
+  bienvenue() { this.enJeu = false; this.show('accueil'); }
   show(onglet?: Onglet) {
     if (onglet) this.onglet = onglet;
     this.root.hidden = false;
@@ -70,18 +110,10 @@ export class IdleAccueil {
     if (!this.recu) { this.recu = true; recupererEtatIdle().then(c => { if (c && this.visible) this.render(); }); }
   }
 
-  /** Remet le groupe d'aplomb : plus de héros disparus, les nouveaux héros entrent tant qu'il reste des places, contrats du jour. */
-  private ranger(e: EtatIdle) {
-    const persos = lirePersos(), n = places(e);
-    e.groupe.membres = e.groupe.membres.filter(s => persos[s]);
-    e.groupe.detaches = e.groupe.detaches.filter(s => e.groupe.membres.includes(s));
-    for (let s = 0; s < persos.length && e.groupe.membres.length < n; s++) if (persos[s] && !e.groupe.membres.includes(s) && !e.vus[`entre${s}`]) { e.groupe.membres.push(s); e.vus[`entre${s}`] = { tues: 0, donjons: 0, niveaux: 0, kamas: 0, ordres: 0, elites: 0 }; }
-    e.groupe.membres = e.groupe.membres.slice(0, n);
-    renouveler(e, jourIdle());
-  }
+  private ranger(e: EtatIdle) { rangerGroupe(e); }
 
   /** Les héros détachés (2C) jouent leur propre file : leur absence est rattrapée ici, un par un, dans le fil à part. */
-  private async rattraperDetaches() {
+  async rattraperDetaches() {
     const e = lireEtatIdle();
     for (const s of e.groupe.detaches) {
       const p = lirePersos()[s];
@@ -118,7 +150,15 @@ export class IdleAccueil {
     const pastille = (o: Onglet | 'options') => o === 'groupe' && this.conseillees(e).length ? '<i class="pt"></i>'
       : o === 'accueil' && [...e.contrats.liste, ...e.defis.liste].some(c => c.fait >= c.n && !c.pris) ? '<i class="pt"></i>' : '';
     const sur = this.onglet === 'groupe' || this.onglet === 'objectifs' || this.onglet === 'renaissance' ? 'groupe' : this.onglet;
-    this.root.classList.toggle('lance', this.onglet === 'accueil');
+    this.root.classList.toggle('lance', !this.enJeu && this.onglet === 'accueil');
+    this.root.classList.toggle('jeu', this.enJeu);
+    if (this.enJeu) {
+      this.root.innerHTML = `<div class="haut"><b class="titreF">${TITRES[this.onglet]}</b><div class="eclats" title="Éclats temporels">⧗ ${nf(e.eclats)}</div>
+          <button type="button" class="petit" data-a="fermer" title="Fermer (Échap)">✕</button></div>
+        <div>${this.note ? `<div class="note">${esc(this.note)}</div>` : ''}</div><main>${corps}</main>
+        ${this.confirmer != null ? this.modaleRenaissance(e, this.confirmer) : ''}`;
+      return;
+    }
     this.root.innerHTML = `<div class="haut"><img class="logo" src="${v('assets/logo/idle-logo.webp')}" alt="Diablofus Idle">
         <div class="eclats" title="Éclats temporels">⧗ ${nf(e.eclats)}</div>
         <a class="diablofus" href="./" title="Le jeu d'action, avec les mêmes héros"><span class="long">Jouer à </span>Diablofus</a>
@@ -145,6 +185,7 @@ export class IdleAccueil {
 
   /** Héros : le groupe, les objectifs et la renaissance (7A : un seul onglet en bas). */
   private sousOnglets(): string {
+    if (this.enJeu) return '';
     const e = lireEtatIdle(), n = this.conseillees(e).length;
     return `<div class="sousO">${([['groupe', 'Groupe et rôles'], ['objectifs', 'Objectifs'], ['renaissance', 'Renaissance']] as [Onglet, string][]).map(([k, t]) =>
       `<button type="button" data-onglet="${k}" class="${k === this.onglet ? 'on' : ''}">${t}${k === 'renaissance' && n ? ' <i class="pt"></i>' : ''}</button>`).join('')}</div>`;
@@ -180,7 +221,9 @@ export class IdleAccueil {
     const nomChef = chef != null ? persos[chef]?.nom : null;
     return `<div class="lanceur"><div class="gauche">
         <div class="titre"><span class="sous">${hs.length ? `Ton groupe · ${g.length} héros` : 'Bienvenue'}</span><h2>${nomChef ? `De retour, ${esc(nomChef)} !` : 'Crée ton premier héros'}</h2></div>
-        <div class="grands">${cartes}${vides}</div>
+        ${hs.length ? `<div class="grands">${cartes}${vides}</div>` : `<div class="absence" style="display:grid;gap:6px;padding:14px 16px"><b>Ton groupe de héros joue pour toi.</b>
+          <span>Donne-leur des ordres (chasser, donjons, quêtes, récolter), ils jouent seuls dans le Monde des Douze, même quand tu n'es pas là.</span>
+          <span>Jusqu'à 4 héros ensemble, la renaissance dès le niveau 50, et des contrats chaque jour.</span></div>`}
         ${absence}
         <div class="go"><button type="button" class="reprendre" data-a="${chef != null ? 'jouer' : 'creer'}" ${chef != null ? `data-slot="${chef}"` : ''}>${chef != null ? 'Reprendre' : 'Créer un héros'}</button>
           <button type="button" data-onglet="groupe">Héros et groupe</button></div></div>
@@ -295,6 +338,18 @@ export class IdleAccueil {
     for (const s of verifierSucces(e)) this.note = `Succès de groupe : ${s.nom} (+${s.eclats} ⧗)`;
     if (typeof n === 'string') this.note = n;
     sauverEtatIdle(e, true); this.render();
+    if (this.enJeu && this.o.enPartie()) this.o.majBonus();
+  }
+  /** Change le groupe ou les fiches pendant que la partie tourne (4A) : on l'enregistre d'abord, on change, puis le groupe
+   *  se reforme sur place autour du chef (fondu court, lumière sur le héros qui renaît). Hors partie : simple changement. */
+  private recomposer(f: (e: EtatIdle) => string | void, renait?: number) {
+    const jeu = this.enJeu && this.o.enPartie();
+    if (jeu) this.o.sauverJeu();
+    this.changer(f);
+    if (!jeu) return;
+    const e = lireEtatIdle(), chef = ensemble(e)[0] ?? e.groupe.membres[0];
+    this.hide();
+    if (chef != null) this.o.reformer(chef, renait);
   }
   private clic(ev: Event) {
     const t = (ev.target as HTMLElement).closest<HTMLElement>('button, [data-onglet]');
@@ -307,26 +362,29 @@ export class IdleAccueil {
       return `+${r.eclats} Éclats temporels${r.kamas ? `, +${nf(r.kamas)} kamas` : ''}`;
     });
     if (d.rang) return this.changer(e => { monterRang(e, d.rang!); });
-    if (d.chef) return this.changer(e => { const s = +d.chef!; e.groupe.membres = [s, ...e.groupe.membres.filter(x => x !== s)]; e.groupe.detaches = e.groupe.detaches.filter(x => x !== s); });
-    if (d.detacher) return this.changer(e => { const s = +d.detacher!; e.groupe.detaches = e.groupe.detaches.includes(s) ? e.groupe.detaches.filter(x => x !== s) : [...e.groupe.detaches, s]; });
-    if (d.retirer) return this.changer(e => { const s = +d.retirer!; e.groupe.membres = e.groupe.membres.filter(x => x !== s); e.groupe.detaches = e.groupe.detaches.filter(x => x !== s); });
-    if (d.ajouter) return this.changer(e => { const s = +d.ajouter!; if (e.groupe.membres.length < places(e) && !e.groupe.membres.includes(s)) e.groupe.membres.push(s); });
+    if (d.chef) return this.recomposer(e => { const s = +d.chef!; e.groupe.membres = [s, ...e.groupe.membres.filter(x => x !== s)]; e.groupe.detaches = e.groupe.detaches.filter(x => x !== s); });
+    if (d.detacher) return this.recomposer(e => { const s = +d.detacher!; e.groupe.detaches = e.groupe.detaches.includes(s) ? e.groupe.detaches.filter(x => x !== s) : [...e.groupe.detaches, s]; });
+    if (d.retirer) return this.recomposer(e => { const s = +d.retirer!; e.groupe.membres = e.groupe.membres.filter(x => x !== s); e.groupe.detaches = e.groupe.detaches.filter(x => x !== s); });
+    if (d.ajouter) return this.recomposer(e => { const s = +d.ajouter!; if (e.groupe.membres.length < places(e) && !e.groupe.membres.includes(s)) e.groupe.membres.push(s); });
     if (d.renaitre) { this.confirmer = +d.renaitre; this.render(); return; }
     switch (d.a) {
-      case 'jouer': this.o.jouer(+d.slot!); return;
-      case 'creer': this.o.creer(); return;
+      case 'fermer': this.hide(); return;
+      case 'jouer':
+        if (this.enJeu && this.o.enPartie()) { this.o.sauverJeu(); this.hide(); this.o.reformer(+d.slot!); return; }
+        this.o.jouer(+d.slot!); return;
+      case 'creer': if (this.enJeu && this.o.enPartie()) this.o.sauverJeu(); this.hide(); this.o.creer(); return;
       case 'options': this.o.options(); return;
       case 'compte': if (Compte.etat === 'connecte') this.o.compte(); else Compte.connecter(); return;
       case 'rapportVu': return this.changer(e => { e.rapport = null; });
       case 'annuler': this.confirmer = null; this.render(); return;
       case 'renaitreOk': return this.renaitreConfirme();
       case 'reaffecter': return this.changer(e => { reaffecter(e); return 'Tous les Éclats sont revenus.'; });
-      case 'expedition': return this.changer(e => {
+      case 'expedition': return this.recomposer(e => {
         const don = this.root.querySelector<HTMLSelectElement>('[data-f="donjon"]')!.value, h = +this.root.querySelector<HTMLSelectElement>('[data-f="heures"]')!.value;
         const m = ensemble(e), persos = lirePersos(), niv = Math.round(m.reduce((a, s) => a + (persos[s]?.etat?.level ?? 1), 0) / Math.max(1, m.length));
         if (partirExpedition(e, m, don, h, niv, Date.now())) return `Le groupe part ${h} h vers ${don}.`;
       });
-      case 'rentrer': return this.changer(e => {
+      case 'rentrer': return this.recomposer(e => {
         const membres = e.expedition?.membres ?? [], r = rentrerExpedition(e); if (!r) return;
         const persos = lirePersos();
         for (const s of membres) {
@@ -347,21 +405,26 @@ export class IdleAccueil {
   private renaitreConfirme() {
     const s = this.confirmer; this.confirmer = null;
     if (s == null) return this.render();
+    if (this.enJeu && this.o.enPartie()) this.o.sauverJeu();
     const p = lirePersos()[s];
     if (!p?.etat) return this.render();
-    this.changer(e => {
+    this.recomposer(e => {
       const sorte = p.hardcore ? 'hardcore' : 'normal', coffre = lireCoffre(sorte);
       const r = renaitre(e, s, p.etat!, coffre, p.ordres, GAME_DATA.classes[p.classe]?.xpBase ?? 100);
       sauverCoffre(sorte, coffre);
       sauverPersoSeul(s, { ...p, etat: r.etat, ordres: r.pilote ?? undefined, maj: Date.now(), ordresQuitte: Date.now() });
       return `${p.nom} renaît ! +${nf(r.eclats)} Éclats temporels, ${r.ranges} objet${r.ranges > 1 ? 's' : ''} rangé${r.ranges > 1 ? 's' : ''} au coffre.`;
-    });
+    }, s);
   }
 }
 
 const CSS = `
 #idle{position:fixed;inset:0;z-index:29;display:grid;grid-template-rows:auto auto 1fr auto;background:radial-gradient(ellipse at 50% 0%,#2a2414,#12141b 70%);color:#e8e2d4;font:500 15px Lexend,Nunito,system-ui,sans-serif}
 #idle[hidden]{display:none}
+#idle.jeu{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1040px,94vw);height:min(84vh,880px);z-index:38;grid-template-rows:auto auto minmax(0,1fr);background:#16171bf7;border:2px solid #5a5034;border-radius:12px;box-shadow:0 18px 50px #000d}
+#idle.jeu .haut{padding:6px 12px}
+#idle.jeu .titreF{margin-right:auto;font:400 20px Rowdies,Lexend,sans-serif;color:#f4ead0}
+#idle.jeu main{max-width:none;padding:10px 14px 18px}
 #idle.lance{background:linear-gradient(90deg,#0b0c10f2 0%,#0b0c10d8 48%,#0b0c1066 78%,#0b0c1030 100%)}
 #idle.lance::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#2a2414,#12141b 70%);animation:idleFondu 1.2s 2.5s forwards;pointer-events:none}
 @keyframes idleFondu{to{opacity:0}}
