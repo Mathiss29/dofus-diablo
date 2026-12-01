@@ -13,7 +13,7 @@ import { chargerReglages } from './render/ambiance';
 import { prevenirCarteGraphique } from './render/fluidite';
 import { adresseLadder } from './render/ladder';
 import { MODE_ORDRES, MODE_IDLE } from './render/modeOrdres';
-import { IdleAccueil } from './render/idleAccueil';
+import { IdleAccueil, type Onglet } from './render/idleAccueil';
 import { demarrerManette, reglerControles } from './render/manette';
 import { noterReprise, reglerModeConsole, repriseEnAttente } from './render/console';
 import { brancherMiseAJour } from './render/miseAJour';
@@ -99,7 +99,7 @@ function demarrer() {
     compte: () => { idle!.hide(); accueil.show('persos'); },
   }) : null;
   if (idle) accueil.versIdle = () => idle.show();
-  game.events.on('accueil', (page?: 'creation' | 'persos') => { noterReprise(null); void Compte.toutEnvoyer(); zone().scene.restart({ vitrine: true }); if (idle && !page) idle.show(); else accueil.show(page ?? 'accueil'); });
+  game.events.on('accueil', (page?: 'creation' | 'persos', onglet?: Onglet) => { noterReprise(null); void Compte.toutEnvoyer(); zone().scene.restart({ vitrine: true }); if (idle && !page) idle.show(onglet); else accueil.show(page ?? 'accueil'); });
   // Ladder (maquette « Ladder : » 1C) : diablofus.com/#ladder ouvre le classement, #ladder/Nom la fiche d'un perso
   if (!dev) { if (lad) accueil.ouvrirLadder(lad.nom); else if (persoRepris == null) { if (idle) idle.show(); else accueil.show(); } }
   addEventListener('hashchange', () => { const l = adresseLadder(); if (l && accueil.visible) accueil.ouvrirLadder(l.nom); });

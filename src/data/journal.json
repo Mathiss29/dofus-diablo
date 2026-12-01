@@ -2650,10 +2650,20 @@
               "Diablofus Idle",
               "Apparats"
             ]
+          },
+          {
+            "titre": "Une interface pour Idle",
+            "phrase": "En jeu, Idle montre le groupe, l'ordre en cours et ses gains par heure, plus les contrats du jour.",
+            "details": "La barre de sorts et les menus de Diablofus laissent la place aux menus d'Idle et au bouton « Héros ». Un mode écran garde juste une fine barre.",
+            "icone": "perso",
+            "etiquettes": [
+              "Diablofus Idle"
+            ]
           }
         ],
         "Corrections": [
-          "Diablofus en ordres : l'ancienne adresse mène maintenant à Diablofus Idle."
+          "Diablofus en ordres : l'ancienne adresse mène maintenant à Diablofus Idle.",
+          "Pilote : le héros ne frappe plus dans le vide en courant et n'attire plus un monstre déjà au contact."
         ],
         "En coulisses": [
           "Le hors ligne calcule aussi les compagnons du groupe, en moins de temps par héros."
