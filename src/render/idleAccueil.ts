@@ -360,37 +360,40 @@ export class IdleAccueil {
 }
 
 const CSS = `
-#idle{position:fixed;inset:0;z-index:41;display:grid;grid-template-rows:auto auto 1fr auto;background:radial-gradient(ellipse at 50% 0%,#2a2414,#12141b 70%);color:#e8e2d4;font:500 15px Lexend,Nunito,system-ui,sans-serif}
+#idle{position:fixed;inset:0;z-index:29;display:grid;grid-template-rows:auto auto 1fr auto;background:radial-gradient(ellipse at 50% 0%,#2a2414,#12141b 70%);color:#e8e2d4;font:500 15px Lexend,Nunito,system-ui,sans-serif}
 #idle[hidden]{display:none}
-#idle.lance{background:linear-gradient(90deg,#0b0c10f5 0%,#0b0c10dd 45%,#0b0c1070 75%,#0b0c1040 100%)}
+#idle.lance{background:linear-gradient(90deg,#0b0c10f2 0%,#0b0c10d8 48%,#0b0c1066 78%,#0b0c1030 100%)}
+#idle.lance::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#2a2414,#12141b 70%);animation:idleFondu 1.2s 2.5s forwards;pointer-events:none}
+@keyframes idleFondu{to{opacity:0}}
 #idle.lance .haut{border-bottom-color:transparent}
-#idle.lance main{max-width:1320px}
+#idle.lance main{max-width:min(1700px,94vw);align-content:center;padding:2vh 2vw}
 #idle .diablofus{font:600 13px Lexend,sans-serif;color:#f4ead0;text-decoration:none;background:linear-gradient(#7a2018,#4a120c);border:1px solid #c9583a;border-radius:8px;padding:6px 12px}
-#idle .lanceur{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:24px;align-items:start}
-#idle .gauche{display:grid;gap:16px;align-content:start}
-#idle .titre h2{margin:2px 0 0;font:400 28px Rowdies,Lexend,sans-serif;color:#f4ead0;text-shadow:0 2px 8px #000}
-#idle .titre .sous{letter-spacing:.12em;text-transform:uppercase;font-size:12px;font-weight:700}
-#idle .grands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-#idle .gh{display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;padding:14px 10px 12px;border-radius:14px;background:#14161ee8;border:1px solid #3d4356;font:inherit;color:inherit}
+#idle .lanceur{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,24vw,440px);gap:clamp(20px,2.5vw,48px);align-items:center}
+#idle .gauche{display:grid;gap:clamp(14px,2.2vh,28px);align-content:start}
+#idle .titre h2{margin:2px 0 0;font:400 clamp(28px,2.8vw,52px) Rowdies,Lexend,sans-serif;color:#f4ead0;text-shadow:0 2px 8px #000}
+#idle .titre .sous{letter-spacing:.12em;text-transform:uppercase;font-size:clamp(12px,.85vw,15px);font-weight:700}
+#idle .grands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,22px)}
+#idle .gh{display:grid;justify-items:center;align-content:start;gap:clamp(4px,.5vh,8px);text-align:center;padding:clamp(14px,2vh,26px) 10px clamp(12px,1.8vh,22px);font-size:clamp(13px,.95vw,17px);border-radius:14px;background:#14161ee8;border:1px solid #3d4356;font:inherit;color:inherit}
 #idle .gh.chef{border-color:#c9a35a;box-shadow:0 0 18px #c9a35a33}
-#idle .gh img{width:76px;height:76px;object-fit:contain;border-radius:50%;background:#2a2c22;display:block}
-#idle .gh .idle-po{margin:26px 0 24px}
+#idle .gh img{width:clamp(76px,7vw,132px);height:clamp(76px,7vw,132px);object-fit:contain;border-radius:50%;background:#2a2c22;display:block}
+#idle .gh .idle-po{margin:clamp(26px,2.4vw,46px) 0 clamp(24px,2.2vw,42px)}
 #idle .gh>img{margin:6px 0}
-#idle .gh b{font-size:15px}
+#idle .gh b{font-size:clamp(15px,1.25vw,24px)}
 #idle .gh .barre{width:100%}
-#idle .gh .ordre{font-size:12px;color:#d8cfb4}
-#idle .gh .role{font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:#2b3040;border-radius:5px;padding:1px 7px}
-#idle .gh.vide,#idle .gh.verrou{border-style:dashed;background:#14161eb0;cursor:pointer;justify-content:center;align-content:center;min-height:200px}
-#idle .gh.vide>b,#idle .gh.verrou>b{font-size:26px;color:#8e8a78}
+#idle .gh .ordre{font-size:clamp(12px,.85vw,15px);color:#d8cfb4}
+#idle .gh .role{font-size:clamp(11px,.75vw,13px);letter-spacing:.06em;text-transform:uppercase;background:#2b3040;border-radius:5px;padding:1px 7px}
+#idle .gh.vide,#idle .gh.verrou{border-style:dashed;background:#14161eb0;cursor:pointer;justify-content:center;align-content:center;min-height:clamp(200px,24vh,320px)}
+#idle .gh.vide>b,#idle .gh.verrou>b{font-size:clamp(26px,2.2vw,40px);color:#8e8a78}
 #idle .gh.verrou .barre i{background:linear-gradient(90deg,#8a6a2a,#e6c47a)}
-#idle .absence{position:relative;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 40px 10px 14px;border-radius:12px;background:#1d2414e8;border:1px solid #5d7a2c;font-size:14px}
+#idle .absence{position:relative;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 40px 10px 14px;border-radius:12px;background:#1d2414e8;border:1px solid #5d7a2c;font-size:clamp(14px,1vw,18px)}
 #idle .absence b{color:#d3f46f}
 #idle .absence .fort{color:#ffc14d;font-weight:700}
 #idle .absence .lien{position:absolute;right:8px;top:6px}
 #idle .go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-#idle .reprendre{font:400 24px Rowdies,Lexend,sans-serif;padding:14px 48px;background:linear-gradient(#d3f46f,#a2d332);border:0;color:#1d2a06;border-radius:14px;box-shadow:0 6px 0 #5b7a17,0 10px 24px #000a}
-#idle .droite{display:grid;gap:12px}
-#idle .carte{display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:#14161ee8;border:1px solid #3d4356;font-size:14px}
+#idle .reprendre{font:400 clamp(24px,2.2vw,40px) Rowdies,Lexend,sans-serif;padding:clamp(14px,1.8vh,22px) clamp(48px,5vw,96px);background:linear-gradient(#d3f46f,#a2d332);border:0;color:#1d2a06;border-radius:14px;box-shadow:0 6px 0 #5b7a17,0 10px 24px #000a}
+#idle .droite{display:grid;gap:clamp(10px,1.6vh,20px)}
+#idle .go>button:not(.reprendre){font-size:clamp(14px,1vw,18px);padding:10px 18px}
+#idle .carte{display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:#14161ee8;border:1px solid #3d4356;font-size:clamp(14px,.95vw,17px)}
 #idle .carte .t{font-size:11px;font-weight:700;letter-spacing:.1em;color:#a7a28a}
 #idle .carte .l{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #idle .carte em{font-style:normal;color:#ffc14d;font-weight:700}
@@ -398,7 +401,7 @@ const CSS = `
 #idle .rouge{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e8665a;margin-right:6px;box-shadow:0 0 6px #e8665a}
 #idle .sousO{display:flex;gap:6px;flex-wrap:wrap}
 #idle .sousO button.on{background:#3a3424;border-color:#ffc14d;color:#ffc14d}
-@media (max-width:820px){#idle .lanceur{grid-template-columns:1fr}#idle .reprendre{flex:1}}
+@media (max-width:820px){#idle .lanceur{grid-template-columns:1fr}#idle .grands{grid-template-columns:repeat(2,minmax(0,1fr))}#idle .reprendre{flex:1}}
 #idle .haut{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid #3a3424}
 #idle .logo{height:56px;width:auto;margin-right:auto;filter:drop-shadow(0 4px 8px #000a)}
 #idle .eclats{font:400 18px Rowdies,Lexend,sans-serif;color:#7fe07a;text-shadow:0 0 8px #3c8a2c}
