@@ -1,12 +1,13 @@
 import type { World } from '../sim/world';
 import { exporterJoueur } from '../sim/sauvegarde';
 import { DONJONS_V1, exporterPilote, regleSac, type EtatPilote, type SauvePilote } from '../sim/pilote';
-import { finEstimee, reelDepuisJeu, type RapportHorsLigne } from '../sim/ordresPartie';
+import { finEstimee, reelDepuisJeu, type Compagnon, type RapportHorsLigne } from '../sim/ordresPartie';
 import { estimer } from '../sim/estimations';
 import type { Player } from '../sim/player';
 import type { Demande, Reponse } from './horsLigneWorker';
 import { v } from './assetUrl';
 import type { Perso } from './persos';
+import type { Coffre } from '../sim/coffre';
 import { envoyerOrdres, type AlertePush } from './ordresCompte';
 
 /** « Diablofus en ordres » côté scène : hors ligne au retour (calculé dans un fil à part), vrai Coach, et ce que la
@@ -47,10 +48,16 @@ function demander<K extends Reponse['k']>(d: Demande, attendu: K, avance?: (x: n
 }
 
 /** Le hors ligne : la partie du perso jouée `secondes` (par tranches) dans le fil à part. */
-export function horsLigneFil(w: World, classId: string, secondes: number, avance: (x: number) => void) {
+export function horsLigneFil(w: World, classId: string, secondes: number, avance: (x: number) => void, compagnons?: Compagnon[]) {
   const coffre = w.coffre;
   const p = w.players[0], pilote: SauvePilote = { ...exporterPilote(p.pilote!), pause: false };
-  return demander({ k: 'horsLigne', urls: urls(), zone: w.opts.zone, classId, seed: (Math.random() * 2 ** 32) >>> 0, etat: exporterJoueur(w), pilote, secondes, coffre }, 'horsLigne', avance);
+  const etat = w.commeJoueur(p, () => exporterJoueur(w));
+  return demander({ k: 'horsLigne', urls: urls(), zone: w.opts.zone, classId, seed: (Math.random() * 2 ** 32) >>> 0, etat, pilote, secondes, coffre, compagnons }, 'horsLigne', avance);
+}
+/** Diablofus Idle : le hors ligne d'un héros détaché (ou hors du groupe), depuis sa seule fiche, sans scène. */
+export function horsLigneFiche(perso: Perso, secondes: number, avance: (x: number) => void, coffre?: Coffre) {
+  const etat = perso.etat!, pilote: SauvePilote = { ...perso.ordres!, pause: false };
+  return demander({ k: 'horsLigne', urls: urls(), zone: etat.zone ?? 'incarnam', classId: perso.classe, seed: (Math.random() * 2 ** 32) >>> 0, etat, pilote, secondes, coffre }, 'horsLigne', avance);
 }
 /** Vrai Coach (8C) : le donjon rejoué depuis l'entrée avec trois réglages. */
 export function coachFil(w: World, classId: string, donjon: string) {

@@ -2589,6 +2589,76 @@
           "Arbre généalogique, races possibles des croisements et couples déjà possédés reliés au carnet des races."
         ]
       }
+    },
+    {
+      "date": "2026-12-01",
+      "titre": "Diablofus Idle devient un jeu à part",
+      "resume": "L'ancien « Diablofus en ordres » a sa propre adresse, un groupe de 2 à 4 héros, la renaissance et tout le monde jusqu'au niveau 200.",
+      "capture": "assets/journal/2026-12-01.webp",
+      "legende": "L'accueil de Diablofus Idle, 1er décembre 2026.",
+      "lignes": {
+        "Nouveautés": [
+          {
+            "titre": "Diablofus Idle",
+            "phrase": "Diablofus en ordres devient Diablofus Idle, un jeu à part sur diablofus.com/idle.",
+            "details": "Son logo, son icône, sa musique et son accueil avec des onglets en bas. Tes héros d'avant sont toujours là.",
+            "icone": "principale",
+            "etiquettes": [
+              "Diablofus Idle"
+            ]
+          },
+          {
+            "titre": "Un groupe de héros",
+            "phrase": "Jusqu'à 4 héros jouent ensemble sur la même carte, avec rôles et règles de groupe.",
+            "details": "Rempart, Dégâts, Soin ou Soutien, et jusqu'à +15 % d'XP pour un groupe varié. La 3e et la 4e place se gagnent par de longs objectifs.",
+            "icone": "perso",
+            "etiquettes": [
+              "Diablofus Idle",
+              "Groupe"
+            ]
+          },
+          {
+            "titre": "La renaissance",
+            "phrase": "Dès le niveau 50, fais renaître un héros quand tu veux contre des Éclats temporels.",
+            "details": "Il garde son record et gagne l'XP deux fois plus vite jusqu'à lui. Les Éclats se dépensent dans la Recherche, en 4 branches.",
+            "icone": "xp",
+            "etiquettes": [
+              "Diablofus Idle",
+              "Niveau 50"
+            ]
+          }
+        ],
+        "Le monde": [
+          {
+            "titre": "Tout le monde jusqu'au niveau 200",
+            "phrase": "Tes héros peuvent chasser dans 82 sous-zones, d'Astrub à Pandala.",
+            "details": "Là où le chemin à pied s'arrête, ils prennent le Zaap.",
+            "icone": "zaap",
+            "etiquettes": [
+              "Diablofus Idle",
+              "Niveau 200"
+            ]
+          }
+        ],
+        "Combat": [
+          {
+            "titre": "Contrats, défis et expéditions",
+            "phrase": "Trois contrats chaque jour, trois défis chaque semaine et des expéditions de 1 à 8 h.",
+            "details": "Les succès de groupe donnent des apparats que tu portes aussi dans Diablofus.",
+            "icone": "contrat",
+            "etiquettes": [
+              "Diablofus Idle",
+              "Apparats"
+            ]
+          }
+        ],
+        "Corrections": [
+          "Diablofus en ordres : l'ancienne adresse mène maintenant à Diablofus Idle."
+        ],
+        "En coulisses": [
+          "Le hors ligne calcule aussi les compagnons du groupe, en moins de temps par héros."
+        ]
+      }
     }
   ]
 }

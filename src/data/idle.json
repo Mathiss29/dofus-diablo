@@ -1,0 +1,96 @@
+{
+  "_": "Diablofus Idle (lignes « Ordres jeu : » et « Ordres jeu suite : », 2026-12-01) : groupe de héros, objectifs, contrats, défis, renaissance et Recherche. Lu par src/sim/idle.ts.",
+  "roles": {
+    "rempart": { "nom": "Rempart", "texte": "Ouvre le combat et prend les coups devant les autres." },
+    "degats": { "nom": "Dégâts", "texte": "Frappe la cible du groupe le plus fort possible." },
+    "soin": { "nom": "Soin", "texte": "Garde un œil sur les PV de chacun et soigne d'abord." },
+    "soutien": { "nom": "Soutien", "texte": "Reste en retrait et achève ce que les autres entament." }
+  },
+  "roleClasse": { "iop": "degats", "cra": "degats", "osamodas": "soutien", "sacrieur": "rempart", "forgelance": "rempart", "eniripsa": "soin", "enutrof": "soutien", "ecaflip": "degats", "sadida": "soutien" },
+  "regles": {
+    "groupes": { "nom": "Rester groupés", "texte": "Personne ne s'éloigne à plus de quelques pas du chef." },
+    "soigneur": { "nom": "Protéger le soigneur", "texte": "Les monstres qui frappent le soigneur passent avant tout." },
+    "boss": { "nom": "Tous sur le boss", "texte": "Élites et boss d'abord, pour tout le groupe." },
+    "repli": { "nom": "Repli sous 30 %", "texte": "Un héros sous 30 % de PV recule derrière le chef." },
+    "chacun": { "nom": "Chacun sa cible", "texte": "Les héros se répartissent les monstres au lieu de taper le même." },
+    "rempartDabord": { "nom": "Le Rempart ouvre", "texte": "Les autres attendent que le Rempart soit au contact.", "recherche": "g3" },
+    "achever": { "nom": "Achever les blessés", "texte": "Tout le groupe finit les monstres presque à terre.", "recherche": "g4" }
+  },
+  "reglesDepart": ["groupes", "soigneur", "boss"],
+  "groupe": { "max": 4, "depart": 2, "variete": 0.05, "varieteMax": 0.15, "laisse": 260, "laisseLarge": 520, "rappel": 1100 },
+  "objectifs": [
+    { "id": "slot3", "slot": 3, "nom": "Troisième héros", "texte": "Finir 3 donjons avec le groupe au complet.", "c": [{ "k": "donjonsGroupe", "n": 3 }] },
+    { "id": "slot4", "slot": 4, "nom": "Quatrième héros", "texte": "Une renaissance, un boss du monde vaincu et 50 contrats du jour.", "c": [{ "k": "renaissances", "n": 1 }, { "k": "bossMonde", "n": 1 }, { "k": "contrats", "n": 50 }] }
+  ],
+  "succes": [
+    { "id": "premiers-pas", "nom": "Premiers pas ensemble", "texte": "Vaincre 100 monstres en groupe.", "k": "tuesGroupe", "n": 100, "eclats": 5 },
+    { "id": "meute", "nom": "La meute", "texte": "Vaincre 2 000 monstres en groupe.", "k": "tuesGroupe", "n": 2000, "eclats": 20, "apparat": "23108" },
+    { "id": "donjon-1", "nom": "Première descente", "texte": "Finir un donjon en groupe.", "k": "donjonsGroupe", "n": 1, "eclats": 5 },
+    { "id": "donjon-25", "nom": "Habitués des profondeurs", "texte": "Finir 25 donjons en groupe.", "k": "donjonsGroupe", "n": 25, "eclats": 30, "apparat": "23109" },
+    { "id": "varie", "nom": "Quatre rôles", "texte": "Un groupe avec un Rempart, des Dégâts, un Soin et un Soutien.", "k": "rolesDifferents", "n": 4, "eclats": 15, "apparat": "23110" },
+    { "id": "expedition-1", "nom": "Bon voyage", "texte": "Revenir d'une expédition.", "k": "expeditions", "n": 1, "eclats": 5 },
+    { "id": "expedition-20", "nom": "Explorateurs", "texte": "Revenir de 20 expéditions.", "k": "expeditions", "n": 20, "eclats": 25, "apparat": "23111" },
+    { "id": "renaissance-1", "nom": "Le temps se plie", "texte": "Faire une renaissance.", "k": "renaissances", "n": 1, "eclats": 10, "apparat": "23112" },
+    { "id": "contrats-100", "nom": "Parole tenue", "texte": "Remplir 100 contrats du jour.", "k": "contrats", "n": 100, "eclats": 30, "apparat": "23113" },
+    { "id": "niveau-100", "nom": "Centenaire", "texte": "Un héros atteint le niveau 100.", "k": "niveauMax", "n": 100, "eclats": 20, "apparat": "21103" },
+    { "id": "niveau-200", "nom": "Au sommet", "texte": "Un héros atteint le niveau 200.", "k": "niveauMax", "n": 200, "eclats": 60, "apparat": "21104" },
+    { "id": "boss-monde", "nom": "Chasseurs de légende", "texte": "Vaincre un boss du monde.", "k": "bossMonde", "n": 1, "eclats": 15, "apparat": "29231" },
+    { "id": "defis-10", "nom": "Toujours plus", "texte": "Réussir 10 défis de la semaine.", "k": "defis", "n": 10, "eclats": 25, "apparat": "29232" }
+  ],
+  "contrats": [
+    { "k": "tues", "texte": "Vaincre {n} monstres", "n": [150, 300, 500], "eclats": [2, 3, 5], "kamas": [800, 1500, 2500] },
+    { "k": "donjons", "texte": "Finir {n} donjon{s}", "n": [1, 2, 3], "eclats": [3, 5, 7], "kamas": [1000, 2000, 3000] },
+    { "k": "niveaux", "texte": "Gagner {n} niveau{x}", "n": [1, 2, 4], "eclats": [2, 3, 5], "kamas": [600, 1200, 2000] },
+    { "k": "kamas", "texte": "Gagner {n} kamas", "n": [2000, 5000, 10000], "eclats": [2, 3, 5], "kamas": [0, 0, 0] },
+    { "k": "ordres", "texte": "Finir {n} ordre{s}", "n": [3, 5, 8], "eclats": [2, 3, 4], "kamas": [500, 1000, 1500] },
+    { "k": "elites", "texte": "Vaincre {n} élite{s} ou boss", "n": [5, 10, 20], "eclats": [3, 4, 6], "kamas": [800, 1500, 2500] }
+  ],
+  "contratsParJour": 3,
+  "defis": [
+    { "k": "tues", "texte": "Vaincre {n} monstres cette semaine", "n": 5000, "eclats": 25 },
+    { "k": "donjons", "texte": "Finir {n} donjons cette semaine", "n": 15, "eclats": 30 },
+    { "k": "niveaux", "texte": "Gagner {n} niveaux cette semaine", "n": 15, "eclats": 25 },
+    { "k": "contrats", "texte": "Remplir {n} contrats du jour", "n": 15, "eclats": 30 },
+    { "k": "expeditions", "texte": "Revenir de {n} expéditions", "n": 5, "eclats": 25 },
+    { "k": "elites", "texte": "Vaincre {n} élites ou boss", "n": 120, "eclats": 30 }
+  ],
+  "defisParSemaine": 3,
+  "renaissance": {
+    "niveauMin": 50,
+    "_": "Éclats temporels = base × (niveau / 50)^exposant, arrondi, + parDonjon × donjons finis depuis la dernière renaissance.",
+    "base": 10, "exposant": 3, "parDonjon": 2, "rattrapage": 100
+  },
+  "recherche": {
+    "branches": {
+      "remonter": { "nom": "Remonter vite", "couleur": "#6fa8dc" },
+      "butin": { "nom": "Butin", "couleur": "#c9a35a" },
+      "puissance": { "nom": "Puissance", "couleur": "#e8743b" },
+      "groupe": { "nom": "Groupe", "couleur": "#7fc47a" }
+    },
+    "noeuds": [
+      { "id": "r1", "b": "remonter", "nom": "Mémoire du sablier", "texte": "+10 % d'XP par rang.", "rangs": 5, "cout": 5, "e": { "sagesse": 10 } },
+      { "id": "r2", "b": "remonter", "nom": "Rattrapage", "texte": "Le rattrapage donne +25 % d'XP en plus par rang.", "rangs": 4, "cout": 10, "e": { "rattrapage": 25 } },
+      { "id": "r3", "b": "remonter", "nom": "Départ lancé", "texte": "Renaître 5 niveaux plus haut par rang.", "rangs": 4, "cout": 20, "e": { "depart": 5 } },
+      { "id": "r4", "b": "remonter", "nom": "Éclats affûtés", "texte": "+10 % d'Éclats à chaque renaissance par rang.", "rangs": 5, "cout": 25, "e": { "eclats": 10 } },
+      { "id": "b1", "b": "butin", "nom": "Flair", "texte": "+15 Prospection par rang.", "rangs": 5, "cout": 5, "e": { "prospection": 15 } },
+      { "id": "b2", "b": "butin", "nom": "Bourse pleine", "texte": "+10 % de kamas des contrats par rang.", "rangs": 5, "cout": 8, "e": { "kamasContrats": 10 } },
+      { "id": "b3", "b": "butin", "nom": "Coffres d'expédition", "texte": "+15 % de butin d'expédition par rang.", "rangs": 4, "cout": 15, "e": { "expeditionButin": 15 } },
+      { "id": "b4", "b": "butin", "nom": "Contrat en plus", "texte": "Un contrat du jour de plus.", "rangs": 1, "cout": 40, "e": { "contrats": 1 } },
+      { "id": "p1", "b": "puissance", "nom": "Force ancienne", "texte": "+20 Puissance par rang.", "rangs": 5, "cout": 5, "e": { "puissance": 20 } },
+      { "id": "p2", "b": "puissance", "nom": "Endurance", "texte": "+5 % de Vitalité par rang.", "rangs": 5, "cout": 8, "e": { "vitalite": 5 } },
+      { "id": "p3", "b": "puissance", "nom": "Coups d'éclat", "texte": "+10 Dommages par rang.", "rangs": 4, "cout": 15, "e": { "dommages": 10 } },
+      { "id": "p4", "b": "puissance", "nom": "Peau du temps", "texte": "+5 % de résistance à tous les éléments par rang.", "rangs": 3, "cout": 25, "e": { "resistance": 5 } },
+      { "id": "g1", "b": "groupe", "nom": "Esprit d'équipe", "texte": "Bonus de groupe varié : +2 % d'XP en plus par rang.", "rangs": 5, "cout": 6, "e": { "variete": 2 } },
+      { "id": "g2", "b": "groupe", "nom": "Expéditions rapides", "texte": "Expéditions 10 % plus courtes par rang.", "rangs": 3, "cout": 10, "e": { "expeditionDuree": 10 } },
+      { "id": "g3", "b": "groupe", "nom": "Tactique : le Rempart ouvre", "texte": "Débloque la règle « Le Rempart ouvre ».", "rangs": 1, "cout": 15, "e": { "regle": 1 } },
+      { "id": "g4", "b": "groupe", "nom": "Tactique : achever", "texte": "Débloque la règle « Achever les blessés ».", "rangs": 1, "cout": 20, "e": { "regle": 1 } },
+      { "id": "g5", "b": "groupe", "nom": "Soins partagés", "texte": "Les soins du groupe rendent 10 % de plus par rang.", "rangs": 3, "cout": 15, "e": { "soins": 10 } }
+    ]
+  },
+  "expeditions": {
+    "durees": [1, 2, 4, 8],
+    "_": "Une expédition envoie le groupe (hors ligne) dans un donjon : récompense par heure, selon le niveau moyen.",
+    "xpParHeure": 0.6, "kamasParHeure": 60, "donjonsParHeure": 3, "objetsParHeure": 2
+  },
+  "apparats": ["23108", "23109", "23110", "23111", "23112", "23113", "21103", "21104", "29231", "29232"]
+}

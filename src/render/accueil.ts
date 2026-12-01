@@ -65,10 +65,10 @@ const PRESENTATION = {
 };
 // « Diablofus en ordres » (diablofus.com/ordres) : la même page d'accueil, qui raconte ce jeu-là
 if (MODE_ORDRES) {
-  Object.assign(TEXTE, { zone: 'DIABLOFUS EN ORDRES · ESSAI', slogan: 'Ton héros joue seul. Toi, tu donnes les ordres.', nouveau: 'Ton héros joue seul : donne-lui des ordres, il s\'en charge.' });
+  Object.assign(TEXTE, { zone: 'DIABLOFUS IDLE · BÊTA OUVERTE', slogan: 'Tes héros jouent seuls. Toi, tu donnes les ordres.', nouveau: 'Ton héros joue seul : donne-lui des ordres, il s\'en charge.' });
   Object.assign(PRESENTATION, {
     pitch: 'Ton héros joue <em>tout seul</em> dans le Monde des Douze.',
-    pastilles: ['Gratuit', 'Dans le navigateur', 'Sans téléchargement', 'Niveaux 1 à 40'],
+    pastilles: ['Gratuit', 'Dans le navigateur', 'Sans téléchargement', 'Niveaux 1 à 200'],
     lignes: ['Crée ton héros parmi les <b>9 classes</b> de Diablofus.', 'Donne-lui une <b>file d\'ordres</b> : chasser, donjons, récolte, fabrication, vente.',
       'Règle sa façon de combattre et fais grandir son <b>arbre</b> de 32 talents.', 'Il continue <b>pendant ton absence</b> (jusqu\'à 8 h) et te prévient sur Discord.'],
   });
@@ -575,7 +575,10 @@ export class Accueil {
   hide() { this.root.hidden = true; this.root.innerHTML = ''; accueilBas(null); }
   destroy() { cancelAnimationFrame(this.anim); this.root.remove(); }
 
+  /** Diablofus Idle : son accueil remplace celui-ci (la page « accueil » y renvoie), qui ne sert plus qu'à créer un héros et au compte. */
+  versIdle: (() => void) | null = null;
   private go(page: Page) {
+    if (page === 'accueil' && this.versIdle) { this.hide(); this.versIdle(); return; }
     if (page !== 'creation' && this.retouche) { this.retouche = null; Object.assign(this.crea, { nom: '', tete: 0, couleurs: null }); }
     if (page === 'creation' && this.page !== 'creation') { this.etape = 1; this.ligneApp = 0; }
     this.page = page; this.confirmer = -1; this.crea.err = ''; this.modal = null;

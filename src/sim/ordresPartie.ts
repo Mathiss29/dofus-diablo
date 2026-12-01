@@ -6,13 +6,19 @@ import { BOUTIQUES, FAMILIERS, GAME_DATA, ITEMS, QUETES, RECOLTES } from './data
 import type { Coffre } from './coffre';
 import { exporterJoueur, restaurerJoueur, type EtatJoueur } from './sauvegarde';
 import { PLAN } from './planificateur';
-import { entreesPilote, exporterPilote, regleSac, noter, nomOrdre, oublierMonde, restaurerPilote, bonus, type SauvePilote, type EtatPilote } from './pilote';
+import { entreesPilote, exporterPilote, regleSac, noter, nomOrdre, oublierMonde, restaurerPilote, bonus, appliquerArbre, type SauvePilote, type EtatPilote } from './pilote';
+import type { PlayerInput } from './input';
+
+/** Diablofus Idle : un héros du groupe qui suit le chef (sa classe, sa sauvegarde, son pilote). */
+export interface Compagnon { classId: string; etat: EtatJoueur | null; pilote: SauvePilote | null }
 
 /** « Diablofus en ordres » : une partie sans affichage, conduite par le pilote (hors ligne dans un Web Worker, Coach, tests).
  *  Les changements de zone (portail Incarnam ↔ Astrub) recréent le monde, comme l'affichage le fait en relançant la scène. */
 export interface PartieOpts { mondes: Record<string, WorldData>; zone: string; classId: string; seed: number; etat?: EtatJoueur | null; pilote?: SauvePilote | null; aujourdhui?: string;
   /** Coffre partagé des persos en ordres : l'ordre « Déposer au coffre » y range pendant le hors ligne. */
-  coffre?: Coffre }
+  coffre?: Coffre;
+  /** Diablofus Idle : les autres héros du groupe, qui jouent avec le perso (le chef) dans le même monde. */
+  compagnons?: Compagnon[] }
 
 export class PartieOrdres {
   w!: World;
@@ -22,12 +28,14 @@ export class PartieOrdres {
   xps: number[] = [];
   /** Objets ramassés depuis le début (événements « loot »). */
   objetsVus = 0;
-  constructor(readonly o: PartieOpts) { this.creer(o.zone, o.etat ?? null, o.pilote ?? null); }
+  /** Événements « bossMondeVaincu » vus (objectif du 4e héros). */
+  bossMonde = 0;
+  constructor(readonly o: PartieOpts) { this.creer(o.zone, o.etat ?? null, o.pilote ?? null, undefined, o.compagnons ?? []); }
 
   get p() { return this.w.player; }
   get e(): EtatPilote { return this.p.pilote!; }
 
-  private creer(zone: string, etat: EtatJoueur | null, pilote: SauvePilote | null, arrivee?: [string, number]) {
+  private creer(zone: string, etat: EtatJoueur | null, pilote: SauvePilote | null, arrivee?: [string, number], compagnons: Compagnon[] = []) {
     const monde = GAME_DATA.zones[zone]?.open?.world ?? zone, data = this.o.mondes[monde];
     if (!data) { this.manque = monde; return; }
     const seed = (this.o.seed + (this.w ? Math.floor(this.w.time * 1000) : 0)) >>> 0;
@@ -37,6 +45,8 @@ export class PartieOrdres {
     else w.player.learnSpells(null);
     w.player.pilote = restaurerPilote(w.player, pilote);
     oublierMonde(w.player.pilote, w.player);
+    appliquerArbre(w.player);
+    for (const c of compagnons) ajouterCompagnon(w, c);
     w.drainEvents();
     this.w = w;
   }
@@ -45,21 +55,52 @@ export class PartieOrdres {
   pas(dt: number): boolean {
     if (this.manque) return false;
     const w = this.w, p = w.player;
-    w.step(dt, entreesPilote(w, p, dt));
+    w.step(dt, entreesPilote(w, p, dt), entreesCompagnons(w, dt));
     for (const ev of w.drainEvents()) {
       if (ev.k === 'xp') this.xps.push(ev.n);
+      else if (ev.k === 'bossMondeVaincu') this.bossMonde++;
       else if (ev.k === 'loot') this.objetsVus++;
       else if (ev.k === 'changeZone') { this.changer(ev.zone, ev.arrivee); break; }
     }
     return !this.manque;
   }
   changer(zone: string, arrivee?: [string, number]) {
-    const etat = exporterJoueur(this.w), sp = exporterPilote(this.e);
-    this.creer(zone, { ...etat, zone }, sp, arrivee);
+    const etat = exporterJoueur(this.w), sp = exporterPilote(this.e), cs = this.compagnons();
+    this.creer(zone, { ...etat, zone }, sp, arrivee, cs.map(c => ({ ...c, etat: c.etat ? { ...c.etat, zone } : null })));
   }
   /** Fait tourner s secondes de jeu. */
   jouer(s: number, dt = 1 / 30) { for (let t = 0; t < s && !this.manque; t += dt) this.pas(dt); }
-  exporter() { return { zone: this.w.opts.zone, etat: exporterJoueur(this.w), pilote: exporterPilote(this.e) }; }
+  exporter() { return { zone: this.w.opts.zone, etat: exporterJoueur(this.w), pilote: exporterPilote(this.e), compagnons: this.compagnons() }; }
+  /** Les compagnons tels qu'ils sont maintenant (pour les sauver ou les recréer dans une autre zone). */
+  compagnons(): Compagnon[] {
+    const w = this.w;
+    return w.players.slice(1).map(q => ({ classId: classeDe(q), etat: w.commeJoueur(q, () => exporterJoueur(w)), pilote: q.pilote ? exporterPilote(q.pilote) : null }));
+  }
+}
+
+const classeDe = (q: Player) => Object.entries(GAME_DATA.classes).find(([, c]) => c === q.cls)?.[0] ?? '';
+/** Pose un héros du groupe à côté du chef, avec sa sauvegarde et son pilote (en compagnon). */
+export function ajouterCompagnon(w: World, c: Compagnon): Player | null {
+  if (!w.opts.data.classes[c.classId]) return null;
+  const q = w.ajouterJoueur(c.classId, c.etat?.quetes && w.zone.open ? { reprise: c.etat.quetes } : undefined);
+  const x = q.x, y = q.y;
+  w.commeJoueur(q, () => {
+    if (c.etat) restaurerJoueur(w, c.etat);
+    q.x = x; q.y = y; q.stopMove();
+    q.learnSpells(null);   // niveaux gagnés en expédition, renaissance : les sorts du niveau
+    q.pilote = restaurerPilote(q, c.pilote);
+    q.pilote.idle = { ...(q.pilote.idle ?? { sagesse: 0, prospection: 0, puissance: 0, vitalite: 0, dommages: 0, resistance: 0, soins: 0, rattrapage: 0, record: 0, variete: 0, regles: [] }), compagnon: true };
+    oublierMonde(q.pilote, q);
+    appliquerArbre(q);
+  });
+  return q;
+}
+/** Entrées des compagnons pilotés, par id de joueur. */
+export function entreesCompagnons(w: World, dt: number): Record<number, PlayerInput> | undefined {
+  if (w.players.length < 2) return undefined;
+  const out: Record<number, PlayerInput> = {};
+  for (let i = 1; i < w.players.length; i++) { const q = w.players[i]; if (q.pilote) out[q.id] = entreesPilote(w, q, dt); }
+  return out;
 }
 
 // --- Hors ligne (idée 33, ligne « Ordres V1 : 4A ») --------------------------------------------------------------------
@@ -73,6 +114,8 @@ export const HORS_LIGNE = {
   /** Durée d'un aller-retour au Bastion quand le sac est plein (s). */
   voyage: 70,
   simule: 15,
+  /** Diablofus Idle : à plusieurs héros, chaque morceau joué est plus court (le pas coûte plus cher), l'estimation fait le reste. */
+  groupe: 0.6,
   /** 100 % pendant 2 h (3 h avec l'arbre), puis 75 % jusqu'à 8 h, rien au-delà. */
   plein: 7200,
   reduit: 0.75,
@@ -85,6 +128,8 @@ export interface RapportHorsLigne {
   xp: number; niveaux: number; kamas: number; tues: number; morts: number; ordres: number;
   ressources: Record<string, number>; objets: { id: string; rarete: string }[];
   defaites: string[]; coach: string[];
+  /** Diablofus Idle : ce que chaque compagnon a gagné (dans l'ordre du groupe), et les boss du monde vaincus. */
+  compagnons?: { xp: number; niveaux: number }[]; bossMonde?: number;
 }
 
 interface Mesure { objets: number; xp: number; niv: number; kamas: number; potions: number; tues: number; morts: number; ordres: number; res: Record<string, number>; bag: number }
@@ -93,8 +138,9 @@ const mesurer = (pa: PartieOrdres): Mesure => {
   return { objets: pa.objetsVus, xp: xpTotale(pa), niv: p.level, kamas: p.kamas, potions: p.potions, tues: e.bilan.tues, morts: e.bilan.morts, ordres: e.bilan.ordres, res: { ...p.resources }, bag: p.bag.length };
 };
 /** XP cumulée depuis le niveau 1 (pour comparer deux instants malgré les niveaux gagnés). */
-export function xpTotale(pa: PartieOrdres): number {
-  const p = pa.p; let s = p.xp;
+export function xpTotale(pa: PartieOrdres): number { return xpDe(pa.p); }
+export function xpDe(p: Player): number {
+  let s = p.xp;
   for (let l = 1; l < p.level; l++) s += p.cls.xpBase * l;
   return s;
 }
@@ -104,15 +150,16 @@ export function xpTotale(pa: PartieOrdres): number {
 export function horsLigne(pa: PartieOrdres, secondes: number, avance?: (part: number) => void): RapportHorsLigne {
   const total = Math.min(secondes, HORS_LIGNE.max), r: RapportHorsLigne = { duree: secondes, compte: 0, tranches: 0, xp: 0, niveaux: 0, kamas: 0, tues: 0, morts: 0, ordres: 0, ressources: {}, objets: [], defaites: [], coach: [] };
   const debut = mesurer(pa), objets0 = new Set(pa.p.bag.map(it => it.uid));
+  const compagnons = () => pa.w.players.slice(1), c0 = compagnons().map(q => ({ xp: xpDe(q), niv: q.level })), boss0 = pa.bossMonde;
   noter(pa.e, `Hors ligne : ${Math.round(secondes / 60)} min à rattraper`, 'info');
   for (let t = 0; t < total && !pa.manque; t += HORS_LIGNE.tranche) {
     const long = Math.min(HORS_LIGNE.tranche, total - t), rend = rendementA(t, pa.e);
     r.compte += long * rend; r.tranches++;
     for (let k = 0; k < HORS_LIGNE.parts && !pa.manque; k++) {
-      const part = long / HORS_LIGNE.parts, sim = Math.min(HORS_LIGNE.simule, part * rend);
-      const a = mesurer(pa), o0 = pa.e.file[0]; pa.xps = [];
+      const part = long / HORS_LIGNE.parts, sim = Math.min(HORS_LIGNE.simule * (pa.w.players.length > 1 ? HORS_LIGNE.groupe : 1), part * rend);
+      const a = mesurer(pa), o0 = pa.e.file[0], ca = compagnons().map(xpDe); pa.xps = [];
       pa.jouer(sim);
-      const b = mesurer(pa), o1 = pa.e.file[0];
+      const b = mesurer(pa), o1 = pa.e.file[0], cb = compagnons().map(xpDe);
       // le reste du morceau : estimé, seulement si l'ordre n'a pas changé (une file qui avance se joue pour de vrai)
       const reste = part * rend - sim;
       if (reste <= 0 || sim <= 0) continue;
@@ -127,7 +174,15 @@ export function horsLigne(pa: PartieOrdres, secondes: number, avance?: (part: nu
           if (o1.fin.tues && dk > 0) f = Math.min(f, Math.max(0, (o1.fin.tues - c.tues) / dk));
           if (o1.fin.minutes) f = Math.min(f, Math.max(0, (o1.fin.minutes * 60 - c.duree) / sim));
         }
-        appliquerEstime(pa, a, b, f, mediane(pa.xps) * pa.xps.length);
+        const ordinaire = mediane(pa.xps) * pa.xps.length;
+        appliquerEstime(pa, a, b, f, ordinaire);
+        // les compagnons : leur XP du morceau, à la même part « ordinaire » que celle du chef
+        const part = b.xp - a.xp > 0 ? Math.min(1, ordinaire / (b.xp - a.xp)) : 1;
+        compagnons().forEach((q, i) => {
+          const xp = Math.round(Math.max(0, (cb[i] ?? 0) - (ca[i] ?? 0)) * part * f);
+          if (xp > 0 && cb.length === ca.length) pa.w.commeJoueur(q, () => q.gainXp(Math.round(xp / (1 + q.stat('sagesse') / 100)), pa.w));
+        });
+        pa.w.drainEvents();
         if (c) { c.duree += sim * f; c.tues += Math.round(dk * f); }
         pa.e.horloge += sim * f;
       } else pa.jouer(Math.min(reste, 60));   // l'ordre a changé : encore un peu de vraie partie, sans estimer
@@ -140,6 +195,8 @@ export function horsLigne(pa: PartieOrdres, secondes: number, avance?: (part: nu
   r.objets = pa.p.bag.filter(it => !objets0.has(it.uid)).map(it => ({ id: it.id, rarete: it.rarity }));
   r.defaites = pa.e.journal.filter(l => l.genre === 'mort').slice(-5).map(l => l.texte);
   r.coach = coachSimple(pa);
+  if (c0.length) r.compagnons = compagnons().map((q, i) => ({ xp: Math.round(xpDe(q) - (c0[i]?.xp ?? 0)), niveaux: q.level - (c0[i]?.niv ?? q.level) }));
+  r.bossMonde = pa.bossMonde - boss0;
   noter(pa.e, `Retour : ${Math.round(r.compte / 60)} min comptées, +${r.xp} XP, +${r.kamas} kamas, ${r.tues} monstres`, 'info');
   return r;
 }
@@ -241,6 +298,6 @@ export function finEstimee(e: EtatPilote, depuis: number, nom: string): { fin: n
   let jeu = 0, borne = e.file.length > 0;
   for (const m of minutesOrdres(e)) { if (m == null) { borne = false; break; } jeu += m; }
   const max = HORS_LIGNE.max / 60, reel = reelDepuisJeu(e, jeu);
-  if (!borne || reel >= max) return { fin: depuis + max * 60e3, texte: `Diablofus en ordres : ${nom} a fait ses 8 h d'absence, la plus longue qui compte. Reviens lui donner de nouveaux ordres !` };
-  return { fin: depuis + reel * 60e3, texte: `Diablofus en ordres : ${nom} a fini sa file d'ordres. Viens voir ce qu'il a rapporté !` };
+  if (!borne || reel >= max) return { fin: depuis + max * 60e3, texte: `Diablofus Idle : ${nom} a fait ses 8 h d'absence, la plus longue qui compte. Reviens lui donner de nouveaux ordres !` };
+  return { fin: depuis + reel * 60e3, texte: `Diablofus Idle : ${nom} a fini sa file d'ordres. Viens voir ce qu'il a rapporté !` };
 }

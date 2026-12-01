@@ -82,6 +82,8 @@ function ecrire(l: (Perso | null)[]) {
   if (enLigne) surEcriture?.('persos');
 }
 export function sauverPerso(i: number, p: Perso) { const l = lirePersos(); l[i] = p; ecrire(l); dernier(i); }
+/** Diablofus Idle : sauve un héros du groupe sans en faire la « dernière partie ». */
+export function sauverPersoSeul(i: number, p: Perso) { const l = lirePersos(); l[i] = p; ecrire(l); }
 export function supprimerPerso(i: number) {
   if (!enLigne) prendreSecours(true);
   const l = lirePersos(); l[i] = null; ecrire(l);

@@ -76,7 +76,7 @@ export function creerPush({ db, fetch: f = fetch, maintenant = Date.now }) {
     for (const a of alertes.slice(0, 3)) {
       if (!a || !PUSH.sortes.includes(a.sorte) || !Number.isFinite(a.quand)) continue;
       const actions = Array.isArray(a.actions) ? a.actions.filter(x => x && typeof x.action === 'string' && typeof x.titre === 'string').slice(0, 2).map(x => ({ action: x.action.slice(0, 20), titre: x.titre.slice(0, 40) })) : [];
-      q.alerte.run(compte, emplacement, a.sorte, Math.round(a.quand), String(a.titre ?? 'Diablofus en ordres').slice(0, 80), String(a.texte ?? '').slice(0, 300), JSON.stringify(actions));
+      q.alerte.run(compte, emplacement, a.sorte, Math.round(a.quand), String(a.titre ?? 'Diablofus Idle').slice(0, 80), String(a.texte ?? '').slice(0, 300), JSON.stringify(actions));
     }
   }
 
@@ -111,7 +111,7 @@ export function creerPush({ db, fetch: f = fetch, maintenant = Date.now }) {
     if (!/^https:\/\/[^\s]{8,800}$/.test(endpoint)) return json(res, 400, { erreur: 'endpoint' }), true;
     if (p === '/ordres/push/message' && m === 'POST') {
       const r = q.lire.get(endpoint);
-      return json(res, 200, r?.message ? JSON.parse(r.message) : { titre: 'Diablofus en ordres', texte: 'Ton héros a des nouvelles pour toi.', actions: [], tag: 'ordres' }), true;
+      return json(res, 200, r?.message ? JSON.parse(r.message) : { titre: 'Diablofus Idle', texte: 'Tes héros ont des nouvelles pour toi.', actions: [], tag: 'ordres' }), true;
     }
     if (p !== '/ordres/push') return json(res, 404, { erreur: 'route' }), true;
     const c = connecte(req);

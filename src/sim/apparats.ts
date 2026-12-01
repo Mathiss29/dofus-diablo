@@ -11,7 +11,7 @@ export type SourceApparat =
   | { k: 'classe'; classe: string; niveau: number; rarete: Rarity }
   | { k: 'fete'; fete: string; rarete: Rarity }
   | { k: 'monde'; evenement: string; rarete: Rarity }
-  | { k: 'enutrof' | 'tiwa' | 'avenir' | 'boutique'; rarete: Rarity };
+  | { k: 'enutrof' | 'tiwa' | 'avenir' | 'boutique' | 'idle'; rarete: Rarity };
 export interface FeteDef { nom: string; /** MM-JJ, inclus */ debut: string; fin: string }
 
 export const APPARATS_SOURCES = sources as unknown as {
@@ -79,6 +79,7 @@ export function ouTrouver(id: string, nomMonstre: (k: string) => string, nomClas
     case 'tiwa': return 'Tiwa Cawoteuw (île des Wabbits), en Cawottes';
     case 'avenir': return 'Dans une zone pas encore ouverte';
     case 'boutique': return 'Boutique Ogrines (bientôt)';
+    case 'idle': return 'Succès de groupe de Diablofus Idle (diablofus.com/idle)';
   }
 }
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];

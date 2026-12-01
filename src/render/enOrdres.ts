@@ -380,7 +380,7 @@ export class PanneauOrdres {
     let i = 0;
     const d = this.intro = document.createElement('div'); d.id = 'ordres-ganymede'; d.className = 'ordres-ui';
     const dessiner = () => {
-      d.innerHTML = `<div class="carte"><h3>Ganymède</h3><small>Diablofus en ordres</small><p>${GANYMEDE[i]}</p>
+      d.innerHTML = `<div class="carte"><h3>Ganymède</h3><small>Diablofus Idle</small><p>${GANYMEDE[i]}</p>
         <div class="bas"><span class="pts">${GANYMEDE.map((_, k) => (k === i ? '●' : '○')).join(' ')}</span>
         <button type="button">${i < GANYMEDE.length - 1 ? 'Suite' : 'À toi de donner les ordres'}</button></div></div>`;
     };

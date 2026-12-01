@@ -1,4 +1,5 @@
 import SONS from '../data/sons.json';
+import { MODE_IDLE } from './modeOrdres';
 import { v } from './assetUrl';
 
 /** Musique et sons (maquette « Son », choix de Mathis du 2026-11-06 : 1A+1B 2A+2B 3A+3B 4A+4B 5A 6A+6B 7A+7B 8A+8B+8C+8D).
@@ -305,9 +306,9 @@ class Moteur {
   update(dt: number) {
     const c = this.ctx; if (!c) return;
     const e = this.etat;
-    // menu voulu
+    // menu voulu (Diablofus Idle : sa propre musique, « Call to Arms »)
     if (this.voulu === 'menu') {
-      if (e.k !== 'menu') { this.lacher(1.5); const f = new Flux(c, MANIFESTE.musiques.menu as string, this.bus.musique, true); f.vers(c, 1, 1.5); f.jouer(); this.etat = { k: 'menu', f }; }
+      if (e.k !== 'menu') { this.lacher(1.5); const f = new Flux(c, MODE_IDLE ? 'musique/idle_accueil.mp3' : MANIFESTE.musiques.menu as string, this.bus.musique, true); f.vers(c, 1, 1.5); f.jouer(); this.etat = { k: 'menu', f }; }
       return;
     }
     if (this.voulu === 'rien') { if (e.k !== 'rien') this.lacher(1.5); this.oublierExplo(); return; }

@@ -77,22 +77,22 @@ self.addEventListener('fetch', e => {
 // (serveur/push.mjs), on lui demande le texte à montrer. Les boutons ouvrent la page des ordres et y font l'action tout de suite.
 const API = 'https://api.diablofus.com';
 self.addEventListener('push', e => e.waitUntil((async () => {
-  let m = { titre: 'Diablofus en ordres', texte: 'Ton héros a des nouvelles pour toi.', actions: [], tag: 'ordres' };
+  let m = { titre: 'Diablofus Idle', texte: 'Tes héros ont des nouvelles pour toi.', actions: [], tag: 'ordres' };
   try {
     const abo = await self.registration.pushManager.getSubscription();
     if (abo) { const r = await fetch(`${API}/ordres/push/message`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: abo.endpoint }) }); if (r.ok) m = await r.json(); }
   } catch { /* hors ligne : le texte par défaut */ }
   await self.registration.showNotification(m.titre, {
-    body: m.texte, tag: m.tag, icon: 'assets/logo/icone-192.png', badge: 'assets/logo/icone-192.png', vibrate: [120, 60, 120],
+    body: m.texte, tag: m.tag, icon: 'assets/logo/idle-icone-192.png', badge: 'assets/logo/idle-icone-192.png', vibrate: [120, 60, 120],
     actions: (m.actions || []).map(a => ({ action: a.action, title: a.titre })), data: { emplacement: m.emplacement },
   });
 })()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL(`ordres.html${e.action ? `#action=${encodeURIComponent(e.action)}` : ''}`, self.registration.scope).href;
+  const url = new URL(`idle.html${e.action ? `#action=${encodeURIComponent(e.action)}` : ''}`, self.registration.scope).href;
   e.waitUntil((async () => {
     for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
-      if (new URL(c.url).pathname.endsWith('/ordres.html') && 'focus' in c) { await c.navigate(url).catch(() => {}); return c.focus(); }
+      if (/\/(idle|ordres)\.html$/.test(new URL(c.url).pathname) && 'focus' in c) { await c.navigate(url).catch(() => {}); return c.focus(); }
     }
     return self.clients.openWindow(url);
   })());
