@@ -50,6 +50,11 @@ test('ordres : sauvegarde à part du compte, alerte privée à l\'heure de fin',
   assert.deepEqual(await (await fetch(`${base}/ordres/idle`, { headers: auth })).json(), { idle: null, maj: 0 });
   assert.equal((await fetch(`${base}/ordres/idle`, { method: 'PUT', headers: auth, body: JSON.stringify({ idle: { v: 1, eclats: 12 }, maj: 5 }) })).status, 200);
   assert.deepEqual(await (await fetch(`${base}/ordres/idle`, { headers: auth })).json(), { idle: { v: 1, eclats: 12 }, maj: 5 });
+  // « Idle menus : » 16C : le groupe (emplacement 0, Tilou) compte dans le classement ; pas d'amis
+  assert.equal((await fetch(`${base}/ordres/idle`, { method: 'PUT', headers: auth, body: JSON.stringify({ idle: { v: 1, groupe: { membres: [0] }, compteurs: { renaissances: 2 } }, maj: 6 }) })).status, 200);
+  const cl = await (await fetch(`${base}/ordres/classement`, { headers: auth })).json();
+  assert.equal(cl.groupes.length, 1); assert.equal(cl.groupes[0].renaissances, 2); assert.equal(cl.groupes[0].moi, true); assert.ok(cl.groupes[0].niveaux >= 1);
+  assert.deepEqual(await (await fetch(`${base}/ordres/amis`, { headers: auth })).json(), { amis: [] });
   assert.equal((await fetch(`${base}/ordres/idle`, { method: 'PUT', headers: auth, body: '{}' })).status, 400);
   assert.equal((await fetch(`${base}/ordres/0`, { method: 'DELETE', headers: auth })).status, 200);
   assert.equal((await (await fetch(`${base}/ordres`, { headers: auth })).json()).persos.length, 0);

@@ -979,6 +979,7 @@ function expliquer(w: World, o: Ordre): string {
     case 'fabriquer': return 'Il va à l\'atelier et fabrique l\'objet avec ce qu\'il a dans le sac.';
     case 'vendre': return 'Il va au Bastion : défait chez Kerubim l\'équipement en trop (jusqu\'à Épique, sauf mieux que le porté) et vend les ressources qui ne servent pas.';
     case 'coffre': return 'Il range au coffre partagé l\'équipement Rare et mieux (jamais mieux que le porté)' + (o.vendre ? ', puis vend le reste au Bastion. Coffre plein : ce qui ne rentre pas est vendu.' : '.');
+    case 'quete': return 'Il joue la quête : il va au bon endroit, parle aux PNJ et chasse ce qu\'il faut. Une étape spéciale l\'arrête.';
   }
 }
 

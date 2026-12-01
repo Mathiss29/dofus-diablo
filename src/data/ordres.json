@@ -11,8 +11,7 @@
     "ecaflip": { "posture": "equilibre", "potion": 0.45, "texte": "Tente sa chance, sans trop insister quand ça tourne mal." },
     "forgelance": { "posture": "agressif", "potion": 0.4, "texte": "Avance lance en avant, sans reculer." }
   },
-  "chasse": { "incarnam": [450, 444, 445, 442, 443, 449], "astrub": [95, 98, 173, 335, 99, 96, 97, 30, 100, 102, 843, 10, 32, 1, 27, 479, 485, 4, 5, 179, 481, 482, 3, 6, 22, 170, 276, 2, 8, 62, 93, 103, 161, 169, 178, 232, 277, 334, 453, 490, 12, 54, 56, 68, 162, 163, 164, 166, 480, 23, 31, 70, 233, 235, 525, 1119, 234, 33, 167, 168, 231, 253, 521, 600, 601, 11, 165, 315, 55, 454, 457, 942, 69, 230, 275, 471, 602, 468, 523, 941, 944, 943, 945] },
-  "donjons": { "incarnam": ["Crypte de Kardorim"], "astrub": ["Grange du Tournesol Affamé", "Château Ensablé", "Cour du Bouftou Royal", "Cache de Kankreblath"] },
+  "chasseExclues": [446, 778],
   "branches": {
     "combat": { "nom": "Combat", "couleur": "#e8743b", "texte": "Mieux choisir ses cibles et ses sorts." },
     "survie": { "nom": "Survie", "couleur": "#7fc47a", "texte": "Tenir plus longtemps, tomber moins souvent." },

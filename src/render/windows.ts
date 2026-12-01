@@ -949,7 +949,7 @@ const CSS = `
 .dw .ttl b{font-weight:700}
 `;
 
-type Mode = 'inv' | 'car' | 'job' | 'art' | 'opt' | 'sorts' | 'quetes' | 'succes' | 'guide' | 'emp' | 'garde' | 'zaap' | 'bestiaire' | 'forge' | 'coffre' | 'almanax' | 'dofus' | 'menu' | 'social' | 'ladder' | 'tresor' | 'boutique' | 'idoles' | 'campagne' | 'arene' | 'hdv' | 'elevage';
+export type Mode = 'inv' | 'car' | 'job' | 'art' | 'opt' | 'sorts' | 'quetes' | 'succes' | 'guide' | 'emp' | 'garde' | 'zaap' | 'bestiaire' | 'forge' | 'coffre' | 'almanax' | 'dofus' | 'menu' | 'social' | 'ladder' | 'tresor' | 'boutique' | 'idoles' | 'campagne' | 'arene' | 'hdv' | 'elevage';
 
 /** Fenêtres façon Dofus 3 : « Inventaire » (le perso sur son socle, ses emplacements autour, le sac à onglets)
  *  et « Caractéristiques » (les points à placer). Le jeu continue derrière (pas de pause : multijoueur prévu).
@@ -1295,6 +1295,12 @@ export class Windows {
   private ladderVieux() { const t = Date.now(); if (t - this.ladderLu < 60_000) return false; this.ladderLu = t; return true; }
   /** « Menus téléphone : » appelé après chaque dessin d'une fenêtre (render/menusTel.ts). */
   apresRendu: ((mode: Mode, w: HTMLElement) => void) | null = null;
+  /** Diablofus Idle (« Idle menus : » 2C, 8-11) : sélecteur du héros et boutons d'Idle ajoutés à la fenêtre. */
+  apresIdle: ((mode: Mode, w: HTMLElement) => void) | null = null;
+  /** Diablofus Idle (2A) : les fenêtres montrent un autre héros (un monde vu par lui, render/idleMenus.ts). */
+  voirPar(w: World) { this.world = w; this.refresh(); }
+  /** Monstre dont le Bestiaire montre la fiche (ou null). */
+  get monstreVu(): string | null { return this.mode === 'bestiaire' && this.bestVue === 'monstres' && !this.bestObjet && this.bestType ? this.bestType : null; }
   /** Redessine et sauve, comme après un clic (menusTel.ts). */
   changeTel() { this.changed(); }
   /** 9A : le sac montre seulement les objets de cet emplacement (toucher à nouveau : tout). */
@@ -1380,6 +1386,7 @@ export class Windows {
     else if (this.mode === 'garde') this.renderGarde(); else if (this.mode === 'bestiaire') this.renderBestiaire(); else if (this.mode === 'forge') this.renderForge(); else if (this.mode === 'coffre') this.renderCoffre(); else if (this.mode === 'almanax') this.renderAlmanax(); else if (this.mode === 'dofus') this.renderDofus(); else if (this.mode === 'menu') this.renderMenu(); else if (this.mode === 'social') this.renderSocial(); else if (this.mode === 'ladder') this.renderLadder(); else if (this.mode === 'tresor') this.renderTresor(); else if (this.mode === 'boutique') this.renderBoutique(); else if (this.mode === 'idoles') this.renderIdoles(); else if (this.mode === 'elevage') this.renderElevage(); else if (this.mode === 'campagne') this.renderCampagne(); else if (this.mode === 'arene') this.renderArene(); else if (this.mode === 'hdv') this.renderHdv(); else this.renderInv();
     this.win!.querySelector('[data-close]')!.addEventListener('click', () => this.close());
     this.apresRendu?.(this.mode, this.win!);   // « Menus téléphone : » render/menusTel.ts
+    this.apresIdle?.(this.mode, this.win!);   // Diablofus Idle : render/idleMenus.ts
     this.imageVivant = -1; this.majPerso(this.tVivant);   // perso dessiné dès cette image (pas un canevas vide jusqu'à la suivante)
   }
   private title(name: string, icon: string) {

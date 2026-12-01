@@ -5,7 +5,10 @@ import { PartieOrdres, horsLigne } from '../src/sim/ordresPartie';
 import {
   avanceeDe, bonusHeros, bonusVariete, contratsDuJour, defisDeLaSemaine, eclatsRenaissance, encaisser, lireIdle, monterRang, noterAvancee,
   nouvelIdle, partirExpedition, places, reaffecter, renaitre, renouveler, rentrerExpedition, semaineDe, verifierSucces, compter, expeditionFinie,
+  acheterPlaceFile, caracDuRole, chapitreEnCours, expeditionEclair, finirChapitre, lireParchemin, parcheminActif,
 } from '../src/sim/idle';
+import { listesOrdres } from '../src/sim/pilote';
+import { GAME_DATA } from '../src/sim/data';
 import type { EtatJoueur } from '../src/sim/sauvegarde';
 
 const lire = (w: string) => JSON.parse(readFileSync(new URL(`../public/assets/mondes/${w}/monde.json`, import.meta.url), 'utf8')) as WorldData;
@@ -15,13 +18,14 @@ describe('Diablofus Idle : compte, contrats, renaissance', () => {
   it('contrats du jour et défis de la semaine : mêmes pour une même date, renouvelés le lendemain', () => {
     const e = nouvelIdle();
     expect(contratsDuJour(e, '2026-12-01')).toEqual(contratsDuJour(e, '2026-12-01'));
-    expect(contratsDuJour(e, '2026-12-01').length).toBe(3);
+    expect(contratsDuJour(e, '2026-12-01').length).toBe(4);   // 3 contrats + l'Almanax (14B)
+    expect(contratsDuJour(e, '2026-12-01')[3]).toMatchObject({ k: 'almanax', objet: expect.any(String) });
     expect(semaineDe('2026-12-03')).toBe('2026-11-30');
     expect(defisDeLaSemaine('2026-11-30').length).toBe(3);
     renouveler(e, '2026-12-01');
     const c = e.contrats.liste[0];
     noterAvancee(e, { tues: 10_000, donjons: 10, niveaux: 10, kamas: 1e6, ordres: 20, elites: 50 }, true);
-    expect(e.contrats.liste.every(x => x.fait === x.n)).toBe(true);
+    expect(e.contrats.liste.every(x => x.fait === x.n || x.k === 'almanax')).toBe(true);   // l'Almanax avance avec le sac du chef
     const r = encaisser(e, c.id);
     expect(r?.eclats).toBe(c.eclats);
     expect(encaisser(e, c.id)).toBeNull();
@@ -119,4 +123,34 @@ describe('Diablofus Idle : le groupe joue ensemble', () => {
     expect(r.compagnons?.length).toBe(3);
     expect(r.compagnons!.every(c => c.xp > 0)).toBe(true);
   }, 300_000);
+
+  it('« Idle menus » : campagne, boutique en Éclats, parchemin, Almanax, caracs du rôle, listes tirées des cartes', () => {
+    const e = nouvelIdle();
+    expect(chapitreEnCours(e)?.id).toBe('ch1');
+    expect(finirChapitre(e)).toBeNull();
+    e.compteurs.niveauMax = 12;
+    expect(finirChapitre(e)?.id).toBe('ch1'); expect(e.eclats).toBe(5); expect(chapitreEnCours(e)?.id).toBe('ch2');
+    e.eclats = 100;
+    expect(acheterPlaceFile(e)).toBe(true); expect(e.boutique.file).toBe(1); expect(e.eclats).toBe(60);
+    expect(bonusHeros(e, 0, 'iop', []).file).toBe(1);
+    expect(expeditionEclair(e, 0)).toBe(false);   // pas d'expédition
+    lireParchemin(e, 1000); expect(parcheminActif(e, 1000 + 3599e3)).toBe(true); expect(parcheminActif(e, 1000 + 3601e3)).toBe(false);
+    e.reglages.caracsAuto = false; e.boutique.cadre = 'or';
+    expect(lireIdle(JSON.parse(JSON.stringify(e)))).toEqual(e);
+    // Almanax : un contrat de plus, encaissé avec l'objet à reprendre ; les idoles multiplient les Éclats
+    renouveler(e, '2026-12-01');
+    const a = e.contrats.liste.find(c => c.k === 'almanax')!;
+    a.fait = a.n;
+    const r = encaisser(e, a.id, 1.5)!;
+    expect(r.objet).toBe(a.objet); expect(r.eclats).toBe(Math.round(a.eclats * 1.5));
+    expect(caracDuRole('rempart', ['feu'])).toBe('vitalite');
+    expect(caracDuRole('degats', ['eau', 'eau', 'feu'])).toBe('chance');
+    expect(caracDuRole('degats', [])).toBe('force');
+    const L = listesOrdres(GAME_DATA.zones as never);
+    expect(L.chasse.astrub.length).toBeGreaterThan(80);
+    expect(L.chasse.incarnam).not.toContain(446);   // Temple Céleste (tutoriel)
+    expect(L.donjons.astrub).toContain('Cache de Kankreblath');
+    expect(L.donjons.astrub.length).toBeGreaterThan(20);
+  });
 });
+

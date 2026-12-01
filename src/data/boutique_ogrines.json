@@ -1,6 +1,6 @@
 {
  "_": "Boutique Ogrines (ligne « Apparats : » 9A+9B+9C+9E+9G 13A 14A+14B+14C 15A 16A+16D 17, Mathis 2026-11-12) :\nsrc/data/boutique_ogrines.json. Écrit par tools/contenu/boutique_ogrines.py.",
- "services": {"nom": {"nom": "Potion de changement de nom", "texte": "Renomme un de tes persos en ligne (à l'accueil, Mes personnages).", "prix": 500}, "apparence": {"nom": "Potion de changement d'apparence", "texte": "Change la tête et les couleurs d'un perso (à l'accueil, Mes personnages).", "prix": 300}},
+ "services": {"nom": {"nom": "Potion de changement de nom", "texte": "Renomme un de tes persos en ligne (à l'accueil, Mes personnages).", "prix": 500}, "apparence": {"nom": "Potion de changement d'apparence", "texte": "Change la tête et les couleurs d'un perso (à l'accueil, Mes personnages).", "prix": 300}, "parchemin": {"nom": "Parchemin d'XP de groupe", "texte": "Diablofus Idle : +50 % d'XP pour tout le groupe pendant 1 h.", "prix": 150}},
  "semaine": {"avant": 6, "promo": 0.3},
  "abonnement": {"jours": 30, "essai": {"jours": 7, "palier": "heros"}, "paliers": {"aventurier": {"nom": "Aventurier", "prix": 300, "couleur": "#7cc7ff"}, "heros": {"nom": "Héros", "prix": 700, "couleur": "#c28bff"}, "legende": {"nom": "Légende", "prix": 1500, "couleur": "#ffb347"}}, "apparatsDuMois": ["9196", "27577", "29159", "25381", "29571", "29291", "33648", "31727", "14600", "1907", "26821", "26181"]},
  "articles": {
@@ -974,6 +974,17 @@
   "r150": {"cat": "monture", "prix": 400, "monture": "150", "nom": "Apparence : Muldo Prune et Doré"},
   "r163": {"cat": "monture", "prix": 400, "monture": "163", "nom": "Apparence : Muldo Ivoire et Émeraude"},
   "vnom": {"cat": "service", "prix": 500, "service": "nom"},
-  "vapparence": {"cat": "service", "prix": 300, "service": "apparence"}
+  "vapparence": {"cat": "service", "prix": 300, "service": "apparence"},
+  "vparchemin": {"cat": "service", "prix": 150, "service": "parchemin"},
+  "ccuivre": {"cat": "cadre", "prix": 100, "nom": "Cadre de cuivre"},
+  "cargent": {"cat": "cadre", "prix": 200, "nom": "Cadre d'argent des Zaaps"},
+  "cor": {"cat": "cadre", "prix": 300, "nom": "Cadre d'or du chef de meute"},
+  "ceclats": {"cat": "cadre", "prix": 300, "nom": "Cadre des Éclats temporels"},
+  "cbouftou": {"cat": "cadre", "prix": 200, "nom": "Cadre Bouftou"},
+  "cwabbit": {"cat": "cadre", "prix": 200, "nom": "Cadre Wabbit"},
+  "cforet": {"cat": "cadre", "prix": 250, "nom": "Cadre de la forêt d'Amakna"},
+  "cgivre": {"cat": "cadre", "prix": 300, "nom": "Cadre de givre de Frigost"},
+  "cbraise": {"cat": "cadre", "prix": 400, "nom": "Cadre de braise des Douze Enfers"},
+  "crenaissance": {"cat": "cadre", "prix": 500, "nom": "Cadre de la Renaissance"}
  }
 }

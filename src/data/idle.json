@@ -92,5 +92,26 @@
     "_": "Une expédition envoie le groupe (hors ligne) dans un donjon : récompense par heure, selon le niveau moyen.",
     "xpParHeure": 0.6, "kamasParHeure": 60, "donjonsParHeure": 3, "objetsParHeure": 2
   },
-  "apparats": ["23108", "23109", "23110", "23111", "23112", "23113", "21103", "21104", "29231", "29232"]
+  "apparats": ["23108", "23109", "23110", "23111", "23112", "23113", "21103", "21104", "29231", "29232"],
+  "boutique": {
+    "_": "« Idle menus : » 3A+3B+3C 4A-4D : places de file et expédition éclair en Éclats, parchemin d'XP en Ogrines (service du compte), Marché en kamas.",
+    "file": [40, 90, 160], "eclair": 15, "parchemin": { "xp": 50, "duree": 3600 },
+    "marche": [
+      { "id": "potions", "nom": "Potions de soin ×10", "texte": "Dix potions pour le héros suivi.", "potions": 10, "kamas": 400 },
+      { "id": "potions50", "nom": "Potions de soin ×50", "texte": "Cinquante potions pour le héros suivi.", "potions": 50, "kamas": 1800 }
+    ]
+  },
+  "almanax": { "eclats": 4, "kamas": 1500 },
+  "campagne": [
+    { "id": "ch1", "nom": "Le groupe se forme", "texte": "Un héros atteint le niveau 10.", "c": [{ "k": "niveauMax", "n": 10 }], "eclats": 5, "kamas": 500 },
+    { "id": "ch2", "nom": "Premiers contrats", "texte": "Encaisser 3 contrats du jour.", "c": [{ "k": "contrats", "n": 3 }], "eclats": 6, "kamas": 800 },
+    { "id": "ch3", "nom": "Sous la Grange", "texte": "Un héros au niveau 20 et 1 donjon fini en groupe.", "c": [{ "k": "niveauMax", "n": 20 }, { "k": "donjonsGroupe", "n": 1 }], "eclats": 8, "kamas": 1200 },
+    { "id": "ch4", "nom": "Loin d'Astrub", "texte": "Un héros au niveau 40 et une expédition rentrée.", "c": [{ "k": "niveauMax", "n": 40 }, { "k": "expeditions", "n": 1 }], "eclats": 10, "kamas": 2000 },
+    { "id": "ch5", "nom": "La meute grandit", "texte": "Finir 10 donjons en groupe.", "c": [{ "k": "donjonsGroupe", "n": 10 }], "eclats": 12, "kamas": 3000 },
+    { "id": "ch6", "nom": "Renaître", "texte": "Faire renaître un héros.", "c": [{ "k": "renaissances", "n": 1 }], "eclats": 15, "kamas": 4000 },
+    { "id": "ch7", "nom": "Le monde s'ouvre", "texte": "Un héros au niveau 80 et 2 défis de la semaine.", "c": [{ "k": "niveauMax", "n": 80 }, { "k": "defis", "n": 2 }], "eclats": 18, "kamas": 6000 },
+    { "id": "ch8", "nom": "Le froid de Frigost", "texte": "Un héros au niveau 120.", "c": [{ "k": "niveauMax", "n": 120 }], "eclats": 22, "kamas": 9000 },
+    { "id": "ch9", "nom": "Les géants du monde", "texte": "Vaincre 3 boss du monde.", "c": [{ "k": "bossMonde", "n": 3 }], "eclats": 26, "kamas": 12000 },
+    { "id": "ch10", "nom": "Légende du groupe", "texte": "Un héros au niveau 200.", "c": [{ "k": "niveauMax", "n": 200 }], "eclats": 40, "kamas": 20000 }
+  ]
 }

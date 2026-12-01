@@ -35,7 +35,10 @@ export type Ordre =
   | { k: 'vendre' }
   /** « Ordres téléphone : » 20A + 20C : aller au coffre partagé le plus proche (Banque d'Astrub ou Havre-Sac), y ranger
    *  l'équipement de rareté `min` et plus, puis (si `vendre`) passer chez Kerubim et les marchands pour le reste. */
-  | { k: 'coffre'; min: Rarity; vendre: boolean };
+  | { k: 'coffre'; min: Rarity; vendre: boolean }
+  /** Diablofus Idle (« Idle menus : » 5A) : jouer une quête de Diablofus déjà prise (aller, parler, vaincre, élite, objets de
+   *  monstres, donjon). Une étape d'un autre genre (fabriquer, équiper, défense…) : l'ordre s'arrête et le dit. */
+  | { k: 'quete'; id: string; nom: string };
 /** « Ordres téléphone : » 21A : ce que fait le pilote quand le sac est plein. */
 export type RegleSac = 'coffre' | 'vendre' | 'defaire' | 'demander';
 
@@ -48,7 +51,9 @@ export interface Reglages { posture: Posture; potion: number; sorts: Record<stri
   /** Message privé Discord quand la file est finie ou le hors ligne plein (page ordres, connecté). */
   alerte?: boolean;
   /** Sac plein (21A). Absent (parties d'avant) : le réflexe « demander », sinon vendre. */
-  sac?: RegleSac }
+  sac?: RegleSac;
+  /** Diablofus Idle (8B) : équiper seul ce qui vaut mieux (absent = oui). */
+  equiperAuto?: boolean }
 
 export interface Decision { id: 'archi' | 'sacPlein' | 'defaites' | 'legendaire'; texte: string; options: string[]; defaut: number; reste: number; total: number; m?: number; uid?: number }
 export interface LigneJournal { t: number; texte: string; genre: 'ordre' | 'mort' | 'butin' | 'niveau' | 'decision' | 'info' }
@@ -123,9 +128,24 @@ type DefClasse = { posture: Posture; potion: number; distance?: number; soin?: n
 const CLASSES = ORDRES.classes as Record<string, DefClasse>;
 export interface NoeudArbre { id: string; b: string; nom: string; texte: string; e: Record<string, number> }
 export const ARBRE = ORDRES.arbre as unknown as NoeudArbre[];
-/** Sous-zones de chasse et donjons de la V1 (niveaux 1 à 40 : Incarnam et Astrub). */
-export const CHASSE_V1 = ORDRES.chasse as Record<string, number[]>;
-export const DONJONS_V1 = ORDRES.donjons as Record<string, string[]>;
+/** Sous-zones de chasse et donjons des ordres : tirés des cartes du jeu (chaque nouvelle région arrive dans Idle toute seule).
+ *  Chasse = sous-zones avec des groupes de monstres, sauf `ORDRES.chasseExclues` ; donjons = toutes les listes de donjons des zones. */
+type SousZoneVue = { monsters: string[]; groupsPerMap: number; level: number };
+type ZoneVue = { open?: { subareas?: Record<string, SousZoneVue>; donjons?: { nom: string }[]; donjonsTest?: { nom: string }[]; donjonsV06?: { nom: string }[]; donjonsV07?: { nom: string }[] } };
+export function listesOrdres(zones: Record<string, ZoneVue>): { chasse: Record<string, number[]>; donjons: Record<string, string[]> } {
+  const exclues = new Set(ORDRES.chasseExclues as number[]), chasse: Record<string, number[]> = {}, donjons: Record<string, string[]> = {};
+  for (const [z, d] of Object.entries(zones)) {
+    const o = d.open; if (!o) continue;
+    const c = Object.entries(o.subareas ?? {}).filter(([k, s]) => s.monsters.length && s.groupsPerMap > 0 && !exclues.has(+k)).sort((a, b) => a[1].level - b[1].level).map(([k]) => +k);
+    if (c.length) chasse[z] = c;
+    const l = [...new Set([...(o.donjons ?? []), ...(o.donjonsTest ?? []), ...(o.donjonsV06 ?? []), ...(o.donjonsV07 ?? [])].map(x => x.nom))];
+    if (l.length) donjons[z] = l;
+  }
+  return { chasse, donjons };
+}
+const LISTES = listesOrdres(GAME_DATA.zones as unknown as Record<string, ZoneVue>);
+export const CHASSE_V1 = LISTES.chasse;
+export const DONJONS_V1 = LISTES.donjons;
 export const BRANCHES = ORDRES.branches as Record<string, { nom: string; couleur: string; texte: string }>;
 
 // --- Démarrage, réglages par classe ---------------------------------------------------------------------------------
@@ -263,7 +283,7 @@ export function appliquerIdle(p: Player) {
   if (b.vitalite) ajoute('vitalite', Math.round(p.cls.hp * b.vitalite / 100 * Math.max(1, p.level / 10)));
   for (const r of ['resTerre', 'resFeu', 'resEau', 'resAir', 'resNeutre']) ajoute(r, b.resistance);
 }
-export const tailleFile = (e: EtatPilote) => PILOTE.file + bonus(e, 'file');
+export const tailleFile = (e: EtatPilote) => PILOTE.file + bonus(e, 'file') + (e.idle?.file ?? 0);   // Idle 4A : places achetées
 
 // --- File ------------------------------------------------------------------------------------------------------------
 export function ajouterOrdre(w: World, p: Player, o: Ordre, enTete = false): boolean {
@@ -303,6 +323,7 @@ export function nomOrdre(w: World | null, o: Ordre): string {
     case 'fabriquer': { const r = w?.opts.items?.recipes?.[o.recette]; const n = r ? (w?.opts.items?.equipment[r.result]?.name ?? w?.opts.items?.resources[r.result]?.name ?? r.result) : '?'; return `Fabriquer ${n} × ${o.n}`; }
     case 'vendre': return 'Vendre au Bastion';
     case 'coffre': return `Déposer au coffre${o.vendre ? ' puis vendre' : ''}`;
+    case 'quete': return `Quête : ${o.nom}`;
   }
 }
 
@@ -368,6 +389,7 @@ function pas(w: World, p: Player, e: EtatPilote, dt: number): PlayerInput {
     case 'fabriquer': return fabriquer(w, p, e, o, c, dt);
     case 'vendre': return vendre(w, p, e, c, dt);
     case 'coffre': return deposer(w, p, e, o, c, dt);
+    case 'quete': return quete(w, p, e, o, c, dt);
   }
 }
 
@@ -489,7 +511,12 @@ function reflexes(w: World, p: Player, e: EtatPilote) {
 }
 
 /** Équipe un objet ramassé meilleur que celui porté (Légendaire et plus : il te demande d'abord). */
+/** Diablofus Idle (« Idle menus : » 8A) : « Équiper le meilleur » tout de suite, légendaires compris. Rend le nombre d'objets mis. */
+export function equiperLeMieux(w: World, p: Player): number {
+  return w.commeJoueur(p, () => { let n = 0; for (const it of [...p.bag]) if (w.meilleurQuePorte(it) && p.equip(it.uid)) n++; return n; });
+}
 function equiperMieux(w: World, p: Player) {
+  if (p.pilote!.reglages.equiperAuto === false) return;   // Idle 8B : la règle peut être coupée
   if (Math.floor(p.pilote!.horloge) === Math.floor(p.pilote!.horloge - 1 / 60)) return;   // une fois par seconde
   for (const it of p.bag) {
     if (!w.meilleurQuePorte(it)) continue;
@@ -915,6 +942,61 @@ function donjon(w: World, p: Player, e: EtatPilote, o: Extract<Ordre, { k: 'donj
   if (!w.entrerDonjon(o.nom)) { if ((c.t += dt) > 10) { finirOrdre(w, p, e, o, false, 'entrée refusée'); } return ici(p); }
   c.t = 0;
   return ici(p);
+}
+
+// --- Quête (Idle 5A) --------------------------------------------------------------------------------------------------
+/** Genres d'objectifs que le pilote sait jouer seul. */
+export const OBJECTIFS_PILOTE = new Set(['aller', 'parler', 'vaincre', 'elite', 'ramasser', 'donjon']);
+function quete(w: World, p: Player, e: EtatPilote, o: Extract<Ordre, { k: 'quete' }>, c: Cours, dt: number): PlayerInput {
+  const Q = p.quetes ?? w.quetes;
+  if (!Q) { finirOrdre(w, p, e, o, false, 'pas de quêtes ici'); return ici(p); }
+  // un dialogue ouvert : accepter la quête si c'est elle, sinon le fermer (les rendus et « parler » se font à l'ouverture)
+  const d = Q.dialogue;
+  if (d) { const i = d.reponses.findIndex(r => r.a === 'accepter' && r.quete === o.id); Q.repondre(i); return ici(p); }
+  const cours = Q.enCours.find(x => x.id === o.id);
+  if (!cours) { if (Q.finies.has(o.id)) c.phase = 'fini'; else finirOrdre(w, p, e, o, false, 'quête pas prise'); return ici(p); }
+  { const f = combattre(w, p, e, null, true); if (f) return f; }   // se défendre d'abord
+  const etape = Q.etapeDe(cours);
+  const reste = cours.aRendre || !etape ? [] : etape.objectifs.filter((x, i) => cours.compte[i] < Q.total(x));
+  const autre = reste.find(x => !OBJECTIFS_PILOTE.has(x.t));
+  if (autre) { finirOrdre(w, p, e, o, false, `étape à jouer soi-même : ${autre.texte}`); return ici(p); }
+  const dj = reste.find(x => x.t === 'donjon');
+  if (dj && dj.t === 'donjon') return donjon(w, p, e, { k: 'donjon', zone: Q.zoneDe(o.id), nom: dj.donjon, fois: 1 }, c, dt);
+  const but = Q.butDe(o.id), wg = w.worldGrid;
+  const chasse = reste.some(x => x.t === 'vaincre' || x.t === 'ramasser' || x.t === 'elite');
+  if (!but || !wg) {
+    const zb = Q.zoneDe(o.id);
+    if (zb !== w.opts.zone && !reste.some(x => 'sousZone' in x && x.sousZone != null && wg?.mapAt(p.x, p.y)?.sub === x.sousZone)) return voyager(w, p, e, `zone:${zb}`);
+    // monstres d'une liste, sans lieu : la sous-zone de chasse la plus basse qui en a
+    const v = reste.find(x => (x.t === 'vaincre' || x.t === 'ramasser') && x.monstres?.length && x.sousZone == null);
+    const sz = v && (v.t === 'vaincre' || v.t === 'ramasser') ? sousZoneAvec(w, v.monstres!) : null;
+    if (sz != null && wg && wg.mapAt(p.x, p.y)?.sub !== sz) {
+      const m = wg.world.maps.find(x => x.sub === sz && !x.inside && wg.freeByMap.get(x.tag)?.length);
+      if (m) return voyager(w, p, e, m.tag);
+    }
+    if (chasse) return combattre(w, p, e, null) ?? ramasser(w, p, e) ?? promener(w, p, e, null);
+    if ((c.t += dt) > 20) finirOrdre(w, p, e, o, false, 'pas de but trouvé');
+    return ici(p);
+  }
+  c.t = 0;
+  const la = wg.mapAt(but.x, but.y)?.tag, tag = wg.mapAt(p.x, p.y)?.tag;
+  if (la && tag !== la) return voyager(w, p, e, la);
+  // un PNJ à voir : rendre la quête, ou lui parler
+  const def = Q.def(o.id);
+  const pnj = cours.aRendre ? def.rendre : (reste.find(x => x.t === 'parler') as { pnj?: string } | undefined)?.pnj;
+  if (pnj) {
+    if (Math.hypot(but.x - p.x, but.y - p.y) > 100) return { ...NO_INPUT, aim: but, dest: but };
+    Q.cliquer(pnj); return ici(p);
+  }
+  if (chasse) return combattre(w, p, e, la ? [la] : null) ?? ramasser(w, p, e) ?? promener(w, p, e, la ? [la] : null);
+  return { ...NO_INPUT, aim: but, dest: but };
+}
+/** La sous-zone de chasse la plus basse où vit un de ces monstres. */
+function sousZoneAvec(w: World, monstres: string[]): number | null {
+  let best: { k: number; l: number } | null = null;
+  for (const [k, s] of Object.entries(w.zone.open?.subareas ?? {}))
+    if (s.groupsPerMap > 0 && s.monsters.some(m => monstres.includes(m)) && (!best || s.level < best.l)) best = { k: +k, l: s.level };
+  return best?.k ?? null;
 }
 
 // --- Récolte -------------------------------------------------------------------------------------------------------

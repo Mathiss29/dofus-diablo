@@ -1500,7 +1500,7 @@ export class Quetes {
     return best;
   }
   /** Zone de la quête suivie (celle de son PNJ), pour la mener d'Incarnam à Astrub et inversement. */
-  private zoneDe(id: string): string {
+  zoneDe(id: string): string {
     const q = this.def(id), n = q.pnj ?? q.rendre;
     if (q.type === 'campagne') { const z = this.zoneCampagne(id); if (z) return z; }
     return (n && this.data.pnj[n]?.zone) || 'incarnam';
