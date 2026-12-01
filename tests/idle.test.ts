@@ -98,16 +98,19 @@ describe('Diablofus Idle : le groupe joue ensemble', () => {
     const pa = groupe(5);
     expect(pa.w.players.length).toBe(4);
     const xp0 = pa.w.players.map(q => q.xp + q.level * 1e6);
-    let loin = 0;
+    // le plus long moment (en images) où un compagnon est resté loin du chef : le chef peut changer de carte d'un coup,
+    // les compagnons le rejoignent au pas suivant
+    let loin = 0, suite = 0;
     for (let t = 0; t < 180; t += 1 / 30) {
       pa.pas(1 / 30);
       const c = pa.w.players[0];
-      for (const q of pa.w.players.slice(1)) loin = Math.max(loin, Math.hypot(q.x - c.x, q.y - c.y));
+      suite = pa.w.players.slice(1).some(q => Math.hypot(q.x - c.x, q.y - c.y) > 1500) ? suite + 1 : 0;
+      loin = Math.max(loin, suite);
     }
     const gagne = pa.w.players.map((q, i) => q.xp + q.level * 1e6 - xp0[i]);
     console.log('groupe 3 min :', { tues: pa.e.bilan.tues, gagne, loin: Math.round(loin) });
     expect(gagne.every(x => x > 0)).toBe(true);
-    expect(loin).toBeLessThan(1500);
+    expect(loin).toBeLessThan(30);   // moins d'une seconde
     const b = groupe(6);
     const t0 = performance.now();
     const r = horsLigne(b, 3600);

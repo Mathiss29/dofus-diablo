@@ -20,13 +20,13 @@ import { Son } from './son';
  *  ordre en cours, contrats du jour, défis, expédition, gros bouton « Donner un ordre »), Groupe (places, rôles, règles, chef,
  *  détacher, expéditions), Objectifs (places à gagner, succès de groupe), Renaissance (menu manuel, Éclats temporels, Recherche)
  *  et Journal. Il ne touche pas à la partie : il lit et écrit les fiches des héros et l'état du compte. */
-type Onglet = 'accueil' | 'groupe' | 'objectifs' | 'renaissance' | 'journal';
+export type Onglet = 'accueil' | 'groupe' | 'objectifs' | 'renaissance' | 'journal';
 const ONGLETS: [Onglet, string, string][] = [['accueil', 'Accueil', '⌂'], ['groupe', 'Groupe', '⚔'], ['objectifs', 'Objectifs', '★'], ['renaissance', 'Renaissance', '⧗'], ['journal', 'Journal', '✎']];
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const nomClasse = (k: string) => GAME_DATA.classes[k]?.name ?? k;
 const nf = (n: number) => Math.round(n).toLocaleString('fr-FR');
 /** Têtes officielles des classes (class_ Head_N0 / N1 de Dofus 3, numéro de la classe). */
-const TETES: Record<string, number> = { feca: 1, osamodas: 2, enutrof: 3, sram: 4, xelor: 5, ecaflip: 6, eniripsa: 7, iop: 8, cra: 9, sadida: 10, sacrieur: 11, pandawa: 12, forgelance: 20 };
+export const TETES: Record<string, number> = { feca: 1, osamodas: 2, enutrof: 3, sram: 4, xelor: 5, ecaflip: 6, eniripsa: 7, iop: 8, cra: 9, sadida: 10, sacrieur: 11, pandawa: 12, forgelance: 20 };
 const OBJETS = (APPARATS as unknown as { objets: Record<string, { name: string }> }).objets;
 const NOMS_COMPTEURS: Record<string, string> = { donjonsGroupe: 'donjons en groupe', renaissances: 'renaissance', bossMonde: 'boss du monde', contrats: 'contrats du jour' };
 const duree = (ms: number) => { const m = Math.max(0, Math.round(ms / 60e3)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };

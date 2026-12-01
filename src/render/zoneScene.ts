@@ -136,6 +136,8 @@ import { reglerAllegements } from './allege';
 import { Mesure } from './mesureImages';
 import { MODE_IDLE } from './modeOrdres';
 import { apparatsIdle } from './idleEtat';
+import { IdleHud } from './idleHud';
+import { lirePersos as lirePersosIdle } from './persos';
 import { bossMondeDe, noterRapport, comptabiliser, compagnonsDe, preparerGroupe, rangerCompagnons, sauverCompagnons } from './idleScene';
 import { entreesCompagnons } from '../sim/ordresPartie';
 import { modeConsole, petitEcranConsole, reglerModeConsole, suivreModeConsole, REGLAGE_THOR, REGLAGE_THOR_V2, REGLAGE_THOR_V3, REGLAGE_THOR_V4, echelleInterface, echelleEcranTel, garderEcranAllume, noterReprise } from './console';
@@ -179,6 +181,8 @@ export class ZoneScene extends Phaser.Scene {
   /** Diablofus Idle : emplacement de chaque héros du groupe (players[i]), et boss du monde vus depuis le dernier compte. */
   private groupeIdle: number[] | null = null;
   private bossIdle = 0;
+  /** Diablofus Idle : l'interface en jeu (« Idle interface : »), à la place de celle de Diablofus. */
+  private idleHud: IdleHud | null = null;
   /** Hors ligne en cours de calcul (ou fini, la scène va repartir) : la sauvegarde ne doit plus écrire le monde affiché. */
   private horsLigne = false;
   private vitrineT = 0;
@@ -747,7 +751,25 @@ export class ZoneScene extends Phaser.Scene {
         this.horsLigne = false;
         this.groupeIdle = MODE_IDLE ? preparerGroupe(this.world, this.slot) : null;   // Diablofus Idle 2A : le groupe joue ensemble
         const oo = { rapport: prendreRapport(), sauver: () => this.sauver(), coach: (d: string) => coachFil(this.world, this.classId, d) };
-        if (ecranTelephoneOrdres()) {
+        if (MODE_IDLE) {
+          // « Idle interface : » 1A : l'interface de Diablofus et la mini-carte s'effacent, celle d'Idle prend la place (11A : au téléphone aussi)
+          this.cameras.cameras.find(c => c.name === 'ui')?.setVisible(false);
+          this.cameras.getCamera('mini')?.setVisible(false);
+          this.hud.enVignette = true;
+          const panneau = new PanneauOrdres(this.world, oo);
+          this.ordres = panneau;
+          const persos = lirePersosIdle(), slots = this.groupeIdle ?? [this.slot];
+          const ih = this.idleHud = new IdleHud(this.world, {
+            slots, noms: slots.map(s => persos[s]?.nom ?? ''), sexes: slots.map(s => persos[s]?.sexe ?? 'm'),
+            suivre: i => { const q = this.world.players[i]; if (q) this.cameras.main.startFollow(this.viewOf(q).sprite, true, 0.12, 0.12, 0, 30); },
+            menu: onglet => { noterReprise(null); this.sauver(); this.game.events.emit('accueil', undefined, onglet); },
+            fenetre: f => this.windows?.toggle(f),
+            ordres: () => panneau.basculer(),
+          });
+          const toast = this.hud.toast.bind(this.hud);
+          this.hud.toast = (t: string, d?: number) => { ih.dire(t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)); toast(t, d); };
+          this.events.once('shutdown', () => { ih.detruire(); if (this.idleHud === ih) this.idleHud = null; });
+        } else if (ecranTelephoneOrdres()) {
           // « Ordres téléphone : » : écran entier pour le doigt, le monde en vignette sans l'interface du jeu (1A),
           // et plus dessiné du tout quand la vignette est repliée ou l'appli cachée (17B)
           this.cameras.cameras.find(c => c.name === 'ui')?.setVisible(false);
@@ -2164,7 +2186,7 @@ export class ZoneScene extends Phaser.Scene {
       this.consumeEvents();
       Coop.apresPas(this.world, ZoneScene.STEP);
       if (this.ordres && (this.ordresT += ZoneScene.STEP) >= 0.5) {
-        this.ordresT = 0; this.ordres.maj();
+        this.ordresT = 0; this.ordres.maj(); this.idleHud?.maj();
         // Diablofus Idle : contrats, défis, objectifs et succès du groupe
         if (this.groupeIdle && !this.horsLigne) { for (const n of comptabiliser(this.world, this.groupeIdle, this.bossIdle)) this.hud.toast(`Succès de groupe : ${n}`); this.bossIdle = 0; }
       }
@@ -2235,6 +2257,7 @@ export class ZoneScene extends Phaser.Scene {
     for (const e of this.world.drainEvents()) {
       Coop.noter(e);
       if (this.groupeIdle) this.bossIdle += bossMondeDe(e);
+      this.idleHud?.evenement(e);
       this.publicArene?.evenement(e);
       if (this.perso?.stats && this.perso.session) noter(e, this.perso.stats, this.perso.session, this.bestiaire, GAME_DATA.monsters, ITEMS.equipment);
       this.fx.handle(e);

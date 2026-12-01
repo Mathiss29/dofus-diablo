@@ -585,7 +585,8 @@ function combattre(w: World, p: Player, e: EtatPilote, cartes: string[] | null, 
   }
   const sort = sortPret(w, p, e, m, d - m.radius);
   if (sort) { e.bilan.sorts++; return { ...NO_INPUT, aim, pressed: sort, castOn: m.id, approach: true, potion }; }
-  return { ...NO_INPUT, aim, target: m.id, holdAttack: true, potion };
+  // coup de base : la poursuite le donne d'elle-même une fois à portée ; « frapper sur place » trop tôt brassait l'air et coupait la course
+  return { ...NO_INPUT, aim, target: m.id, holdAttack: d <= p.attackReach() + m.radius || p.attackReach() > 150, potion };
 }
 
 function choisirCible(w: World, p: Player, e: EtatPilote, cartes: string[] | null, defense = false): Monster | undefined {
@@ -693,6 +694,9 @@ function sortPret(w: World, p: Player, e: EtatPilote, m: Monster, dist: number):
     if (!id || id === p.autoAttack || id === 'arme') continue;
     const sp = p.spell(id);
     if (!sp || sp.move || sp.invoque || !p.canStart(id)) continue;
+    // un sort qui attire sans frapper (Attirance) ne sert qu'à faire venir un monstre éloigné : pas sur celui déjà au contact
+    const tire = sp as { attire?: { vers?: string }; dmg?: number };
+    if (tire.attire?.vers === 'lanceur' && !tire.dmg && dist < p.attackReach() + 90) continue;
     const regle = R.sorts[id] ?? 'toujours';
     if (regle === 'jamais' || regle === 'pvBas') continue;
     if (regle === 'groupe' && !groupe && !elite) continue;

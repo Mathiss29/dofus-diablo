@@ -159,6 +159,8 @@ export class PanneauOrdres {
   private get e() { return this.p.pilote; }
 
   private ouvrir(oui: boolean) { this.fen.hidden = !oui; if (oui) this.dessinerFen(); }
+  /** Ouvre ou ferme la fenêtre des ordres (bouton « Ordres » de Diablofus Idle). */
+  basculer() { this.ouvrir(this.fen.hidden); }
 
   /** Appelé par la scène deux fois par seconde : ne réécrit la page que si le texte change. */
   maj() {
