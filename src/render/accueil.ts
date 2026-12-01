@@ -294,6 +294,7 @@ html.console #acc .side .play::after{content:" (A)";font-size:.7em;opacity:.75}
 #acc .point b{color:#ffc14d}
 #acc .enligne{font-weight:800;font-size:calc(.85*var(--u));display:flex;align-items:center;gap:calc(.4*var(--u));text-shadow:0 1px 2px #000}
 #acc .enligne i{width:calc(.7*var(--u));height:calc(.7*var(--u));border-radius:50%;background:#6fdc5a;box-shadow:0 0 calc(.6*var(--u)) #6fdc5a}
+#acc .dbtn.idle{display:inline-flex;align-items:center;gap:calc(.4*var(--u));background:#2c3a17;border-color:#7fae3a;color:#e4f5c4;box-shadow:0 calc(.25*var(--u)) 0 #18210c;font-size:calc(.85*var(--u));padding:calc(.5*var(--u)) calc(1*var(--u));text-decoration:none}#acc .dbtn.idle img{width:calc(1.2*var(--u));height:calc(1.2*var(--u))}
 #acc .dbtn.discord{background:#5865f2;border-color:#7983f5;color:#fff;box-shadow:0 calc(.25*var(--u)) 0 #2f3699;font-size:calc(.85*var(--u));padding:calc(.5*var(--u)) calc(1*var(--u))}
 #acc .diapo{aspect-ratio:16/9;border:calc(.2*var(--u)) solid #e0b45a;border-radius:calc(.7*var(--u));box-shadow:0 calc(1*var(--u)) calc(3*var(--u)) #000a;background:#0d0e09;overflow:hidden;cursor:zoom-in}
 #acc .diapo figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .8s}
@@ -997,6 +998,7 @@ export class Accueil {
   private communaute(): string {
     return `${this.enLigne > 0 ? `<span class="enligne"><i></i>${this.enLigne} aventurier${this.enLigne > 1 ? 's' : ''} en ligne</span>` : ''}
       ${installable() ? `<button type="button" class="dbtn petit" style="color:#cfe9a0;border-color:#4d5a2c" data-installer title="Ouvre Diablofus dans sa propre fenêtre, avec une icône sur le bureau. Toujours à jour.">⤓ Installer</button>` : ''}
+      <a class="dbtn idle" href="idle.html" title="Diablofus Idle : ton groupe de héros joue seul, même quand tu n'es pas là."><img src="${v('assets/logo/idle-icone-32.png')}" alt="">Diablofus Idle</a>
       <a class="dbtn discord" href="${DISCORD_INVITATION}" target="_blank" rel="noopener" data-discord-rejoindre>Rejoindre le Discord</a>`;
   }
   /** Joueurs en ligne lus sur le serveur (/sante), au plus une fois par minute. */
