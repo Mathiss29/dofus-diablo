@@ -29,8 +29,8 @@ import { manetteActive } from './manette';
 import { accueilBas } from './compagnon';
 import { CSS_THOR, nomAuHasard, type AccueilBas } from './accueilThor';
 import { nbEmplacements, NB_SECOURS, dernier, dureeTexte, exporter, importer, lireCimetiere, lireCoffre, lirePersos, sauverCoffre, lireSecours, nomValide, persosEnLigne, prendreSecours, restaurerSecours, sauverPerso, supprimerPerso, type Perso } from './persos';
-import { MODE_ORDRES } from './modeOrdres';
-import { recupererOrdres } from './ordresCompte';
+import { MODE_ORDRES } from './idle/mode';
+import { recupererOrdres } from './idle/compte';
 
 /** Écrans hors du jeu (maquette unique, choix 17A à 23A, 19B, 22D, 30E) : accueil avec Incarnam en direct derrière,
  *  création du perso devant le dieu de sa classe, et « Mes personnages ». Du HTML posé sur le jeu : la partie (ZoneScene)
@@ -51,25 +51,25 @@ const VERSION = '0.7';
 /** Écran d'accueil v2 (« Accueil : » 3B, 2026-11-13) : un slogan et une seule ligne « Nouveau » par version ; le détail est dans le Journal.
  *  Le ruban et le bandeau du monde vivant (3A) se calculent à l'heure de Paris (voir vivantHtml). */
 const TEXTE = {
-  zone: 'JUSQU\'AU NIVEAU 90', slogan: 'Koalaks, Abraknydes, Cania, Porcos et Frigost : cinq régions et cinq donjons de plus.',
-  nouveau: 'L\'Écaflip et le Sadida rejoignent l\'aventure, avec les idoles et la renommée.',
+  zone: 'JUSQU\'AU NIVEAU 120', slogan: 'Otomaï, Pandala, le nord de Cania et les Champs de glace : sept donjons de plus.',
+  nouveau: 'Le Sram et l\'Ouginak rejoignent l\'aventure, avec les montures et l\'élevage.',
 };
 /** Accueil des nouveaux venus (maquette « Accueil : » 2A, 4C, 9A) : ce qu'est le jeu, en quelques mots. */
 const PRESENTATION = {
   pitch: 'Un action-RPG <em>en temps réel</em> dans le Monde des Douze.',
   pastilles: ['Gratuit', 'Dans le navigateur', 'Sans téléchargement', `Accès anticipé ${VERSION}`],
-  lignes: ['Choisis parmi <b>9 classes</b>, du <b>Iop</b> au <b>Sadida</b>.', 'Nettoie Incarnam, Astrub, Amakna et Frigost, vague après vague.',
+  lignes: ['Choisis parmi <b>11 classes</b>, du <b>Iop</b> à l\'<b>Ouginak</b>.', 'Nettoie Incarnam, Astrub, Amakna, Frigost et Otomaï, vague après vague.',
     'Ramasse du butin <b>légendaire</b> qui change tes sorts.', 'Monte de niveau, forge, collectionne les apparences.'],
-  cartes: [['9 classes', 'Iop, Crâ, Osamodas, Sacrieur, Forgelance, Eniripsa, Enutrof, Écaflip, Sadida'], ['Butin', '6 raretés, pouvoirs légendaires'],
-    ['Donjons', 'Vagues de monstres et boss officiels'], ['Monde ouvert', 'Incarnam, Astrub, Amakna et Frigost, plus de 2 000 cartes']],
+  cartes: [['11 classes', 'Iop, Crâ, Osamodas, Sacrieur, Forgelance, Eniripsa, Enutrof, Écaflip, Sadida, Sram, Ouginak'], ['Butin', '6 raretés, pouvoirs légendaires'],
+    ['Donjons', 'Vagues de monstres et boss officiels'], ['Monde ouvert', 'Incarnam, Astrub, Amakna, Frigost, Otomaï et Pandala, plus de 2 000 cartes']],
 };
-// « Diablofus en ordres » (diablofus.com/ordres) : la même page d'accueil, qui raconte ce jeu-là
+// Diablofus Idle (diablofus.com/idle) : la même page d'accueil, qui raconte ce jeu-là
 if (MODE_ORDRES) {
   Object.assign(TEXTE, { zone: 'DIABLOFUS IDLE · BÊTA OUVERTE', slogan: 'Tes héros jouent seuls. Toi, tu donnes les ordres.', nouveau: 'Ton héros joue seul : donne-lui des ordres, il s\'en charge.' });
   Object.assign(PRESENTATION, {
     pitch: 'Ton héros joue <em>tout seul</em> dans le Monde des Douze.',
     pastilles: ['Gratuit', 'Dans le navigateur', 'Sans téléchargement', 'Niveaux 1 à 200'],
-    lignes: ['Crée ton héros parmi les <b>9 classes</b> de Diablofus.', 'Donne-lui une <b>file d\'ordres</b> : chasser, donjons, récolte, fabrication, vente.',
+    lignes: ['Crée ton héros parmi les <b>11 classes</b> de Diablofus.', 'Donne-lui une <b>file d\'ordres</b> : chasser, donjons, récolte, fabrication, vente.',
       'Règle sa façon de combattre et fais grandir son <b>arbre</b> de 32 talents.', 'Il continue <b>pendant ton absence</b> (jusqu\'à 8 h) et te prévient sur Discord.'],
   });
 }
@@ -998,7 +998,7 @@ export class Accueil {
   private communaute(): string {
     return `${this.enLigne > 0 ? `<span class="enligne"><i></i>${this.enLigne} aventurier${this.enLigne > 1 ? 's' : ''} en ligne</span>` : ''}
       ${installable() ? `<button type="button" class="dbtn petit" style="color:#cfe9a0;border-color:#4d5a2c" data-installer title="Ouvre Diablofus dans sa propre fenêtre, avec une icône sur le bureau. Toujours à jour.">⤓ Installer</button>` : ''}
-      <a class="dbtn idle" href="idle.html" title="Diablofus Idle : ton groupe de héros joue seul, même quand tu n'es pas là."><img src="${v('assets/logo/idle-icone-32.png')}" alt="">Diablofus Idle</a>
+      <a class="dbtn idle" href="idle" title="Diablofus Idle : ton groupe de héros joue seul, même quand tu n'es pas là."><img src="${v('assets/logo/idle-icone-32.png')}" alt="">Diablofus Idle</a>
       <a class="dbtn discord" href="${DISCORD_INVITATION}" target="_blank" rel="noopener" data-discord-rejoindre>Rejoindre le Discord</a>`;
   }
   /** Joueurs en ligne lus sur le serveur (/sante), au plus une fois par minute. */

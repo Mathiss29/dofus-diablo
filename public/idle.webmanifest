@@ -3,7 +3,7 @@
   "short_name": "Diablofus Idle",
   "description": "Ton groupe de héros joue seul dans le Monde des Douze : donne-lui des ordres, il chasse, fait les donjons et renaît plus fort.",
   "id": "./idle.html",
-  "start_url": "./idle.html",
+  "start_url": "./idle",
   "scope": "./",
   "lang": "fr",
   "display": "standalone",
@@ -43,7 +43,7 @@
     {
       "name": "Voir le rapport",
       "short_name": "Rapport",
-      "url": "./idle.html#action=rapport",
+      "url": "./idle#action=rapport",
       "icons": [
         {
           "src": "assets/logo/idle-icone-192.png",
@@ -54,7 +54,7 @@
     {
       "name": "Lancer « Ma nuit »",
       "short_name": "Ma nuit",
-      "url": "./idle.html#action=nuit",
+      "url": "./idle#action=nuit",
       "icons": [
         {
           "src": "assets/logo/idle-icone-192.png",
@@ -65,7 +65,7 @@
     {
       "name": "Mettre en pause",
       "short_name": "Pause",
-      "url": "./idle.html#action=pause",
+      "url": "./idle#action=pause",
       "icons": [
         {
           "src": "assets/logo/idle-icone-192.png",
@@ -76,7 +76,7 @@
     {
       "name": "Chasser ici",
       "short_name": "Chasser ici",
-      "url": "./idle.html#action=ici",
+      "url": "./idle#action=ici",
       "icons": [
         {
           "src": "assets/logo/idle-icone-192.png",

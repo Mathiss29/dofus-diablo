@@ -89,10 +89,10 @@ self.addEventListener('push', e => e.waitUntil((async () => {
 })()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL(`idle.html${e.action ? `#action=${encodeURIComponent(e.action)}` : ''}`, self.registration.scope).href;
+  const url = new URL(`idle${e.action ? `#action=${encodeURIComponent(e.action)}` : ''}`, self.registration.scope).href;
   e.waitUntil((async () => {
     for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
-      if (/\/(idle|ordres)\.html$/.test(new URL(c.url).pathname) && 'focus' in c) { await c.navigate(url).catch(() => {}); return c.focus(); }
+      if (/\/(idle|ordres)(\.html)?$/.test(new URL(c.url).pathname) && 'focus' in c) { await c.navigate(url).catch(() => {}); return c.focus(); }
     }
     return self.clients.openWindow(url);
   })());

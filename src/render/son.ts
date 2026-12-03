@@ -1,5 +1,5 @@
 import SONS from '../data/sons.json';
-import { MODE_IDLE } from './modeOrdres';
+import { MODE_IDLE } from './idle/mode';
 import { v } from './assetUrl';
 
 /** Musique et sons (maquette « Son », choix de Mathis du 2026-11-06 : 1A+1B 2A+2B 3A+3B 4A+4B 5A 6A+6B 7A+7B 8A+8B+8C+8D).

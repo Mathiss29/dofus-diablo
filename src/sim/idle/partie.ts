@@ -1,13 +1,13 @@
-import type { WorldData } from './gridmap';
-import { WorldGrid } from './gridmap';
-import { World } from './world';
-import type { Player } from './player';
-import { BOUTIQUES, FAMILIERS, GAME_DATA, ITEMS, QUETES, RECOLTES } from './data';
-import type { Coffre } from './coffre';
-import { exporterJoueur, restaurerJoueur, type EtatJoueur } from './sauvegarde';
+import type { WorldData } from '../gridmap';
+import { WorldGrid } from '../gridmap';
+import { World } from '../world';
+import type { Player } from '../player';
+import { BOUTIQUES, FAMILIERS, GAME_DATA, ITEMS, QUETES, RECOLTES } from '../data';
+import type { Coffre } from '../coffre';
+import { exporterJoueur, restaurerJoueur, type EtatJoueur } from '../sauvegarde';
 import { PLAN } from './planificateur';
 import { entreesPilote, exporterPilote, regleSac, noter, nomOrdre, oublierMonde, restaurerPilote, bonus, appliquerArbre, type SauvePilote, type EtatPilote } from './pilote';
-import type { PlayerInput } from './input';
+import type { PlayerInput } from '../input';
 
 /** Diablofus Idle : un héros du groupe qui suit le chef (sa classe, sa sauvegarde, son pilote). */
 export interface Compagnon { classId: string; etat: EtatJoueur | null; pilote: SauvePilote | null }

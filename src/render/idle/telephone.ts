@@ -1,21 +1,21 @@
 import type Phaser from 'phaser';
-import type { World } from '../sim/world';
-import type { Player } from '../sim/player';
+import type { World } from '../../sim/world';
+import type { Player } from '../../sim/player';
 import {
   ARBRE, BRANCHES, CHASSE_V1, DONJONS_V1, PILOTE, ajouterOrdre, bonus, cleClasse, monterOrdre, nomOrdre, oublierArbre, ordreChasserIci,
   pauserPilote, peutPrendre, pointsLibres, prendreNoeud, regleSac, repondre, retirerOrdre, tailleFile, texteClasse,
   type EtatPilote, type Fin, type Ordre, type Posture, type RegleSac, type RegleSort,
-} from '../sim/pilote';
-import { planifier, recettesVisables, type Plan } from '../sim/planificateur';
-import { coachConseils, minutesOrdres, type RapportHorsLigne } from '../sim/ordresPartie';
-import { estimer, niveauApres } from '../sim/estimations';
-import { PREREGLAGES, dureeFile, ordresPrereglage, prereglageDuMoment, sousZones, suivreNiveau, type CleReglage, type SousZone } from '../sim/prereglages';
-import { RARITY_COLORS, type Rarity } from '../sim/items';
-import ORDRES from '../data/ordres.json';
-import CARTE from '../data/carte.json';
-import { CLE_INTRO, GANYMEDE, POSTURES, REFLEXES, REGLES, REGLES_SAC, avance, connecte, duree, esc, horloge, vu, type OptionsPanneau } from './enOrdres';
-import { v } from './assetUrl';
-import { activerPush, envoyerPrefs, etatPush, lirePrefs, type EtatPush } from './ordresPush';
+} from '../../sim/idle/pilote';
+import { planifier, recettesVisables, type Plan } from '../../sim/idle/planificateur';
+import { coachConseils, minutesOrdres, type RapportHorsLigne } from '../../sim/idle/partie';
+import { estimer, niveauApres } from '../../sim/idle/estimations';
+import { PREREGLAGES, dureeFile, ordresPrereglage, prereglageDuMoment, sousZones, suivreNiveau, type CleReglage, type SousZone } from '../../sim/idle/prereglages';
+import { RARITY_COLORS, type Rarity } from '../../sim/items';
+import ORDRES from '../../data/ordres.json';
+import CARTE from '../../data/carte.json';
+import { CLE_INTRO, GANYMEDE, POSTURES, REFLEXES, REGLES, REGLES_SAC, avance, connecte, duree, esc, horloge, vu, type OptionsPanneau } from './panneauOrdres';
+import { v } from '../assetUrl';
+import { activerPush, envoyerPrefs, etatPush, lirePrefs, type EtatPush } from './push';
 
 /** « Diablofus en ordres » au téléphone (ligne « Ordres téléphone : » du 2026-11-30) : un écran entier fait pour le doigt,
  *  à la place de la fenêtre du PC. Le héros et le monde en vignette en haut (1A), la fin prévue, les préréglages (6A-6C),

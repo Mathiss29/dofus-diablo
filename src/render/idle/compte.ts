@@ -1,5 +1,5 @@
-import { API } from './compte';
-import { lirePersos, sauverPerso, type Perso } from './persos';
+import { API } from '../compte';
+import { lirePersos, sauverPerso, type Perso } from '../persos';
 
 /** « Diablofus en ordres » (5B, 8B) : les persos d'ici vont aussi sur le compte Discord, dans une table du serveur à part
  *  (serveur/ordres.mjs : jamais mêlés aux persos de Diablofus). Avec la sauvegarde part l'heure prévue de fin (file finie ou

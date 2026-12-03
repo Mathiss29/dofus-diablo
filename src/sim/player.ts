@@ -1,4 +1,4 @@
-import type { EtatPilote } from './pilote';
+import type { EtatPilote } from './idle/pilote';
 import { ALMANAX } from './almanax';
 import { ELITES } from './elites';
 import { AUTELS, type AutelActif } from './autels';

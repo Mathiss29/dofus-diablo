@@ -4,10 +4,10 @@ import { GAME_DATA, ITEMS } from '../src/sim/data';
 import { WorldGrid, type WorldData } from '../src/sim/gridmap';
 import { World } from '../src/sim/world';
 import { rollItem } from '../src/sim/items';
-import { ajouterOrdre, demarrerPilote, entreesPilote, nomOrdre, repondre, SAC_OPTIONS } from '../src/sim/pilote';
-import { estimer } from '../src/sim/estimations';
-import { ajouterCompagnon } from '../src/sim/ordresPartie';
-import { dureeFile, ordresPrereglage, prereglageDuMoment, suivreNiveau } from '../src/sim/prereglages';
+import { ajouterOrdre, demarrerPilote, entreesPilote, nomOrdre, repondre, SAC_OPTIONS } from '../src/sim/idle/pilote';
+import { estimer } from '../src/sim/idle/estimations';
+import { ajouterCompagnon } from '../src/sim/idle/partie';
+import { dureeFile, ordresPrereglage, prereglageDuMoment, suivreNiveau } from '../src/sim/idle/prereglages';
 
 const incarnam = JSON.parse(readFileSync(new URL('../public/assets/mondes/incarnam/monde.json', import.meta.url), 'utf8')) as WorldData;
 const monde = (seed = 3) => {

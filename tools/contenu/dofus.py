@@ -1,5 +1,5 @@
 # dofus.py : version 0.3 (ligne « Dofus 0.3 : 1A 2B 3A 4C 5A+5B ») : les 31 Dofus officiels dans src/data/dofus.json.
-# Lit les Dofus (type 23) et leurs passifs déjà extraits pour la maquette des Dofus (/mnt/project-files/dofus-passifs/dofus2.json,
+# Lit les Dofus (type 23) et leurs passifs déjà extraits pour la maquette des Dofus (/mnt/project-files/archives/dofus-passifs/dofus2.json,
 # dof.py), les passifs traduits en temps réel et validés (trad.json), et les tables effects/characteristics de Dofus (stats).
 # « jeu » : passif codé dans src/sim/dofus.ts (Argenté et Cacao en 0.3). « source » : où le trouver (maquettes Dofus, Enfers, Uniques).
 # Usage : python dofus.py <dossier dofus-passifs> <tables Dofus (effects.json, characteristics.json)>

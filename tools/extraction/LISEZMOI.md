@@ -414,7 +414,7 @@ de `cache-dofus/villes/` (811 Bonta, 812 Brâkmar, 787 Pandala, 206 Frigost) et 
 Ensuite, `python3 -I tools/extraction/zaap_bastion.py <particules.webp d'Astrub> public/assets/mondes/bastion/particules.webp 4196 2864`
 remet le tourbillon officiel du Zaap d'Astrub sur l'arche du Bastion (bastion.py réécrit les particules ; 4196 2864 = milieu de l'arche
 avec NS = 8), puis `python3 tools/contenu/quetes.py` et `node tools/hebergement/envoi.mjs`.
-Exemples d'îles hors jeu (planches de pièces, essais de plan) : `/mnt/project-files/ville/ex_ile.py`, `conf_<nation>.py`, `pieces.py`.
+Exemples d'îles hors jeu (planches de pièces, essais de plan) : `/mnt/project-files/archives/ville/ex_ile.py`, `conf_<nation>.py`, `pieces.py`.
 
 Marché couvert (maquette « Magasin : » 1A + 13A-13F, 12 nov. 2026) : `marche.py` ajoute au monde du Bastion une salle de 3 x 3 places
 (tag `marche`, place (0, 9), sous l'archipel) CRÉÉE avec les murs, fenêtres et la porte en arche de la maison 192675846 de la Cité
@@ -511,7 +511,7 @@ Ville vivante (maquette Ville 5F, 8 nov. 2026) :
 
 ## Dofus (version 0.3, ligne « Dofus 0.3 : 1A 2B 3A 4C 5A+5B », « Onglet Dofus : 1B 2A 3A 4A 5A 6B 7A+7C »)
 
-- `python3 tools/contenu/dofus.py /mnt/project-files/dofus-passifs <tables dofusdb>` écrit `src/data/dofus.json` : les 31 Dofus officiels
+- `python3 tools/contenu/dofus.py /mnt/project-files/archives/dofus-passifs <tables dofusdb>` écrit `src/data/dofus.json` : les 31 Dofus officiels
   (stats au jet maximum, passif traduit de la maquette des passifs, source). `jeu: true` = passif codé (`src/sim/dofus.ts`, PASSIFS) :
   Argenté et Cacao en 0.3, les autres avec leur zone.
 - Icônes : `python3 tools/extraction/icones_ajout.py /mnt/project-files/cache-dofus/astrub/item_assets_2x.bundle <iconIds>`.
@@ -883,7 +883,7 @@ Toutes sont refaites avec `HD=2` : planche dessinée 2 fois plus grand, `meta.hd
 
 ## Trous de la carte (29 nov. 2026, choix « Trous des régions en jeu, ≤ niv 90 »)
 - Audit : cartes du dehors officielles (mapsinformation, worldMap 1, une par coordonnée) contre `monde.json` ; détail par région dans
-  `/mnt/project-files/cartes-manquantes/audit.md`. Restent pour leur version : Dents de Pierre, Landes de Cania, Village des Kanigs
+  `/mnt/project-files/diablofus/cartes-manquantes/audit.md`. Restent pour leur version : Dents de Pierre, Landes de Cania, Village des Kanigs
   (140-150), Jungle obscure, labos des Wabbits, milieu de Frigost, Bonta, Brâkmar, Sidimote, Forêt Maléfique et les îles.
 - `trous/liste.json` : 749 cartes de 10 sous-zones (Champs 68, Massif 54, Lac 56 de Cania ; Orée des Abraknydes 169 ; Marécages
   nauséabonds 232 et Village des Éleveurs 182 ; Jungle Interdite 165 et Chemin du Crâne 167 à Moon ; Plage de Corail 453 et Village

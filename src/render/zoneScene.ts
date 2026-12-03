@@ -37,13 +37,13 @@ import { GridMap, WorldGrid, type MapData, type WorldData } from '../sim/gridmap
 import { ISO } from '../sim/iso';
 import { NO_INPUT, type PlayerInput } from '../sim/input';
 import { entreesAllies } from '../sim/allie';
-import { ajouterOrdre, demarrerPilote, entreesPilote, restaurerPilote } from '../sim/pilote';
-import { MODE_ORDRES } from './modeOrdres';
-import { PanneauOrdres, attenteHorsLigne } from './enOrdres';
-import { EcranOrdres, ecranTelephoneOrdres } from './ordresTel';
+import { ajouterOrdre, demarrerPilote, entreesPilote, restaurerPilote } from '../sim/idle/pilote';
+import { MODE_ORDRES } from './idle/mode';
+import { PanneauOrdres, attenteHorsLigne } from './idle/panneauOrdres';
+import { EcranOrdres, ecranTelephoneOrdres } from './idle/telephone';
 import { Tactile, anneauVie, tactileActif, verbeInteraction } from './tactile';
 import { CSS_TEL, MenusTel } from './menusTel';
-import { ORDRES_SCENE, absence, coachFil, garderRapport, horsLigneFil, prendreRapport, sauverOrdres } from './ordresScene';
+import { ORDRES_SCENE, absence, coachFil, garderRapport, horsLigneFil, prendreRapport, sauverOrdres } from './idle/horsLigne';
 import type { SkillId } from '../sim/defs';
 import type { Entity } from '../sim/entity';
 import { ARCHI, World } from '../sim/world';
@@ -134,14 +134,14 @@ import type { EquipSlot } from '../sim/items';
 import { BTN, brancherJeu, brancheActuelle, elementManette, focusManette, manetteActive, reglerControles, reglerVibrations, reglerSticks, reglerBoutons, appliNative, vibrer, type BrancheJeu, type ImageManette } from './manette';
 import { reglerAllegements } from './allege';
 import { Mesure } from './mesureImages';
-import { MODE_IDLE } from './modeOrdres';
-import { apparatsIdle } from './idleEtat';
-import { IdleHud } from './idleHud';
-import { IdleMenus } from './idleMenus';
-import { lireEtatIdle } from './idleEtat';
+import { MODE_IDLE } from './idle/mode';
+import { apparatsIdle } from './idle/etat';
+import { IdleHud } from './idle/hud';
+import { IdleMenus } from './idle/menus';
+import { lireEtatIdle } from './idle/etat';
 import { lirePersos as lirePersosIdle } from './persos';
-import { bossMondeDe, noterRapport, comptabiliser, compagnonsDe, majBonus, preparerGroupe, rangerCompagnons, sauverCompagnons } from './idleScene';
-import { entreesCompagnons } from '../sim/ordresPartie';
+import { bossMondeDe, noterRapport, comptabiliser, compagnonsDe, majBonus, preparerGroupe, rangerCompagnons, sauverCompagnons } from './idle/scene';
+import { entreesCompagnons } from '../sim/idle/partie';
 import { modeConsole, petitEcranConsole, reglerModeConsole, suivreModeConsole, REGLAGE_THOR, REGLAGE_THOR_V2, REGLAGE_THOR_V3, REGLAGE_THOR_V4, echelleInterface, echelleEcranTel, garderEcranAllume, noterReprise } from './console';
 import { BOUTONS_JEU, COUCHE_LT, MenuStart, cibleAuto, dirMonde, interactionProche, paquetDense, type Interaction } from './manetteJeu';
 import { comparerAuSol, A_LONG, cibleDansDirection, decrireInteraction, Pichenette, RoueConso } from './confortManette';
@@ -1528,7 +1528,7 @@ export class ZoneScene extends Phaser.Scene {
       },
       quitter: c => {
         this.sauver();
-        if (c === 'seul') location.href = 'idle.html#action=ici';
+        if (c === 'seul') location.href = 'idle#action=ici';
         else this.game.events.emit('accueil');
       },
     });

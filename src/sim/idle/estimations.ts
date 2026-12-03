@@ -1,4 +1,4 @@
-import type { Player } from './player';
+import type { Player } from '../player';
 import type { EtatPilote } from './pilote';
 
 /** « Ordres téléphone : » 12B, 12C et 21B : ce que le pilote va faire bientôt, estimé au rendement des dernières minutes

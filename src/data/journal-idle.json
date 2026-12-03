@@ -2,6 +2,14 @@
   "_": "Journal de Diablofus Idle (9B : son propre journal, à part de celui de Diablofus). Une entrée par mise à jour, la plus récente en premier.",
   "entrees": [
     {
+      "date": "2026-12-03",
+      "titre": "Une vraie adresse",
+      "resume": "Diablofus Idle se joue maintenant à l'adresse diablofus.com/idle. Les anciens liens y mènent toujours.",
+      "lignes": [
+        "Nouvelle adresse : diablofus.com/idle (l'appli installée et les anciens liens continuent de marcher)."
+      ]
+    },
+    {
       "date": "2026-12-01",
       "titre": "Diablofus Idle ouvre ses portes",
       "resume": "Diablofus en ordres devient un jeu à part entière : un groupe de héros, la renaissance et tout le Monde des Douze jusqu'au niveau 200.",

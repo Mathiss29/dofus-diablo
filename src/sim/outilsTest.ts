@@ -1,4 +1,4 @@
-import { arreterPilote, demarrerPilote, nomOrdre } from './pilote';
+import { arreterPilote, demarrerPilote, nomOrdre } from './idle/pilote';
 import type { PlacementCarte } from './placement';
 import { degatsMonstre } from './danger';
 import { EQUIP_SLOTS, RARITIES, RARITY_NAMES, rollItem, type EquipSlot, type Rarity, type Slot } from './items';

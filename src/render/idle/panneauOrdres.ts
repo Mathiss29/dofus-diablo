@@ -1,11 +1,11 @@
-import type { World } from '../sim/world';
+import type { World } from '../../sim/world';
 import {
   ARBRE, BRANCHES, CHASSE_V1, DONJONS_V1, PILOTE, ajouterOrdre, bonus, cleClasse, monterOrdre, nomOrdre, oublierArbre, ordreChasserIci,
   pauserPilote, peutPrendre, pointsLibres, prendreNoeud, repondre, retirerOrdre, tailleFile, texteClasse,
   regleSac, type EtatPilote, type Fin, type Ordre, type Posture, type RegleSac, type RegleSort,
-} from '../sim/pilote';
-import { planifier, recettesVisables, type Plan } from '../sim/planificateur';
-import { coachSimple, type RapportHorsLigne } from '../sim/ordresPartie';
+} from '../../sim/idle/pilote';
+import { planifier, recettesVisables, type Plan } from '../../sim/idle/planificateur';
+import { coachSimple, type RapportHorsLigne } from '../../sim/idle/partie';
 
 /** « Diablofus en ordres » (étapes 3 à 8) : le bandeau de l'ordre en cours, la fenêtre des ordres (file, combat, arbre,
  *  fabrication, journal), la bulle des décisions en direct (8 s), le rapport de retour et l'accueil de Ganymède.

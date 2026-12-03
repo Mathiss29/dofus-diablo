@@ -1,15 +1,15 @@
-import type { World } from '../sim/world';
-import type { SimEvent } from '../sim/events';
-import { GAME_DATA, ITEMS } from '../sim/data';
-import { RARITY_COLORS, RARITY_NAMES } from '../sim/items';
-import { cleClasse, nomOrdre, pauserPilote } from '../sim/pilote';
-import { encaisser, roleDe, ROLES, verifierSucces, type Role } from '../sim/idle';
-import { lireEtatIdle, sauverEtatIdle } from './idleEtat';
-import { jourIdle } from './idleScene';
-import { TETES, type Onglet } from './idleAccueil';
-import { cadreDe, CSS_CADRE, placerPoints, portrait, type FenIdle } from './idleMenus';
-import { REGLES_IDOLES, scoreIdoles } from '../sim/idoles';
-import { v } from './assetUrl';
+import type { World } from '../../sim/world';
+import type { SimEvent } from '../../sim/events';
+import { GAME_DATA, ITEMS } from '../../sim/data';
+import { RARITY_COLORS, RARITY_NAMES } from '../../sim/items';
+import { cleClasse, nomOrdre, pauserPilote } from '../../sim/idle/pilote';
+import { encaisser, roleDe, ROLES, verifierSucces, type Role } from '../../sim/idle/etat';
+import { lireEtatIdle, sauverEtatIdle } from './etat';
+import { jourIdle } from './scene';
+import { TETES, type Onglet } from './accueil';
+import { cadreDe, CSS_CADRE, placerPoints, portrait, type FenIdle } from './menus';
+import { REGLES_IDOLES, scoreIdoles } from '../../sim/idoles';
+import { v } from '../assetUrl';
 
 /** Diablofus Idle : l'interface en jeu (« Idle interface : 1A 2A+2B 3A+3B 4A 5A+5B 6A 7B 8A 9A 10A 11A »).
  *  L'interface de Diablofus est cachée (1A) ; à la place : le groupe (2A, clic = la caméra le suit 2B), l'ordre avec ses gains

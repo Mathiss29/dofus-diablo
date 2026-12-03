@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { WorldData } from '../src/sim/gridmap';
-import { PartieOrdres, finEstimee, horsLigne, xpTotale } from '../src/sim/ordresPartie';
-import { entreesPilote, exporterPilote, pauserPilote, prendreNoeud, restaurerPilote, type Ordre } from '../src/sim/pilote';
-import { planifier } from '../src/sim/planificateur';
+import { PartieOrdres, finEstimee, horsLigne, xpTotale } from '../src/sim/idle/partie';
+import { entreesPilote, exporterPilote, pauserPilote, prendreNoeud, restaurerPilote, type Ordre } from '../src/sim/idle/pilote';
+import { planifier } from '../src/sim/idle/planificateur';
 
 const lire = (w: string) => JSON.parse(readFileSync(new URL(`../public/assets/mondes/${w}/monde.json`, import.meta.url), 'utf8')) as WorldData;
 const incarnam = lire('incarnam');
