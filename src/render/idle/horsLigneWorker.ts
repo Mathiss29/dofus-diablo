@@ -1,8 +1,8 @@
-import type { WorldData } from '../sim/gridmap';
-import type { EtatJoueur } from '../sim/sauvegarde';
-import type { SauvePilote } from '../sim/pilote';
-import type { Coffre } from '../sim/coffre';
-import { PartieOrdres, coachDonjon, horsLigne, type Compagnon, type RapportHorsLigne } from '../sim/ordresPartie';
+import type { WorldData } from '../../sim/gridmap';
+import type { EtatJoueur } from '../../sim/sauvegarde';
+import type { SauvePilote } from '../../sim/idle/pilote';
+import type { Coffre } from '../../sim/coffre';
+import { PartieOrdres, coachDonjon, horsLigne, type Compagnon, type RapportHorsLigne } from '../../sim/idle/partie';
 
 /** « Diablofus en ordres » (étape 5) : le hors ligne et le vrai Coach tournent ici, dans un fil à part, pour ne pas figer
  *  la page. La partie est celle de la sim (sans affichage) ; les mondes de la V1 sont lus à leur adresse. */

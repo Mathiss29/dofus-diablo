@@ -1,8 +1,8 @@
-import { API } from './compte';
+import { API } from '../compte';
 
 /** « Ordres téléphone : » 12A-12C, 14B, 14C : notifications du téléphone. La page s'abonne au push du navigateur (service
  *  worker public/sw.js) et envoie au serveur (serveur/push.mjs) ce que le joueur veut recevoir et ses heures calmes.
- *  Les alertes elles-mêmes partent avec chaque sauvegarde de la partie idle (ordresCompte.ts). */
+ *  Les alertes elles-mêmes partent avec chaque sauvegarde de la partie idle (idle/compte.ts). */
 export interface PrefsAlertes { fin: boolean; niveau: boolean; sac: boolean; calme: [number, number]; tz: number }
 const CLE = 'diablofus.ordres.alertes';
 const jeton = () => { try { return localStorage.getItem('diablofus.jeton'); } catch { return null; } };

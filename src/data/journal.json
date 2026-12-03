@@ -2685,6 +2685,22 @@
           "Les zones de chasse et les donjons des ordres viennent des cartes : chaque nouvelle région arrive dans Idle."
         ]
       }
+    },
+    {
+      "date": "2026-12-03",
+      "titre": "Grand rangement",
+      "resume": "Diablofus Idle a sa vraie adresse, diablofus.com/idle, et l'accueil de Diablofus annonce enfin la 0.7.",
+      "capture": "assets/journal/2026-12-03.webp",
+      "legende": "L'accueil de Diablofus Idle, 3 décembre 2026.",
+      "lignes": {
+        "Corrections": [
+          "L'accueil annonce la 0.7 : jusqu'au niveau 120, 11 classes, Otomaï et Pandala."
+        ],
+        "En coulisses": [
+          "Grand rangement : l'Idle a son adresse diablofus.com/idle et son propre coin dans le code.",
+          "Le dépôt a un README neuf et une fiche par jeu, pour s'y retrouver."
+        ]
+      }
     }
   ]
 }

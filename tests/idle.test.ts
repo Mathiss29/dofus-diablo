@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { WorldData } from '../src/sim/gridmap';
-import { PartieOrdres, horsLigne } from '../src/sim/ordresPartie';
+import { PartieOrdres, horsLigne } from '../src/sim/idle/partie';
 import {
   avanceeDe, bonusHeros, bonusVariete, contratsDuJour, defisDeLaSemaine, eclatsRenaissance, encaisser, lireIdle, monterRang, noterAvancee,
   nouvelIdle, partirExpedition, places, reaffecter, renaitre, renouveler, rentrerExpedition, semaineDe, verifierSucces, compter, expeditionFinie,
   acheterPlaceFile, caracDuRole, chapitreEnCours, expeditionEclair, finirChapitre, lireParchemin, parcheminActif,
-} from '../src/sim/idle';
-import { listesOrdres } from '../src/sim/pilote';
+} from '../src/sim/idle/etat';
+import { listesOrdres } from '../src/sim/idle/pilote';
 import { GAME_DATA } from '../src/sim/data';
 import type { EtatJoueur } from '../src/sim/sauvegarde';
 

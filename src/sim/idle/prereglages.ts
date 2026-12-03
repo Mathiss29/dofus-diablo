@@ -1,5 +1,5 @@
-import type { World } from './world';
-import type { Player } from './player';
+import type { World } from '../world';
+import type { Player } from '../player';
 import { CHASSE_V1, DONJONS_V1, tailleFile, type EtatPilote, type Ordre } from './pilote';
 
 /** « Diablofus en ordres » sur téléphone (« Téléphone : » 22B) : des files toutes faites, remplies selon le niveau du perso.

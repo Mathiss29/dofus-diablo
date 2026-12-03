@@ -1,5 +1,5 @@
-import type { World } from './world';
-import type { Player } from './player';
+import type { World } from '../world';
+import type { Player } from '../player';
 import { bonus, CHASSE_V1, type Ordre } from './pilote';
 
 /** « Diablofus en ordres » (idée 7, objectifs de fabrication) : pour une recette, ce qu'il manque, où l'obtenir (récolte dans

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GAME_DATA, ITEMS, QUETES, RECOLTES, BOUTIQUES } from '../src/sim/data';
 import { WorldGrid, type WorldData } from '../src/sim/gridmap';
 import { World } from '../src/sim/world';
-import { ajouterOrdre, demarrerPilote, entreesPilote } from '../src/sim/pilote';
+import { ajouterOrdre, demarrerPilote, entreesPilote } from '../src/sim/idle/pilote';
 
 const incarnam = JSON.parse(readFileSync(new URL('../public/assets/mondes/incarnam/monde.json', import.meta.url), 'utf8')) as WorldData;
 

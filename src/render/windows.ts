@@ -1297,7 +1297,7 @@ export class Windows {
   apresRendu: ((mode: Mode, w: HTMLElement) => void) | null = null;
   /** Diablofus Idle (« Idle menus : » 2C, 8-11) : sélecteur du héros et boutons d'Idle ajoutés à la fenêtre. */
   apresIdle: ((mode: Mode, w: HTMLElement) => void) | null = null;
-  /** Diablofus Idle (2A) : les fenêtres montrent un autre héros (un monde vu par lui, render/idleMenus.ts). */
+  /** Diablofus Idle (2A) : les fenêtres montrent un autre héros (un monde vu par lui, render/idle/menus.ts). */
   voirPar(w: World) { this.world = w; this.refresh(); }
   /** Monstre dont le Bestiaire montre la fiche (ou null). */
   get monstreVu(): string | null { return this.mode === 'bestiaire' && this.bestVue === 'monstres' && !this.bestObjet && this.bestType ? this.bestType : null; }
@@ -1386,7 +1386,7 @@ export class Windows {
     else if (this.mode === 'garde') this.renderGarde(); else if (this.mode === 'bestiaire') this.renderBestiaire(); else if (this.mode === 'forge') this.renderForge(); else if (this.mode === 'coffre') this.renderCoffre(); else if (this.mode === 'almanax') this.renderAlmanax(); else if (this.mode === 'dofus') this.renderDofus(); else if (this.mode === 'menu') this.renderMenu(); else if (this.mode === 'social') this.renderSocial(); else if (this.mode === 'ladder') this.renderLadder(); else if (this.mode === 'tresor') this.renderTresor(); else if (this.mode === 'boutique') this.renderBoutique(); else if (this.mode === 'idoles') this.renderIdoles(); else if (this.mode === 'elevage') this.renderElevage(); else if (this.mode === 'campagne') this.renderCampagne(); else if (this.mode === 'arene') this.renderArene(); else if (this.mode === 'hdv') this.renderHdv(); else this.renderInv();
     this.win!.querySelector('[data-close]')!.addEventListener('click', () => this.close());
     this.apresRendu?.(this.mode, this.win!);   // « Menus téléphone : » render/menusTel.ts
-    this.apresIdle?.(this.mode, this.win!);   // Diablofus Idle : render/idleMenus.ts
+    this.apresIdle?.(this.mode, this.win!);   // Diablofus Idle : render/idle/menus.ts
     this.imageVivant = -1; this.majPerso(this.tVivant);   // perso dessiné dès cette image (pas un canevas vide jusqu'à la suivante)
   }
   private title(name: string, icon: string) {

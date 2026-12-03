@@ -41,13 +41,20 @@ function fichierVersion(): Plugin {
   return { name: 'fichier-version', apply: 'build', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ v: BUILD }) }); } };
 }
 
+/** En dev, /idle et /ordres servent idle.html comme GitHub Pages en ligne (« Rangement : » 3A). */
+function adressesCourtes(): Plugin {
+  return { name: 'adresses-courtes', apply: 'serve', configureServer(s) {
+    s.middlewares.use((req, _res, next) => { if (req.url && /^\/(idle|ordres)(?=$|[?#])/.test(req.url)) req.url = req.url.replace(/^\/(idle|ordres)/, '/idle.html'); next(); });
+  } };
+}
+
 // base relative : le build marche aussi bien sur GitHub Pages que sur itch.io
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [politiqueContenu({ ...loadEnv(mode, process.cwd(), 'VITE_'), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('VITE_'))) as Record<string, string> }), fichierVersion()],
+  plugins: [adressesCourtes(), politiqueContenu({ ...loadEnv(mode, process.cwd(), 'VITE_'), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith('VITE_'))) as Record<string, string> }), fichierVersion()],
   // version du build pour casser le cache des images (src/render/assetUrl.ts)
   define: { __BUILD__: JSON.stringify(BUILD) },
-  // « Diablofus en ordres » : diablofus.com/ordres (ordres.html), le même jeu joué par le pilote
+  // Diablofus Idle : diablofus.com/idle (idle.html, GitHub Pages sert la page sans « .html ») ; ordres.html = ancienne adresse
   build: { target: 'es2022', chunkSizeWarningLimit: 2000, rollupOptions: { input: { index: 'index.html', ordres: 'ordres.html', idle: 'idle.html' } } },
   // le serveur multijoueur (serveur/) a ses propres tests (node --test)
   test: { exclude: ['**/node_modules/**', 'serveur/**'] },

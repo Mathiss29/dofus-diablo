@@ -2,64 +2,52 @@
 
 # Diablofus : Les Douze Enfers
 
-**[Jouer dans le navigateur](https://diablofus.com/)**
+Deux jeux dans l'univers de Dofus 3, sur le même code, jouables dans le navigateur :
 
-ARPG en temps réel dans l'univers de Dofus 3, jouable dans le navigateur (PC, clavier et souris).
-On incarne une classe de Dofus, on nettoie des zones du Monde des Douze et on ramasse du butin, avec un combat nerveux à la Diablo 4.
+| Jeu | Adresse | En deux mots |
+| --- | --- | --- |
+| **Diablofus** | [diablofus.com](https://diablofus.com/) | ARPG en temps réel : on incarne une classe de Dofus et on nettoie le Monde des Douze, avec un combat nerveux. Version 0.7, niveaux 1 à 120. |
+| **Diablofus Idle** | [diablofus.com/idle](https://diablofus.com/idle) | Un groupe de héros joue seul dans le même monde ; on lui donne des ordres, on l'équipe, il renaît plus fort. |
 
-Doc de conception : « Dofus diablo — bases du jeu » (Claude Docs).
+- Comment est fait Diablofus, et où se trouve chaque système : [`docs/diablofus.md`](docs/diablofus.md)
+- Comment est fait Diablofus Idle : [`docs/idle.md`](docs/idle.md)
+- Règles pour travailler sur le dépôt : [`CLAUDE.md`](CLAUDE.md)
+- Ce qui est sorti, côté joueur : le Journal du jeu (`src/data/journal.json`, onglet Journal de l'accueil)
 
 ## Lancer le jeu
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm test           # tests de la simulation
-npm run build      # version en ligne dans dist/
+node tools/hebergement/envoi.mjs --recuperer   # clone neuf : reprend les images et sons lourds sur R2
+npm run dev        # http://localhost:5173 (Diablofus) et http://localhost:5173/idle (Idle)
+npm test           # tests (vitest)
+npm run build      # vérifie les types et construit le site dans dist/
 ```
 
-## Contrôles
+Partie de test (tout débloqué, outils sur F1) : `http://localhost:5173/#test`.
 
-| Touche | Action |
-| --- | --- |
-| ZQSD / WASD / flèches | Se déplacer |
-| Clic gauche (maintenu) | Attaque, combo en 3 coups |
-| Clic droit ou 1 | Épée Céleste |
-| Espace | Bond (annule tout, invulnérable) |
-| R ou 2 | Colère de Iop |
-| F | Effets d'impact on/off |
-| H | Masquer l'aide |
-
-## Organisation
+## Le dépôt
 
 ```
 src/
-  sim/      Simulation pure : joueur, monstres, IA, collisions, vagues.
-            Aucune dépendance à Phaser ni au navigateur. Tourne dans les tests,
-            et pourra tourner sur un serveur pour la coop.
-  render/   Affichage Phaser : sprites, carte, effets, interface. Lit l'état de
-            la simulation et consomme ses événements, ne modifie jamais la partie.
-  data/     Contenu en JSON : classes et sorts, monstres, zones et vagues.
-public/assets/
-  sprites/  Planches Dofus 3 (atlas webp + json), une par personnage.
-  cartes/   Cartes Dofus 3 repérées par leurs coordonnées [x, y] : cartes/5_-27/…
-tools/extraction/  Outils Python/Node pour sortir sprites et cartes des fichiers de Dofus 3
-                   (voir LISEZMOI.md).
-tests/      Tests de la simulation (vitest).
+  sim/           La partie : joueurs, monstres, sorts, butin, monde. Sans affichage ni navigateur ;
+    idle/        tourne aussi dans les tests, sur le serveur et dans le calcul hors ligne de l'Idle.
+  render/        L'affichage Phaser, les fenêtres et le son. Lit la partie, ne la change jamais.
+    idle/        L'interface propre à Diablofus Idle.
+  data/          Le contenu en JSON (classes et sorts, monstres, zones, objets, quêtes, journal…).
+index.html       Page de Diablofus.  idle.html : page de Diablofus Idle.  ordres.html : ancienne adresse de l'Idle.
+public/          Icônes, manifestes d'appli, service worker. Les images et sons lourds sont sur R2 (assets.diablofus.com).
+serveur/         Serveur Node : comptes Discord, parties en ligne, classement, Hôtel de Vente, boutique (LISEZMOI.md).
+tools/           Extraction depuis Dofus 3, génération du contenu, hébergement, robot Discord (un LISEZMOI par dossier).
+tests/           Tests de la simulation et des fenêtres.
+android/         Appli « Diablofus Thor » (WebView) ; android-gecko/ : la même avec le moteur de Firefox, celle qui sert sur la Thor.
+docs/            Fiches du jeu et de l'Idle.
 ```
 
-### Règles d'architecture
+## Mise en ligne
 
-- **La simulation ne dessine rien.** Elle pousse des événements (`hit`, `kill`, `impact`, `wave`…) que l'affichage transforme en effets.
-- **Pas fixe de 1/60 s et hasard à graine** (`Rng`) : même graine + mêmes entrées = même partie. C'est ce qui rend la coop possible plus tard.
-- **Le gel d'image et le tremblement sont de l'affichage** : la scène suspend simplement les pas de simulation.
-- **Une zone = des données.** Ajouter une zone : une entrée dans `src/data/zones.json` (sous-zone Dofus, carte [x, y], vagues), la carte dans `public/assets/cartes/x_y/`, et les planches des monstres.
+- Chaque fusion dans `main` publie le site sur GitHub Pages (`diablofus.com`), workflow `pages.yml`.
+- Le serveur (`api.diablofus.com`) se met à jour tout seul depuis `main` (voir `serveur/LISEZMOI.md`).
+- Les fichiers lourds (`.webp`, `.avif`, `.mp3`…) ne sont pas dans git : après un export, `node tools/hebergement/envoi.mjs`.
 
-## Ajouter un monstre
-
-1. Extraire sa planche avec `tools/extraction` (voir LISEZMOI.md) dans `public/assets/sprites/`.
-2. Ajouter ses stats dans `src/data/monsters.json`.
-3. Ajouter son apparence (planche, échelle, animations) dans `src/render/looks.ts`.
-4. L'ajouter aux vagues d'une zone dans `src/data/zones.json`.
-
-Les sprites et cartes viennent de Dofus 3 (Ankama), utilisés avec autorisation, sans monétisation.
+Les sprites, cartes et sons viennent de Dofus 3 (Ankama), utilisés avec autorisation, sans monétisation.

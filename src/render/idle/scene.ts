@@ -1,16 +1,16 @@
-import type { World } from '../sim/world';
-import type { Player } from '../sim/player';
-import type { SimEvent } from '../sim/events';
-import { exporterJoueur } from '../sim/sauvegarde';
-import { exporterPilote, appliquerArbre, cleClasse } from '../sim/pilote';
-import { ajouterCompagnon, type Compagnon } from '../sim/ordresPartie';
+import type { World } from '../../sim/world';
+import type { Player } from '../../sim/player';
+import type { SimEvent } from '../../sim/events';
+import { exporterJoueur } from '../../sim/sauvegarde';
+import { exporterPilote, appliquerArbre, cleClasse } from '../../sim/idle/pilote';
+import { ajouterCompagnon, type Compagnon } from '../../sim/idle/partie';
 import { BOUTIQUE_IDLE, parcheminActif,
   avanceeDe, bonusHeros, compter, momentFort, ensemble, noterAvancee, noterMax, renouveler, roleDe, verifierSucces, type Avancee, type EtatIdle, type Role,
-} from '../sim/idle';
-import { lirePersos, sauverPersoSeul, type Perso } from './persos';
-import { lireEtatIdle, sauverEtatIdle } from './idleEtat';
-import { ITEMS } from '../sim/data';
-import type { RapportHorsLigne } from '../sim/ordresPartie';
+} from '../../sim/idle/etat';
+import { lirePersos, sauverPersoSeul, type Perso } from '../persos';
+import { lireEtatIdle, sauverEtatIdle } from './etat';
+import { ITEMS } from '../../sim/data';
+import type { RapportHorsLigne } from '../../sim/idle/partie';
 
 /** Diablofus Idle côté scène : le groupe du héros lancé (2A) est posé dans le monde, chaque héros reçoit ses bonus (Recherche,
  *  rattrapage, groupe varié, rôle, règles), et ce que le groupe fait nourrit contrats, défis, objectifs et succès. */

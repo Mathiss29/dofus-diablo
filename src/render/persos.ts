@@ -1,9 +1,9 @@
 import type { EtatJoueur } from '../sim/sauvegarde';
-import type { SauvePilote } from '../sim/pilote';
+import type { SauvePilote } from '../sim/idle/pilote';
 import { COFFRE, relireCoffre, type Coffre } from '../sim/coffre';
 import type { Apparence } from './squelette';
 import type { Session, StatsPerso } from './carnet';
-import { MODE_ORDRES, cleOrdres } from './modeOrdres';
+import { MODE_ORDRES, cleOrdres } from './idle/mode';
 
 /** Un personnage sauvegardé (choix 16B : 3 emplacements, sauvegarde automatique dans le navigateur). */
 export interface Perso {

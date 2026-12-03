@@ -68,7 +68,7 @@ import { RENFORT, cleRenforceeDe, texteRenfort } from './clesRenforcees';
 import { CHASSE, OEUVRE, PIERRES, coutOeuvre, coutPerce, metiersOeuvre, type Cout } from './oeuvre';
 import { BOISSONS, CONSO, ELIXIRS, PARCHEMINS, RARES_RECOLTE, REPAS, RES_BOISSON, sorteConso, texteBonus } from './consommables';
 import { majMonstreSadida, rallier, soignerPoupee } from './sadida';
-import { notePilote } from './pilote';
+import { notePilote } from './idle/pilote';
 import { coupSurMonstre, morsureRoquet, proieAchevee } from './ouginak';
 import { acheveSram, detoner, invisiblePour, leurrePour, ombre } from './sram';
 import { RECOLTE, porteeRecolte, quantite, xpRecolte, type Recolte, type RecoltesData } from './recolte';

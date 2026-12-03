@@ -1,5 +1,5 @@
-import { API } from './compte';
-import { lireIdle, nouvelIdle, type EtatIdle } from '../sim/idle';
+import { API } from '../compte';
+import { lireIdle, nouvelIdle, type EtatIdle } from '../../sim/idle/etat';
 
 /** Diablofus Idle : l'état du compte (groupe, objectifs, contrats, Éclats, Recherche…), dans le navigateur et sur le compte Discord
  *  (serveur/ordres.mjs, route /ordres/idle). Sans connexion, le jeu se joue en local (5C). Les apparats gagnés ici sont aussi rangés

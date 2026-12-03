@@ -1,11 +1,11 @@
-import IDLE from '../data/idle.json';
-import type { EtatJoueur } from './sauvegarde';
-import type { Coffre } from './coffre';
-import { COFFRE } from './coffre';
-import type { Item } from './items';
+import IDLE from '../../data/idle.json';
+import type { EtatJoueur } from '../sauvegarde';
+import type { Coffre } from '../coffre';
+import { COFFRE } from '../coffre';
+import type { Item } from '../items';
 import type { SauvePilote } from './pilote';
-import { jourAlmanax } from './almanax';
-import { ITEMS } from './data';
+import { jourAlmanax } from '../almanax';
+import { ITEMS } from '../data';
 
 /** Diablofus Idle (lignes « Ordres jeu : » et « Ordres jeu suite : », Mathis 2026-12-01) : le jeu à part, avec un groupe de
  *  2 à 4 héros, des objectifs longs qui ouvrent les places, des contrats du jour, des défis de la semaine, des succès de groupe,

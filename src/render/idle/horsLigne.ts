@@ -1,14 +1,14 @@
-import type { World } from '../sim/world';
-import { exporterJoueur } from '../sim/sauvegarde';
-import { DONJONS_V1, exporterPilote, regleSac, type EtatPilote, type SauvePilote } from '../sim/pilote';
-import { finEstimee, reelDepuisJeu, type Compagnon, type RapportHorsLigne } from '../sim/ordresPartie';
-import { estimer } from '../sim/estimations';
-import type { Player } from '../sim/player';
+import type { World } from '../../sim/world';
+import { exporterJoueur } from '../../sim/sauvegarde';
+import { DONJONS_V1, exporterPilote, regleSac, type EtatPilote, type SauvePilote } from '../../sim/idle/pilote';
+import { finEstimee, reelDepuisJeu, type Compagnon, type RapportHorsLigne } from '../../sim/idle/partie';
+import { estimer } from '../../sim/idle/estimations';
+import type { Player } from '../../sim/player';
 import type { Demande, Reponse } from './horsLigneWorker';
-import { v } from './assetUrl';
-import type { Perso } from './persos';
-import type { Coffre } from '../sim/coffre';
-import { envoyerOrdres, type AlertePush } from './ordresCompte';
+import { v } from '../assetUrl';
+import type { Perso } from '../persos';
+import type { Coffre } from '../../sim/coffre';
+import { envoyerOrdres, type AlertePush } from './compte';
 
 /** « Diablofus en ordres » côté scène : hors ligne au retour (calculé dans un fil à part), vrai Coach, et ce que la
  *  sauvegarde du perso emporte (pilote, heure de départ, alerte Discord). */

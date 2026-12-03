@@ -12,7 +12,7 @@ Plus aucun apparat ne s'achète au Marché. Chaque apparat (coiffe, cape, famili
   avenir   : source officielle de Dofus 3 dans une zone pas encore en jeu ;
   boutique : boutique Ogrines (1H, à venir) : les apparats que Dofus 3 vend en Ogrines.
 Rareté (3A) : Rare, Épique ou Légendaire (couleur au sol, collection, prix en Ogrines 300 / 500 / 800).
-app_src.json (facultatif, /mnt/project-files/apparats/) : sources officielles relevées dans les données de Dofus 3.7
+app_src.json (facultatif, /mnt/project-files/archives/apparats/) : sources officielles relevées dans les données de Dofus 3.7
 (drops, recettes, succès, étapes de quêtes) ; sans lui, les apparats officiels passent en « boutique »."""
 import json, os, sys, hashlib
 

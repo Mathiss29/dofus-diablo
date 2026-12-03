@@ -2,7 +2,7 @@
 
 python pouvoirs.py tools/extraction/panos_classe.json src/data/sorts.json src/data/pouvoirs.json
   panos.json : panoplies officielles de classe (panos.py, effets de sort 281-294 des pièces), copie dans
-  /mnt/project-files/panoplies-classe/. Pour chaque classe jouable : les 40 effets de sort officiels de sa panoplie
+  /mnt/project-files/archives/panoplies-classe/. Pour chaque classe jouable : les 40 effets de sort officiels de sa panoplie
   (5 pièces x 8). Choix 2B : chaque pièce garde ses 5 premiers effets sur son emplacement, ses 3 derniers vont
   à l'amulette, l'arme et le bouclier. Valeurs officielles fixes (3A). La traduction en temps réel est dans src/sim/pouvoirs.ts."""
 import json, re, sys

@@ -1,18 +1,18 @@
-import type { World } from './world';
-import type { Player } from './player';
-import type { Monster } from './monster';
-import type { Vec } from './iso';
-import type { SkillId } from './defs';
-import type { Stat } from './items';
-import { RARITIES, type Rarity } from './items';
-import { NO_INPUT, type PlayerInput } from './input';
-import { porteeSort } from './apercu';
-import { liensAPied, plusCourt, type Lien } from './trajet';
-import ORDRES from '../data/ordres.json';
-import { GAME_DATA } from './data';
-import { COFFRE } from './coffre';
+import type { World } from '../world';
+import type { Player } from '../player';
+import type { Monster } from '../monster';
+import type { Vec } from '../iso';
+import type { SkillId } from '../defs';
+import type { Stat } from '../items';
+import { RARITIES, type Rarity } from '../items';
+import { NO_INPUT, type PlayerInput } from '../input';
+import { porteeSort } from '../apercu';
+import { liensAPied, plusCourt, type Lien } from '../trajet';
+import ORDRES from '../../data/ordres.json';
+import { GAME_DATA } from '../data';
+import { COFFRE } from '../coffre';
 import { relever } from './estimations';
-import { GROUPE, type BonusIdle } from './idle';
+import { GROUPE, type BonusIdle } from './etat';
 
 /** « Diablofus en ordres » (V1, 2026-11-29) : le pilote joue le perso tout seul. Il ne fait que produire les entrées d'un pas
  *  (comme un joueur au clavier) ; la partie reste celle de Diablofus. Le joueur lui donne une file d'ordres (Chasser, Donjon,

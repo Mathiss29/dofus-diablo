@@ -1,23 +1,23 @@
-import { COFFRE } from '../sim/coffre';
-import type { World } from '../sim/world';
-import type { Player } from '../sim/player';
-import type { SkillId } from '../sim/defs';
-import { GAME_DATA } from '../sim/data';
+import { COFFRE } from '../../sim/coffre';
+import type { World } from '../../sim/world';
+import type { Player } from '../../sim/player';
+import type { SkillId } from '../../sim/defs';
+import { GAME_DATA } from '../../sim/data';
 import {
   CHASSE_V1, OBJECTIFS_PILOTE, ajouterOrdre, cleClasse, equiperLeMieux, type RegleSort,
-} from '../sim/pilote';
+} from '../../sim/idle/pilote';
 import {
   BOUTIQUE_IDLE, CAMPAGNE_IDLE, SUCCES_IDLE, acheterPlaceFile, caracDuRole, chapitreEnCours, chapitreRempli, expeditionEclair, finirChapitre,
   lireParchemin, parcheminActif, prixPlaceFile, roleDe, ROLES, type Compteur, type EtatIdle,
-} from '../sim/idle';
-import { BOUTIQUE_OGRINES } from '../sim/boutiqueOgrines';
-import type { Stat } from '../sim/items';
-import { lireEtatIdle, sauverEtatIdle } from './idleEtat';
-import { jourIdle } from './idleScene';
-import { API, Compte } from './compte';
-import { REGLES } from './enOrdres';
-import type { Mode, Windows } from './windows';
-import { v } from './assetUrl';
+} from '../../sim/idle/etat';
+import { BOUTIQUE_OGRINES } from '../../sim/boutiqueOgrines';
+import type { Stat } from '../../sim/items';
+import { lireEtatIdle, sauverEtatIdle } from './etat';
+import { jourIdle } from './scene';
+import { API, Compte } from '../compte';
+import { REGLES } from './panneauOrdres';
+import type { Mode, Windows } from '../windows';
+import { v } from '../assetUrl';
 
 /** Diablofus Idle, les menus (ligne « Idle menus : 1A 2A+2C 3A+3B+3C 4A+4B+4C+4D 5A 6A+6B 7A 8A+8B+8C 9A+9B+9C 10A+10B 11A+11B+11C
  *  12A+12B 13A 14A+14B 15A 16A+16B+16C 17A+17B 18A+18B », Mathis 2026-12-01).

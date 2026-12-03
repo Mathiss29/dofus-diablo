@@ -1,23 +1,23 @@
-import { GAME_DATA } from '../sim/data';
-import { nomOrdre } from '../sim/pilote';
-import APPARATS from '../data/apparat.json';
-import JOURNAL from '../data/journal-idle.json';
+import { GAME_DATA } from '../../sim/data';
+import { nomOrdre } from '../../sim/idle/pilote';
+import APPARATS from '../../data/apparat.json';
+import JOURNAL from '../../data/journal-idle.json';
 import {
   EXPEDITIONS, GROUPE, OBJECTIFS, RECHERCHE, REGLES, RENAISSANCE, ROLES, SUCCES_IDLE, bonusVariete, eclatsRenaissance, encaisser, ensemble, expeditionFinie,
   gagnerNiveaux, monterRang, niveauDepart, objectifRempli, partirExpedition, peutMonter, places, prixRang, reaffecter, regleOuverte, renaissanceConseillee,
   renaitre, renouveler, rentrerExpedition, roleDe, verifierSucces, type Compteur, type EtatIdle, type Role,
-} from '../sim/idle';
-import { DONJONS_V1 } from '../sim/pilote';
-import { lireCoffre, lirePersos, nbEmplacements, sauverCoffre, sauverPersoSeul, type Perso } from './persos';
-import { lireEtatIdle, recupererEtatIdle, sauverEtatIdle } from './idleEtat';
-import { jourIdle, noterRapport } from './idleScene';
-import { horsLigneFiche, ORDRES_SCENE } from './ordresScene';
-import { Compte } from './compte';
-import { v } from './assetUrl';
-import { Son } from './son';
-import { CSS_CADRE, cadreDe, portrait } from './idleMenus';
-import { heureParis } from './heure';
-import { BOSS_MONDE, VIVANT, candidatsInvasion, heureTexte, invasionDe, rendezVous } from '../sim/mondeVivant';
+} from '../../sim/idle/etat';
+import { DONJONS_V1 } from '../../sim/idle/pilote';
+import { lireCoffre, lirePersos, nbEmplacements, sauverCoffre, sauverPersoSeul, type Perso } from '../persos';
+import { lireEtatIdle, recupererEtatIdle, sauverEtatIdle } from './etat';
+import { jourIdle, noterRapport } from './scene';
+import { horsLigneFiche, ORDRES_SCENE } from './horsLigne';
+import { Compte } from '../compte';
+import { v } from '../assetUrl';
+import { Son } from '../son';
+import { CSS_CADRE, cadreDe, portrait } from './menus';
+import { heureParis } from '../heure';
+import { BOSS_MONDE, VIVANT, candidatsInvasion, heureTexte, invasionDe, rendezVous } from '../../sim/mondeVivant';
 
 /** Diablofus Idle : l'accueil du jeu (4A + 4B), avec ses onglets du bas. Accueil (rapport d'absence et son moment fort, héros,
  *  ordre en cours, contrats du jour, défis, expédition, gros bouton « Donner un ordre »), Groupe (places, rôles, règles, chef,
