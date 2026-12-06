@@ -4,9 +4,14 @@
     {
       "date": "2026-12-06",
       "titre": "Corrections du Discord",
-      "resume": "Premiers retours des joueurs corrigés.",
+      "resume": "Les retours des joueurs du Discord : pont des Bwaks, donjons en couloirs, expéditions et caméra.",
       "lignes": [
-        "Le héros ne fait plus d'allers-retours sans fin sur un pont quand il traverse une carte voisine (côté Bwak)."
+        "Le héros ne fait plus d'allers-retours sans fin sur un pont quand il traverse une carte voisine (côté Bwak).",
+        "Grange du Tournesol Affamé : le héros traverse les couloirs jusqu'à l'arène au lieu de ressortir aussitôt.",
+        "Un donjon fini compte pour un passage (avant, « × 3 » se terminait en un seul).",
+        "La fenêtre Groupe montre le retour d'expédition et le bouton « Voir le butin » : plus d'expédition sans fin.",
+        "Après un Zaap, la caméra reprend le héros que tu suivais.",
+        "Fini la pluie d'avertissements « Texture détruite » dans la console du navigateur."
       ]
     },
     {

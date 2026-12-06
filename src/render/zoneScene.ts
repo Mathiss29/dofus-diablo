@@ -168,6 +168,9 @@ const AURAS_MAITRE: Record<number, [number, number, number]> = { 900: [0xffd36b,
 const AIDE_VISEE = { faible: 0.6, normale: 1, forte: 1.4 } as const;
 const SIGNAUX: Record<number, string> = { [BTN.HAUT]: 'Ici !', [BTN.DROITE]: 'On y va !', [BTN.BAS]: 'Aide !', [BTN.GAUCHE]: 'Attends !' };
 
+/** Diablofus Idle : emplacement du héros que la caméra suit, gardé quand la scène repart (Zaap, changement de zone). */
+let suiviIdle: number | null = null;
+
 export class ZoneScene extends Phaser.Scene {
   private zoneId = 'incarnam';
   /** Classe jouée (#cra dans l'adresse, ou touche K pour changer). */
@@ -769,7 +772,7 @@ export class ZoneScene extends Phaser.Scene {
           let menus: IdleMenus | null = null;
           const ih = this.idleHud = new IdleHud(this.world, {
             slots, noms, sexes: slots.map(s => persos[s]?.sexe ?? 'm'),
-            suivre: i => { const q = this.world.players[i]; if (q) this.cameras.main.startFollow(this.viewOf(q).sprite, true, 0.12, 0.12, 0, 30); menus?.suivre(i); },
+            suivre: i => { const q = this.world.players[i]; if (q) this.cameras.main.startFollow(this.viewOf(q).sprite, true, 0.12, 0.12, 0, 30); suiviIdle = slots[i] ?? null; menus?.suivre(i); },
             menu: onglet => { menus?.fermer(); this.windows?.close(); this.game.events.emit('idle-fenetre', onglet); },
             fenetre: f => { menus?.fermer(); this.windows?.toggle(f); },
             idle: f => menus?.basculer(f),
@@ -784,6 +787,9 @@ export class ZoneScene extends Phaser.Scene {
             const m = menus;
             this.events.once('shutdown', () => { m.detruire(); if (this.idleMenus === m) this.idleMenus = null; });
           }
+          // après un Zaap la scène repart : la caméra reprend le héros suivi avant le voyage, pas le perso de l'écran
+          // (retour Discord du 2026-12-01 : caméra pas centrée sur les héros après un Zaap)
+          ih.suivre(Math.max(0, suiviIdle == null ? 0 : slots.indexOf(suiviIdle)));
           if (this.carte) this.carte.envoyer = (zone, sub, nom) => {
             const ok = ajouterOrdre(this.world, this.world.players[0], { k: 'chasser', zone, sub, cartes: [], nom, fin: {} }, true);
             ih.dire(ok ? `Le groupe part chasser à ${nom}` : 'La file est pleine');

@@ -275,7 +275,11 @@ export class IdleAccueil {
       const ok = regleOuverte(e, k);
       return `<label class="regle ${ok ? '' : 'verrou'}"><input type="checkbox" data-regle="${k}" ${e.groupe.regles.includes(k) ? 'checked' : ''} ${ok ? '' : 'disabled'}><span><b>${esc(r.nom)}</b><span class="sous">${esc(ok ? r.texte : 'À débloquer dans la Recherche, branche Groupe')}</span></span></label>`;
     }).join('');
-    const exp = e.expedition ? `<p class="sous">Une expédition est en cours (${esc(e.expedition.donjon)}).</p>` : `<div class="ligne">
+    // retour Discord (2026-12-03) : la fenêtre en jeu doit montrer le retour et le bouton du butin, sinon l'expédition ne finit jamais
+    const x = e.expedition, fini = x && expeditionFinie(e, Date.now());
+    const exp = x ? (fini
+      ? `<div class="ligne"><span>Le groupe est rentré de ${esc(x.donjon)} !</span><button type="button" class="or" data-a="rentrer">Voir le butin</button></div>`
+      : `<p class="sous">Le groupe est en expédition (${esc(x.donjon)}) : retour dans ${duree(x.debut + x.duree - Date.now())}.</p><div class="barre"><i style="width:${Math.round(100 * (Date.now() - x.debut) / x.duree)}%"></i></div>`) : `<div class="ligne">
       <select data-f="donjon">${Object.values(DONJONS_V1).flat().map(d => `<option>${esc(d)}</option>`).join('')}</select>
       <select data-f="heures">${EXPEDITIONS.durees.map(h => `<option value="${h}">${h} h</option>`).join('')}</select>
       <button type="button" class="or" data-a="expedition" ${ensemble(e).length ? '' : 'disabled'}>Envoyer le groupe</button></div>
@@ -304,7 +308,7 @@ export class IdleAccueil {
       const niv = p.etat?.level ?? 1, h = e.heros[s], gain = eclatsRenaissance(e, niv, h?.donjons ?? 0);
       return `<div class="place">${this.carteHeros(e, s, p, true)}
         <div class="sous">Record : niveau ${h?.record ?? niv} · ${h?.renaissances ?? 0} renaissance${(h?.renaissances ?? 0) > 1 ? 's' : ''}${h && niv < h.record ? ` · rattrapage XP ×${(100 + RENAISSANCE.rattrapage) / 100} jusqu'au niveau ${h.record}` : ''}</div>
-        <div class="actions"><button type="button" class="or" data-renaitre="${s}" ${niv >= RENAISSANCE.niveauMin && !e.expedition?.membres.includes(s) ? '' : 'disabled'}>${niv >= RENAISSANCE.niveauMin ? `Renaître (+${nf(gain)} ⧗)` : `Renaissance au niveau ${RENAISSANCE.niveauMin}`}</button></div></div>`;
+        <div class="actions"><button type="button" class="or" data-renaitre="${s}" ${niv >= RENAISSANCE.niveauMin && !e.expedition?.membres.includes(s) ? '' : 'disabled'}>${e.expedition?.membres.includes(s) ? 'En expédition : renaissance au retour' : niv >= RENAISSANCE.niveauMin ? `Renaître (+${nf(gain)} ⧗)` : `Renaissance au niveau ${RENAISSANCE.niveauMin}`}</button></div></div>`;
     }).join('');
     const branches = Object.entries(RECHERCHE.branches).map(([b, br]) => `<div class="branche" style="--c:${br.couleur}"><h4>${esc(br.nom)}</h4>${RECHERCHE.noeuds.filter(n => n.b === b).map(n => {
       const r = e.recherche[n.id] ?? 0, max = r >= n.rangs;
