@@ -202,7 +202,10 @@ const TABS: [string, string, string][] = [['tout', 'all', 'Tout'], ['equip', 'eq
   ['ressource', 'resources', 'Ressources'], ['quete', 'key', 'Objets de quête'], ['apparat', 'cosmetics', 'Apparats']];
 const KINDS: [string, string][] = [['', 'Toutes les catégories'], ['arme', 'Armes'], ['amulette', 'Amulettes'], ['anneau', 'Anneaux'],
   ['chapeau', 'Coiffes'], ['cape', 'Capes'], ['ceinture', 'Ceintures'], ['bottes', 'Bottes'], ['bouclier', 'Boucliers'], ['familier', 'Familiers']];
-const SORTS: [string, string][] = [['', 'Aucun tri'], ['meilleur', 'Meilleur d\'abord'], ['niveau', 'Niveau'], ['rarete', 'Rareté'], ['nom', 'Nom']];
+/** Tri du sac ; « stat:… » = la plus forte valeur de cette caractéristique d'abord (idée Discord de Mycs, 2026-11-14). */
+const STATS_TRI: Stat[] = ['vitalite', 'sagesse', 'force', 'intelligence', 'chance', 'agilite', 'puissance', 'dommages', 'critique', 'soins', 'pa', 'pm', 'portee', 'invocations', 'prospection', 'initiative'];
+const SORTS: [string, string][] = [['', 'Aucun tri'], ['meilleur', 'Meilleur d\'abord'], ['niveau', 'Niveau'], ['rarete', 'Rareté'], ['nom', 'Nom'],
+  ...STATS_TRI.map((k): [string, string] => [`stat:${k}`, STAT_NAMES[k].replace(/^% /, '')])];
 const RARITY_ORDER: Record<string, number> = { commun: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4 };
 const INV = 'assets/ui/inv';
 /** Cadenas officiel (icons_assets_1x/lockShadowOutline) posé sur un objet protégé du recyclage. */
@@ -3727,6 +3730,7 @@ export class Windows {
       if (this.sort === 'niveau') items.sort((x, y) => D(y).level - D(x).level);
       if (this.sort === 'rarete') items.sort((x, y) => RARITY_ORDER[y.rarity] - RARITY_ORDER[x.rarity]);
       if (this.sort === 'nom') items.sort((x, y) => D(x).name.localeCompare(D(y).name));
+      if (this.sort.startsWith('stat:')) { const k = this.sort.slice(5) as Stat; items.sort((x, y) => (y.stats[k] ?? 0) - (x.stats[k] ?? 0) || noteObjet(y) - noteObjet(x)); }
       // Interfaces Thor 3A : « meilleur d'abord » = ce qui t'améliore en tête, puis la note de l'objet (tri par défaut à la manette)
       if (this.sort === 'meilleur' || (!this.sort && manetteActive())) {
         const gain = (it: Item) => { const s = p.slotFor(it), c = s ? p.equipment[s] : undefined; return D(it).level <= p.level && (!c || noteObjet(it) > noteObjet(c)) ? 1 : 0; };
