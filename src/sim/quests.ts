@@ -988,6 +988,9 @@ export class Quetes {
       if (o.t === 'aller') {
         const n = o.pnj ? this.pnj(o.pnj) : null;
         if ((o.sousZone != null && map?.sub === o.sousZone) || (o.carte && map?.tag === o.carte) || (n && Math.hypot(n.x - p.x, n.y - p.y) < Quetes.PORTEE * 1.6)) c.compte[i] = 1;
+      } else if (o.t === 'activer') {
+        // Zaap déjà activé avant la quête (retour Discord du 2026-12-05) : l'objectif est rempli d'office
+        if (p.zaaps.some(z => z.name === o.zaap)) c.compte[i] = 1;
       } else if (o.t === 'donjon') {
         if ((this.donjons[o.donjon]?.v ?? 0) > 0) c.compte[i] = 1;
       } else if (o.t === 'niveau') {

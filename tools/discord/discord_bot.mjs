@@ -14,6 +14,8 @@
                                                                  → sondage natif de tools/discord/sondages/<nom>.json : lancer = émojis des classes, fil, message et sondages ;
                                                                      finale = les mieux classées dans un dernier sondage ; resultat = classement final
    node tools/discord/discord_bot.mjs captures <dossier>         → publie les images du dossier (10 par message) dans DISCORD_SALON, avec DISCORD_TEXTE au-dessus
+   node tools/discord/discord_bot.mjs lire [jours] > retours.json → lit les posts récents des forums bugs et idées et les messages de #discussion / #entraide
+                                                                     (rien n'est envoyé ; le workflow chiffre le fichier, voir discord.yml)
    Ajouter --print pour afficher ce qui serait fait sans rien envoyer. */
 import fs from "node:fs";
 import { carte, carnetDuJour, pied, nomPost } from "./journal.mjs";
@@ -194,6 +196,42 @@ async function sondage(nom, etape) {
   throw new Error("Étape inconnue : " + etape + " (lancer, finale ou resultat)");
 }
 
+/** Retours des joueurs (bugs, idées, discussion) des `jours` derniers jours, en JSON sur la sortie standard ; le résumé va sur stderr. */
+async function lire(jours) {
+  const gid = await guildId(), all = await api("GET", `/guilds/${gid}/channels`), depuis = Date.now() - jours * 864e5;
+  const quand = (id) => Number((BigInt(id) >> 22n) + 1420070400000n);
+  const msg = (m) => ({ auteur: m.author?.global_name || m.author?.username, date: m.timestamp, texte: m.content,
+    pieces: (m.attachments || []).map((a) => a.url), reactions: (m.reactions || []).map((r) => `${r.emoji.name}×${r.count}`) });
+  const messages = async (ch, n = 100) => (await api("GET", `/channels/${ch}/messages?limit=${n}`)).reverse();
+  const actifs = (await api("GET", `/guilds/${gid}/threads/active`)).threads || [];
+  const sortie = { lu: new Date().toISOString(), jours, forums: {}, salons: {} };
+  for (const nom of ["bugs", "idées"]) {
+    const fo = await findChannel(gid, nom, { salons: all, type: TYPES.forum, facultatif: true });
+    if (!fo) { console.error(`Forum ${nom} introuvable`); continue; }
+    const forum = all.find((c) => c.id === fo), tags = new Map((forum.available_tags || []).map((t) => [t.id, `${t.emoji_name || ""} ${t.name}`.trim()]));
+    const archives = (await api("GET", `/channels/${fo}/threads/archived/public?limit=100`)).threads || [];
+    const fils = [...actifs.filter((t) => t.parent_id === fo), ...archives].filter((t, i, a) => a.findIndex((u) => u.id === t.id) === i);
+    const posts = [];
+    for (const t of fils) {
+      const dernier = t.last_message_id ? quand(t.last_message_id) : quand(t.id);
+      if (dernier < depuis) continue;
+      posts.push({ titre: t.name, cree: new Date(quand(t.id)).toISOString(), etiquettes: (t.applied_tags || []).map((x) => tags.get(x) || x),
+        archive: !!t.thread_metadata?.archived, ferme: !!t.thread_metadata?.locked, messages: (await messages(t.id)).map(msg) });
+    }
+    sortie.forums[nom] = posts.sort((a, b) => a.cree.localeCompare(b.cree));
+    console.error(`Forum ${nom} : ${posts.length} post(s) actifs depuis ${jours} j`);
+  }
+  for (const nom of ["discussion", "entraide"]) {
+    const ch = await findChannel(gid, nom, { salons: all, facultatif: true });
+    if (!ch) continue;
+    sortie.salons[nom] = (await messages(ch)).filter((m) => Date.parse(m.timestamp) >= depuis).map(msg);
+    console.error(`#${nom} : ${sortie.salons[nom].length} message(s)`);
+  }
+  const vides = [...Object.values(sortie.forums).flat().flatMap((p) => p.messages), ...Object.values(sortie.salons).flat()].filter((m) => !m.texte && !m.pieces.length).length;
+  if (vides) console.error(`${vides} message(s) sans texte : activer « Message Content Intent » du robot (Discord Developer Portal > Bot) si c'est beaucoup.`);
+  process.stdout.write(JSON.stringify(sortie, null, 1));
+}
+
 async function main() {
   // « Apparats : » 11B : enregistre /code et /ogrines sur le serveur Discord du jeu (le serveur de jeu y répond : serveur/ogrines.mjs)
   if (cmd === "commandes") {
@@ -317,6 +355,8 @@ async function main() {
       if (!res.ok) throw new Error(`envoi des images → ${res.status} ${(await res.text()).slice(0, 300)}`);
     }
     console.log(`Images publiées dans #${salon} :`, imgs.length);
+  } else if (cmd === "lire") {
+    await lire(Number(args[0]) || 30);
   } else {
     console.log("Commandes : liste, plan, journal [date], categorie <ancien> <nouveau>, annonce, sondage <nom> [lancer|finale|resultat], captures <dossier> (voir l'en-tête du fichier)");
     process.exit(1);
