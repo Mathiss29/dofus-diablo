@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, statSync } from 'node:fs';
 // Passage de relais d'Idlus vers Diablofus (Mathis 2026-11-25, maquette « Relais vers Diablofus » : 2A 3A+B 4A 5C).
 // Un joueur d'Idlus obtient dans Idlus un code personnel « IDLUS-XXXX-XXXX-XXXX » (page Diablofus d'Idlus). Il le colle dans
 // Options › Compte › Code cadeau. Ce module demande au serveur d'Idlus (fonction publique veteran_lookup, supabase/relais.sql
@@ -6,10 +8,15 @@
 // donne ce qui manque quand le palier a monté dans Idlus (Ogrines une seule fois par palier).
 // Le jeu remet titre, ornement et auréole au compte à chaque connexion (etat dans /moi, world.recevoirIdlus).
 // Aucune donnée personnelle venue d'Idlus : seulement le palier et le défi.
+// Fermeture d'Idlus (Mathis, 06/12/2026) : le serveur d'Idlus disparaît. Ses paliers sont recopiés une dernière fois dans
+// un fichier du serveur de Diablofus (IDLUS_ARCHIVE, par défaut /etc/diablofus/idlus-veterans.json, jamais dans le dépôt) :
+// { "v": 1, "codes": { "<sha256 du code>": [palier, adieu 0/1] } }. Quand ce fichier existe, il remplace l'appel à Idlus.
 
 /** Ogrines de chaque palier (3B) : Bronze, Argent, Or. Cumulées : un Or reçoit 2 500 Ogrines. */
 export const OGRINES_PALIER = [300, 700, 1500];
 export const IDLUS_URL = 'https://159-173-129-109.sslip.io';
+export const IDLUS_ARCHIVE = '/etc/diablofus/idlus-veterans.json';
+export const empreinteCode = code => createHash('sha256').update(code).digest('hex');
 export const estCodeIdlus = brut => /^IDLUS-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(String(brut ?? '').trim().toUpperCase());
 /** Ogrines dues pour passer du palier `avant` au palier `apres`. */
 export const ogrinesDues = (avant, apres) => OGRINES_PALIER.slice(Math.max(0, avant), Math.max(0, Math.min(3, apres))).reduce((a, b) => a + b, 0);
@@ -38,8 +45,26 @@ export function creerIdlus({ db, ogrines, maintenant = Date.now, fetch: f = fetc
     cle = (await r.text()).trim();
     return cle;
   }
+  // Archive des paliers après la fermeture d'Idlus, relue si le fichier change (pas besoin de redémarrer).
+  const fichierArchive = env.IDLUS_ARCHIVE || IDLUS_ARCHIVE;
+  let archive = null, archiveMtime = -1;
+  function lireArchive() {
+    let m;
+    try { m = statSync(fichierArchive).mtimeMs; } catch { archive = null; archiveMtime = -1; return null; }
+    if (m !== archiveMtime) {
+      const d = JSON.parse(readFileSync(fichierArchive, 'utf8'));
+      if (!d || typeof d.codes !== 'object') throw new Error('archive');
+      archive = d.codes; archiveMtime = m;
+    }
+    return archive;
+  }
   /** Palier d'un code chez Idlus : { palier, adieu } ou null (code inconnu). Lance une erreur si Idlus ne répond pas. */
   async function demander(code) {
+    const a = lireArchive();
+    if (a) {
+      const v = a[empreinteCode(code)];
+      return Array.isArray(v) ? { palier: Math.max(0, Math.min(3, Math.floor(+v[0] || 0))), adieu: !!v[1] } : null;
+    }
     const k = await lireCle();
     const r = await f(`${url}/rest/v1/rpc/veteran_lookup`, { method: 'POST', signal: AbortSignal.timeout(8000),
       headers: { apikey: k, authorization: `Bearer ${k}`, 'content-type': 'application/json' }, body: JSON.stringify({ p_code: code }) });
