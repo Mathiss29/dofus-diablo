@@ -68,3 +68,21 @@ test('code de Vétéran : un code inconnu est refusé', async () => {
     assert.equal(x.s, 400); assert.equal(x.d.erreur, 'inconnu');
   } finally { await fin(); }
 });
+
+test('Idlus fermé : les paliers viennent de l\'archive du serveur, sans appeler Idlus', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { writeFileSync } = await import('node:fs');
+  const { creerIdlus, empreinteCode } = await import('./idlus.mjs');
+  const dossier = mkdtempSync(join(tmpdir(), 'diablofus-archive-'));
+  const fichier = join(dossier, 'idlus-veterans.json');
+  writeFileSync(fichier, JSON.stringify({ v: 1, codes: { [empreinteCode('IDLUS-ABCD-0000-1234')]: [2, 1] } }));
+  const db = new DatabaseSync(':memory:');
+  db.exec('CREATE TABLE comptes (id INTEGER PRIMARY KEY)'); db.exec('INSERT INTO comptes (id) VALUES (1), (2)');
+  const soldes = new Map();
+  const ogrines = { solde: c => soldes.get(c) ?? 0, bouger: (c, n) => (soldes.set(c, (soldes.get(c) ?? 0) + n), true) };
+  const jamais = async () => { throw new Error('Idlus ne doit plus être appelé'); };
+  const idlus = creerIdlus({ db, ogrines, fetch: jamais, env: { IDLUS_ARCHIVE: fichier } });
+  const a = await idlus.utiliser(1, 'idlus-abcd-0000-1234');
+  assert.equal(a.ogrines, 1000, 'Bronze + Argent'); assert.deepEqual(a.idlus, { palier: 2, adieu: true });
+  assert.deepEqual(await idlus.utiliser(2, 'IDLUS-FFFF-FFFF-FFFF'), { erreur: 'inconnu' });
+});
