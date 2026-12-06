@@ -1844,12 +1844,16 @@ export class World {
   monsterSpellHits(m: Monster, spell: MonsterSpell, c: Cible, mult = 1) {
     if (c.dead) return;
     const k = m.def.dmg / Math.max(1, jetOfficiel(m.def)) * mult;
+    // une seule poussée par coup : certains sorts officiels listent une attirance par distance (Attirance du concombre du
+    // Kokom : 17 lignes de 0 à 8 cases) ; additionnées, elles projetaient le joueur sur la carte d'à côté (bug Discord Akwadala)
+    const pousse = spell.effects.reduce<MonsterSpell['effects'][number] | null>((a, x) =>
+      (x.k === 'attire' || x.k === 'repousse') && (!a || (x as { n: number }).n > (a as { n: number }).n) ? x : a, null);
     if (c instanceof Bete) {   // une bête de l'Osamodas : dommages, vol de vie et poussées seulement
       for (const e of spell.effects) {
         if (e.k === 'dmg') {
           const n = Math.round((e.perPa ? e.min : this.rng.range(e.min, e.max + 1)) * k * (1 + m.furyPct / 100) + m.furyFlat * k);
           if (n > 0 && c.hurt(n, m.x, m.y, this, e.element) && e.steal) m.hp = Math.min(m.maxHp, m.hp + Math.round(n / 2 * m.soinsK));
-        } else if (e.k === 'attire' || e.k === 'repousse') {
+        } else if ((e.k === 'attire' || e.k === 'repousse') && e === pousse) {
           const dx = m.x - c.x, dy = m.y - c.y, d = Math.hypot(dx, dy) || 1, sign = e.k === 'attire' ? 1 : -1;
           c.kx += sign * dx / d * e.n * CASE * 4; c.ky += sign * dy / d * e.n * CASE * 4;
         }
@@ -1885,7 +1889,7 @@ export class World {
         }
       }
       else if (e.k === 'puissance') { p.addMod('puissance', e.n, Math.max(1, e.dur) * TOUR); this.emit({ k: 'status', x: p.x, y: p.y, text: `${e.n} Puissance`, color: '#e0a030' }); }
-      else if (e.k === 'attire' || e.k === 'repousse') {
+      else if ((e.k === 'attire' || e.k === 'repousse') && e === pousse) {
         const dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy) || 1, sign = e.k === 'attire' ? 1 : -1;
         const len = sign > 0 ? Math.min(e.n * CASE, Math.max(0, d - m.radius - p.radius - 4)) : e.n * CASE;
         p.kx += sign * dx / d * len * 7.13; p.ky += sign * dy / d * len * 7.13;   // le recul freine en 0,0008^t : distance = vitesse / 7,13

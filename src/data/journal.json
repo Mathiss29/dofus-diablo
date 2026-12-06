@@ -2694,7 +2694,10 @@
       "legende": "L'accueil de Diablofus Idle, 3 décembre 2026.",
       "lignes": {
         "Corrections": [
-          "L'accueil annonce la 0.7 : jusqu'au niveau 120, 11 classes, Otomaï et Pandala."
+          "L'accueil annonce la 0.7 : jusqu'au niveau 120, 11 classes, Otomaï et Pandala.",
+          "Akwadala : l'Attirance du Kokom ne vous projette plus d'une carte à l'autre.",
+          "La quête « Les portes d'Astrub » avance même si le Zaap d'Astrub était déjà activé.",
+          "Château du Wa Wabbit : l'entrée est sur la grande porte, plus sur le bâtiment de derrière."
         ],
         "En coulisses": [
           "Grand rangement : l'Idle a son adresse diablofus.com/idle et son propre coin dans le code.",
