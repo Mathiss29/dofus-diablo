@@ -575,7 +575,10 @@ function chasser(w: World, p: Player, e: EtatPilote, o: Extract<Ordre, { k: 'cha
   // le terrain est dans une autre zone ou loin : on y va d'abord
   if (o && o.zone !== w.opts.zone) return voyager(w, p, e, `zone:${o.zone}`);
   const cartes = o ? cartesDe(w, o) : null;
-  if (o && cartes?.length && !surLeTerrain(w, cartes, p.x, p.y) && !combatEnCours(w, p, e)) {
+  // en promenade vers une carte du terrain, il peut couper par une carte voisine (pont, col) : il continue sa promenade au lieu
+  // de rebrousser chemin vers la carte du terrain la plus proche (aller-retour sans fin sur le pont des Bwaks, retour Discord)
+  const enPromenade = !!e.vers && surLeTerrain(w, cartes, e.vers.x, e.vers.y) && e.bloqueT === 0;
+  if (o && cartes?.length && !surLeTerrain(w, cartes, p.x, p.y) && !enPromenade && !combatEnCours(w, p, e)) {
     const but = carteLaPlusProche(w, p, cartes);
     if (but) return voyager(w, p, e, but);
   }

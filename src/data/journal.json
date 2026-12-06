@@ -2693,6 +2693,15 @@
       "capture": "assets/journal/2026-12-03.webp",
       "legende": "L'accueil de Diablofus Idle, 3 décembre 2026.",
       "lignes": {
+        "Nouveautés": [
+          {
+            "titre": "Trier le sac par caractéristique",
+            "phrase": "Le tri du sac propose chaque caractéristique : Force, Vitalité, PA, Portée…",
+            "details": "L'objet qui en donne le plus passe en tête. Une idée de Mycs sur le Discord.",
+            "icone": "sac",
+            "etiquettes": ["Touche I"]
+          }
+        ],
         "Corrections": [
           "L'accueil annonce la 0.7 : jusqu'au niveau 120, 11 classes, Otomaï et Pandala.",
           "Akwadala : l'Attirance du Kokom ne vous projette plus d'une carte à l'autre.",

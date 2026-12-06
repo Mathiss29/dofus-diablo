@@ -2,6 +2,14 @@
   "_": "Journal de Diablofus Idle (9B : son propre journal, à part de celui de Diablofus). Une entrée par mise à jour, la plus récente en premier.",
   "entrees": [
     {
+      "date": "2026-12-06",
+      "titre": "Corrections du Discord",
+      "resume": "Premiers retours des joueurs corrigés.",
+      "lignes": [
+        "Le héros ne fait plus d'allers-retours sans fin sur un pont quand il traverse une carte voisine (côté Bwak)."
+      ]
+    },
+    {
       "date": "2026-12-03",
       "titre": "Une vraie adresse",
       "resume": "Diablofus Idle se joue maintenant à l'adresse diablofus.com/idle. Les anciens liens y mènent toujours.",
