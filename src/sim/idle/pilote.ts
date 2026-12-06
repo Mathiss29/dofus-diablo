@@ -927,7 +927,7 @@ function versPorte(w: World, p: Player, e: EtatPilote, po: Vec): PlayerInput {
 function donjon(w: World, p: Player, e: EtatPilote, o: Extract<Ordre, { k: 'donjon' }>, c: Cours, dt: number): PlayerInput {
   if (w.arene) {
     const a = w.arene;
-    c.phase = 'arene';
+    if (c.phase !== 'sortie') c.phase = 'arene';   // sans ce garde, une arène finie comptait un passage par image (× 3 d'un coup)
     if (!a.fini) return combattre(w, p, e, null) ?? ramasser(w, p, e) ?? { ...NO_INPUT, aim: a.pts.arrivee, dest: a.pts.arrivee };
     const r = ramasser(w, p, e); if (r) return r;
     if (!a.coffreOuvert) return { ...NO_INPUT, aim: a.pts.coffre, dest: a.pts.coffre };
@@ -940,6 +940,18 @@ function donjon(w: World, p: Player, e: EtatPilote, o: Extract<Ordre, { k: 'donj
   const po = w.entreeDonjon(o.nom);
   if (!po) { finirOrdre(w, p, e, o, false, 'donjon introuvable'); return ici(p); }
   const ent = po.ends[0], tag = w.worldGrid?.mapAt(p.x, p.y)?.tag;
+  // donjon en couloirs (Grange du Tournesol Affamé…) : entré, il traverse l'antichambre, les salles et les couloirs jusqu'à
+  // l'arène au lieu de chercher à ressortir (retour Discord « Donjon champ » du 2026-12-02 : il entrait et ressortait aussitôt)
+  const def = w.zone.open?.donjons?.find(x => x.nom === o.nom), cl = def && w.couloirs(def);
+  if (cl && def.arene && tag && (tag === po.ends[1].tag || w.dansDonjon(o.nom))) {
+    c.phase = 'couloirs';
+    const f = combattre(w, p, e, null, true); if (f) return f;
+    const r = ramasser(w, p, e); if (r) return r;
+    const suite = w.portes.find(x => x.ends[0].tag === tag && x.nom === o.nom && !x.verrou && x.ends[1].tag !== ent.tag);
+    if (suite) return versPorte(w, p, e, suite.ends[0]);
+    const wg = w.worldGrid!, but = wg.cellToWorld(def.arene.arrivee);
+    return { ...NO_INPUT, aim: but, dest: but };
+  }
   if (tag !== ent.tag) return voyager(w, p, e, ent.tag);
   // la clé : achetée au vendeur si on ne l'a pas
   if (po.cle && !(p.resources[po.cle] > 0) && !w.cleValable(o.nom)) {

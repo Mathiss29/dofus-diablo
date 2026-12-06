@@ -47,6 +47,9 @@ T.destroy = function (this: typeof T) {
       if (!dl) continue;
       for (const o of objets(dl.list)) {
         if (o.texture !== (this as unknown as Phaser.Textures.Texture)) continue;
+        // un texte détruit détruit lui-même sa texture (clé au hasard) : rien à sauver, et c'était la pluie d'avertissements
+        // de la console Chrome signalée sur le Discord (2026-12-03)
+        if (o.type === 'Text') continue;
         const im = o as unknown as Phaser.GameObjects.Sprite;
         if (typeof im.setTexture === 'function') { im.anims?.stop(); im.setTexture('__DEFAULT'); signaler(this.key, 'une image'); }
         else { (o as unknown as { setVisible?(v: boolean): void }).setVisible?.(false); signaler(this.key, 'un objet'); }
